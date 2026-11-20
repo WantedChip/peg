@@ -24,6 +24,13 @@ pnpm-debug.log*
 .env.test.local
 .env.production.local
 
+# Peg Data Pipeline & Database
+dataset/
+database/*.db
+database/*.sqlite
+exports/
+database/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
