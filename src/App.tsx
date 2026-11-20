@@ -1,44 +1,30 @@
 import React from 'react';
-import { useLenis, LenisContext } from './hooks/useLenis';
-import { SkipLink } from './components/SkipLink/SkipLink';
-import { ProgressBar } from './components/ProgressBar/ProgressBar';
-import { Header } from './components/Header/Header';
-import { Hero } from './components/Hero/Hero';
-import { RunLine } from './components/RunLine/RunLine';
-import { HowItWorks } from './components/HowItWorks/HowItWorks';
-import { Planner } from './components/Planner/Planner';
-import { Route } from './components/Route/Route';
-import { Prices } from './components/Prices/Prices';
-import { Split } from './components/Split/Split';
-import { Mumbai } from './components/Mumbai/Mumbai';
-import { Faq } from './components/Faq/Faq';
-import { Closing } from './components/Closing/Closing';
-import { Footer } from './components/Footer/Footer';
-import { BackToTop } from './components/BackToTop/BackToTop';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Landing from './pages/Landing';
+
+// Stub components for upcoming sub-phases (v0.1.2 static pages and v0.2 /app)
+const AppStub: React.FC = () => <div>App</div>;
+const AboutStub: React.FC = () => <div>About</div>;
+const DataStub: React.FC = () => <div>Data</div>;
+const PrivacyStub: React.FC = () => <div>Privacy</div>;
+const TermsStub: React.FC = () => <div>Terms</div>;
+const LegalStub: React.FC = () => <div>Legal</div>;
+const NotFoundStub: React.FC = () => <div>404 Not Found</div>;
 
 export const App: React.FC = () => {
-  const lenisControls = useLenis();
-
   return (
-    <LenisContext.Provider value={lenisControls}>
-      <ProgressBar />
-      <SkipLink />
-      <Header />
-      <main id="main">
-        <Hero />
-        <RunLine />
-        <HowItWorks />
-        <Planner />
-        <Route />
-        <Prices />
-        <Split />
-        <Mumbai />
-        <Faq />
-        <Closing />
-      </main>
-      <BackToTop />
-      <Footer />
-    </LenisContext.Provider>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/app/*" element={<AppStub />} />
+        <Route path="/about" element={<AboutStub />} />
+        <Route path="/data" element={<DataStub />} />
+        <Route path="/privacy" element={<PrivacyStub />} />
+        <Route path="/terms" element={<TermsStub />} />
+        <Route path="/legal" element={<LegalStub />} />
+        <Route path="*" element={<NotFoundStub />} />
+      </Routes>
+    </BrowserRouter>
   );
 };
 
