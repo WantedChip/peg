@@ -3,20 +3,85 @@ import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import worker, { Env } from './index';
 
+interface MockMetaRow {
+  key: string;
+  value: string;
+}
+
+interface MockDryDayRow {
+  date: string;
+  scope: string;
+  note: string | null;
+  source_url: string | null;
+}
+
+function createMockD1(options: {
+  metaRows?: MockMetaRow[];
+  dryDaysRows?: MockDryDayRow[];
+  failQuery?: boolean | ((query: string) => boolean);
+  errorMessage?: string;
+}): D1Database {
+  return {
+    prepare: vi.fn().mockImplementation((query: string) => {
+      const shouldFail =
+        options.failQuery === true ||
+        (typeof options.failQuery === 'function' && options.failQuery(query));
+
+      if (shouldFail) {
+        return {
+          bind: vi.fn().mockReturnThis(),
+          all: vi.fn().mockRejectedValue(new Error(options.errorMessage || 'D1 failure')),
+          first: vi.fn().mockRejectedValue(new Error(options.errorMessage || 'D1 failure')),
+        };
+      }
+
+      return {
+        bind: vi.fn().mockReturnThis(),
+        all: vi.fn().mockImplementation(async () => {
+          if (query.includes('meta')) {
+            return {
+              results: options.metaRows ?? [],
+              success: true,
+              meta: {},
+            };
+          }
+          if (query.includes('dry_days')) {
+            return {
+              results: options.dryDaysRows ?? [],
+              success: true,
+              meta: {},
+            };
+          }
+          return { results: [], success: true, meta: {} };
+        }),
+        first: vi.fn().mockImplementation(async () => {
+          if (query.includes('meta')) {
+            const found = options.metaRows?.[0];
+            return found ? { value: found.value } : null;
+          }
+          return null;
+        }),
+      };
+    }),
+  } as unknown as D1Database;
+}
+
 describe('Cloudflare Worker entry point', () => {
-  const mockEnv: Env = {
-    DB: {} as unknown as D1Database,
-    ASSETS: {
-      fetch: vi.fn().mockImplementation(async () => {
-        return new Response('static asset content', { status: 200 });
-      }),
-    } as unknown as Fetcher,
-    TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
-  };
+  const mockAssets: Fetcher = {
+    fetch: vi.fn().mockImplementation(async () => {
+      return new Response('static asset content', { status: 200 });
+    }),
+  } as unknown as Fetcher;
 
   const mockCtx = {} as unknown as ExecutionContext;
 
   it('handles /api/health returning { ok: true } as JSON', async () => {
+    const mockEnv: Env = {
+      DB: createMockD1({}),
+      ASSETS: mockAssets,
+      TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+    };
+
     const request = new Request('http://localhost:8787/api/health');
     const response = await worker.fetch(request, mockEnv, mockCtx);
 
@@ -25,11 +90,136 @@ describe('Cloudflare Worker entry point', () => {
     expect(data).toEqual({ ok: true });
   });
 
+  it('handles /api/meta querying D1 and returning { dataVersion, builtAt } with Cache-Control header', async () => {
+    const mockEnv: Env = {
+      DB: createMockD1({
+        metaRows: [
+          { key: 'data_version', value: '5' },
+          { key: 'built_at', value: '2026-11-20T21:00:00.000Z' },
+          { key: 'zones_count', value: '16' },
+          { key: 'venues_count', value: '25' },
+        ],
+      }),
+      ASSETS: mockAssets,
+      TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+    };
+
+    const request = new Request('http://localhost:8787/api/meta');
+    const response = await worker.fetch(request, mockEnv, mockCtx);
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=60');
+
+    const data = await response.json();
+    expect(data).toEqual({
+      dataVersion: 5,
+      builtAt: '2026-11-20T21:00:00.000Z',
+      zonesCount: 16,
+      venuesCount: 25,
+    });
+  });
+
+  it('handles /api/dry-days querying D1 and returning dry days list with Cache-Control header', async () => {
+    const mockEnv: Env = {
+      DB: createMockD1({
+        metaRows: [{ key: 'data_version', value: '5' }],
+        dryDaysRows: [
+          {
+            date: '2026-01-26',
+            scope: 'maharashtra',
+            note: 'Republic Day',
+            source_url: 'https://state.example.gov/dry-days',
+          },
+          {
+            date: '2026-08-15',
+            scope: 'maharashtra',
+            note: 'Independence Day',
+            source_url: 'https://state.example.gov/dry-days',
+          },
+        ],
+      }),
+      ASSETS: mockAssets,
+      TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+    };
+
+    const request = new Request('http://localhost:8787/api/dry-days');
+    const response = await worker.fetch(request, mockEnv, mockCtx);
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe(
+      'public, max-age=300, stale-while-revalidate=86400'
+    );
+
+    const data = await response.json();
+    expect(data).toEqual({
+      dataVersion: 5,
+      dryDays: [
+        {
+          date: '2026-01-26',
+          scope: 'maharashtra',
+          note: 'Republic Day',
+          sourceUrl: 'https://state.example.gov/dry-days',
+        },
+        {
+          date: '2026-08-15',
+          scope: 'maharashtra',
+          note: 'Independence Day',
+          sourceUrl: 'https://state.example.gov/dry-days',
+        },
+      ],
+    });
+  });
+
+  it('returns status 500 when D1 query fails on /api/meta', async () => {
+    const mockEnv: Env = {
+      DB: createMockD1({ failQuery: true, errorMessage: 'D1 connection error' }),
+      ASSETS: mockAssets,
+      TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+    };
+
+    const request = new Request('http://localhost:8787/api/meta');
+    const response = await worker.fetch(request, mockEnv, mockCtx);
+
+    expect(response.status).toBe(500);
+    const data = await response.json();
+    expect(data).toEqual({
+      error: 'Internal Server Error',
+      message: 'D1 connection error',
+    });
+  });
+
+  it('returns status 500 when D1 query fails on /api/dry-days', async () => {
+    const mockEnv: Env = {
+      DB: createMockD1({
+        failQuery: (q) => q.includes('dry_days'),
+        errorMessage: 'D1 query failed',
+      }),
+      ASSETS: mockAssets,
+      TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+    };
+
+    const request = new Request('http://localhost:8787/api/dry-days');
+    const response = await worker.fetch(request, mockEnv, mockCtx);
+
+    expect(response.status).toBe(500);
+    const data = await response.json();
+    expect(data).toEqual({
+      error: 'Internal Server Error',
+      message: 'D1 query failed',
+    });
+  });
+
   it('delegates unhandled requests to static assets via env.ASSETS.fetch', async () => {
+    const mockEnv: Env = {
+      DB: createMockD1({}),
+      ASSETS: mockAssets,
+      TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+    };
+
     const request = new Request('http://localhost:8787/about');
     const response = await worker.fetch(request, mockEnv, mockCtx);
 
-    expect(mockEnv.ASSETS.fetch).toHaveBeenCalledWith(request);
+    expect(mockAssets.fetch).toHaveBeenCalledWith(request);
     expect(response.status).toBe(200);
     const text = await response.text();
     expect(text).toBe('static asset content');
