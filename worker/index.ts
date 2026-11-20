@@ -1,6 +1,8 @@
 /// <reference types="@cloudflare/workers-types" />
 import { handleMeta } from './routes/meta';
 import { handleDryDays } from './routes/dryDays';
+import { handleIndex } from './routes/indexApi';
+import { handleZone } from './routes/zoneApi';
 
 export interface Env {
   DB: D1Database;
@@ -22,6 +24,16 @@ export default {
 
     if (url.pathname === '/api/dry-days') {
       return handleDryDays(request, env, ctx);
+    }
+
+    if (url.pathname === '/api/index') {
+      return handleIndex(request, env, ctx);
+    }
+
+    const zoneMatch = url.pathname.match(/^\/api\/zones\/([^/?#]+)$/);
+    if (zoneMatch) {
+      const zoneId = decodeURIComponent(zoneMatch[1]);
+      return handleZone(request, env, ctx, zoneId);
     }
 
     return env.ASSETS.fetch(request);

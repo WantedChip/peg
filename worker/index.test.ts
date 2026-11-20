@@ -15,9 +15,31 @@ interface MockDryDayRow {
   source_url: string | null;
 }
 
+interface MockZoneRow {
+  id: string;
+  name: string;
+  status: string;
+}
+
+interface MockVenueRow {
+  id: string;
+  zone_id: string;
+  type: string;
+  name: string;
+  lat: number;
+  lng: number;
+  price_band: number | null;
+  address?: string | null;
+  website?: string | null;
+  instagram?: string | null;
+  cost_for_two_inr?: number | null;
+}
+
 function createMockD1(options: {
   metaRows?: MockMetaRow[];
   dryDaysRows?: MockDryDayRow[];
+  zoneRows?: MockZoneRow[];
+  venueRows?: MockVenueRow[];
   failQuery?: boolean | ((query: string) => boolean);
   errorMessage?: string;
 }): D1Database {
@@ -52,12 +74,30 @@ function createMockD1(options: {
               meta: {},
             };
           }
+          if (query.includes('FROM zones')) {
+            return {
+              results: options.zoneRows ?? [],
+              success: true,
+              meta: {},
+            };
+          }
+          if (query.includes('FROM venues')) {
+            return {
+              results: options.venueRows ?? [],
+              success: true,
+              meta: {},
+            };
+          }
           return { results: [], success: true, meta: {} };
         }),
         first: vi.fn().mockImplementation(async () => {
-          if (query.includes('meta')) {
+          if (query.includes('FROM meta')) {
             const found = options.metaRows?.[0];
             return found ? { value: found.value } : null;
+          }
+          if (query.includes('FROM zones')) {
+            const found = options.zoneRows?.[0];
+            return found ? { id: found.id } : null;
           }
           return null;
         }),
@@ -170,6 +210,100 @@ describe('Cloudflare Worker entry point', () => {
     });
   });
 
+  it('handles /api/index querying D1 and returning IndexResponse with Cache-Control header', async () => {
+    const mockEnv: Env = {
+      DB: createMockD1({
+        metaRows: [
+          { key: 'data_version', value: '5' },
+          { key: 'built_at', value: '2026-11-20T21:00:00.000Z' },
+        ],
+        zoneRows: [{ id: 'bandra', name: 'Bandra', status: 'live' }],
+        venueRows: [
+          {
+            id: 'v_bandra_1',
+            zone_id: 'bandra',
+            type: 'brewery',
+            name: 'Bandra Taproom',
+            lat: 19.055,
+            lng: 72.836,
+            price_band: 2,
+          },
+        ],
+      }),
+      ASSETS: mockAssets,
+      TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+    };
+
+    const request = new Request('http://localhost:8787/api/index');
+    const response = await worker.fetch(request, mockEnv, mockCtx);
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe(
+      'public, max-age=300, stale-while-revalidate=86400'
+    );
+
+    const data = (await response.json()) as { dataVersion: number; zones: unknown[]; venues: unknown[] };
+    expect(data.dataVersion).toBe(5);
+    expect(data.zones).toHaveLength(1);
+    expect(data.venues).toHaveLength(1);
+  });
+
+  it('handles /api/zones/:id querying D1 and returning ZoneResponse with Cache-Control header', async () => {
+    const mockEnv: Env = {
+      DB: createMockD1({
+        metaRows: [{ key: 'data_version', value: '5' }],
+        zoneRows: [{ id: 'bandra', name: 'Bandra', status: 'live' }],
+        venueRows: [
+          {
+            id: 'v_bandra_1',
+            zone_id: 'bandra',
+            type: 'brewery',
+            name: 'Bandra Taproom',
+            lat: 19.055,
+            lng: 72.836,
+            price_band: 2,
+            address: 'Hill Road, Bandra',
+            website: null,
+            instagram: null,
+            cost_for_two_inr: 1500,
+          },
+        ],
+      }),
+      ASSETS: mockAssets,
+      TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+    };
+
+    const request = new Request('http://localhost:8787/api/zones/bandra');
+    const response = await worker.fetch(request, mockEnv, mockCtx);
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe(
+      'public, max-age=300, stale-while-revalidate=86400'
+    );
+
+    const data = (await response.json()) as { dataVersion: number; zoneId: string; venues: unknown[] };
+    expect(data.dataVersion).toBe(5);
+    expect(data.zoneId).toBe('bandra');
+    expect(data.venues).toHaveLength(1);
+  });
+
+  it('handles /api/zones/:id returning 404 when zone does not exist', async () => {
+    const mockEnv: Env = {
+      DB: createMockD1({
+        zoneRows: [],
+      }),
+      ASSETS: mockAssets,
+      TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+    };
+
+    const request = new Request('http://localhost:8787/api/zones/nonexistent-zone');
+    const response = await worker.fetch(request, mockEnv, mockCtx);
+
+    expect(response.status).toBe(404);
+    const data = await response.json();
+    expect(data).toEqual({ error: 'Zone not found' });
+  });
+
   it('returns status 500 when D1 query fails on /api/meta', async () => {
     const mockEnv: Env = {
       DB: createMockD1({ failQuery: true, errorMessage: 'D1 connection error' }),
@@ -206,6 +340,49 @@ describe('Cloudflare Worker entry point', () => {
     expect(data).toEqual({
       error: 'Internal Server Error',
       message: 'D1 query failed',
+    });
+  });
+
+  it('returns status 500 when D1 query fails on /api/index', async () => {
+    const mockEnv: Env = {
+      DB: createMockD1({
+        failQuery: (q) => q.includes('FROM venues'),
+        errorMessage: 'D1 index query failed',
+      }),
+      ASSETS: mockAssets,
+      TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+    };
+
+    const request = new Request('http://localhost:8787/api/index');
+    const response = await worker.fetch(request, mockEnv, mockCtx);
+
+    expect(response.status).toBe(500);
+    const data = await response.json();
+    expect(data).toEqual({
+      error: 'Internal Server Error',
+      message: 'D1 index query failed',
+    });
+  });
+
+  it('returns status 500 when D1 query fails on /api/zones/:id', async () => {
+    const mockEnv: Env = {
+      DB: createMockD1({
+        zoneRows: [{ id: 'bandra', name: 'Bandra', status: 'live' }],
+        failQuery: (q) => q.includes('FROM venues'),
+        errorMessage: 'D1 zone query failed',
+      }),
+      ASSETS: mockAssets,
+      TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+    };
+
+    const request = new Request('http://localhost:8787/api/zones/bandra');
+    const response = await worker.fetch(request, mockEnv, mockCtx);
+
+    expect(response.status).toBe(500);
+    const data = await response.json();
+    expect(data).toEqual({
+      error: 'Internal Server Error',
+      message: 'D1 zone query failed',
     });
   });
 
