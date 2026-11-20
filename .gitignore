@@ -29,7 +29,6 @@ dataset/
 database/*.db
 database/*.sqlite
 exports/
-database/
 
 # Editor directories and files
 .vscode/*
