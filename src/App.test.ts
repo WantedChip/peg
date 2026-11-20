@@ -1,4 +1,5 @@
 import React from 'react';
+import fs from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import App from './App';
 import Landing from './pages/Landing';
@@ -9,6 +10,7 @@ import Terms from './pages/Terms';
 import Legal from './pages/Legal';
 import NotFound from './pages/NotFound';
 import PageLayout from './pages/PageLayout';
+import { Footer } from './components/Footer/Footer';
 
 describe('App routing structure', () => {
   it('exports App, PageLayout, and all page components correctly', () => {
@@ -106,5 +108,65 @@ describe('App routing structure', () => {
     if (React.isValidElement(notFoundElem)) {
       expect(notFoundElem.type).toBe(PageLayout);
     }
+  });
+
+  it('renders Footer with links to all static pages and mandatory legal disclaimer', () => {
+    const footerElem = Footer({});
+    expect(React.isValidElement(footerElem)).toBe(true);
+    if (!React.isValidElement<{ children: React.ReactNode }>(footerElem)) return;
+
+    // Extract wrap div
+    const wrapDiv = footerElem.props.children;
+    expect(React.isValidElement(wrapDiv)).toBe(true);
+    if (!React.isValidElement<{ children: React.ReactNode[] }>(wrapDiv)) return;
+
+    const wrapChildren = React.Children.toArray(wrapDiv.props.children);
+    // Find nav and disclaimer paragraph
+    const navElem = wrapChildren.find(
+      (c) => React.isValidElement<{ 'aria-label'?: string }>(c) && c.props['aria-label'] === 'Site pages'
+    ) as React.ReactElement<{ children: React.ReactNode[] }> | undefined;
+    expect(navElem).toBeDefined();
+
+    if (navElem && React.isValidElement<{ children: React.ReactNode[] }>(navElem)) {
+      const links = React.Children.toArray(navElem.props.children) as React.ReactElement<{ to?: string }>[];
+      const linkTargets = links.map((l) => l.props.to);
+      expect(linkTargets).toContain('/about');
+      expect(linkTargets).toContain('/data');
+      expect(linkTargets).toContain('/privacy');
+      expect(linkTargets).toContain('/terms');
+      expect(linkTargets).toContain('/legal');
+      expect(linkTargets).toContain('/app');
+    }
+
+    const disclaimerElem = wrapChildren.find(
+      (c) => React.isValidElement<{ className?: string; children?: React.ReactNode }>(c) && c.type === 'p'
+    ) as React.ReactElement<{ children?: React.ReactNode }> | undefined;
+    expect(disclaimerElem).toBeDefined();
+    expect(disclaimerElem?.props.children).toBe(
+      'Prices are indicative and may vary by venue. Timings and dry days can change. Please confirm with the venue. Drink responsibly; never drink and drive.'
+    );
+  });
+});
+
+describe('Landing Page CTA and Metadata configuration', () => {
+  it('configures Header primary CTA to link directly to /app', () => {
+    const headerCode = fs.readFileSync('src/components/Header/Header.tsx', 'utf-8');
+    expect(headerCode).toContain('to="/app"');
+    expect(headerCode).toContain('Launch App');
+  });
+
+  it('configures Hero primary explore CTA to link directly to /app', () => {
+    const heroCode = fs.readFileSync('src/components/Hero/Hero.tsx', 'utf-8');
+    expect(heroCode).toContain('to="/app"');
+    expect(heroCode).toContain('Explore Mumbai');
+  });
+
+  it('validates index.html contains canonical URL and absolute og/twitter image URLs', () => {
+    const html = fs.readFileSync('index.html', 'utf-8');
+    expect(html).toContain('<link rel="canonical" href="https://peg.mishrasoham.com/" />');
+    expect(html).toContain('property="og:image" content="https://peg.mishrasoham.com/og.png"');
+    expect(html).toContain('name="twitter:image" content="https://peg.mishrasoham.com/og.png"');
+    expect(html).toContain('property="og:url" content="https://peg.mishrasoham.com/"');
+    expect(html).not.toContain('peg-mumbai.vercel.app');
   });
 });

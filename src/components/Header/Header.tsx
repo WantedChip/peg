@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { useLenisContext } from '../../hooks/useLenis';
 import { useActiveSection } from '../../hooks/useActiveSection';
 import styles from './Header.module.css';
@@ -183,13 +184,13 @@ export const Header: React.FC = () => {
           >
             FAQ
           </a>
-          <a
+          <Link
             className={styles.navButton}
-            href="#planner"
-            onClick={(e) => handleNavClick(e, '#planner')}
+            to="/app"
+            onClick={closeMenu}
           >
-            Explore a sample plan <span aria-hidden="true">↗</span>
-          </a>
+            Launch App <span aria-hidden="true">↗</span>
+          </Link>
         </nav>
       </div>
     </header>

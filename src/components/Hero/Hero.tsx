@@ -1,4 +1,5 @@
 import React, { useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
 import { gsap, SIGNATURE_EASE, SECONDARY_EASE } from '../../lib/gsap';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -179,14 +180,13 @@ export const Hero: React.FC = () => {
             plan a bar-hop and split the bill, all in one place.
           </p>
           <div className={styles.heroActions}>
-            <a
+            <Link
               ref={primaryBtnRef}
               className="button"
-              href="#planner"
-              onClick={(e) => handleActionClick(e, '#planner')}
+              to="/app"
             >
-              Plan a sample night <span aria-hidden="true">↗</span>
-            </a>
+              Explore Mumbai <span aria-hidden="true">↗</span>
+            </Link>
             <a className="button outline" href="#how" onClick={(e) => handleActionClick(e, '#how')}>
               How it works
             </a>

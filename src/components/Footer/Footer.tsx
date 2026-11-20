@@ -29,8 +29,12 @@ export const Footer: React.FC = () => {
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>
           <Link to="/legal">Legal &amp; Disclaimers</Link>
-          <Link to="/app">Open App</Link>
+          <Link to="/app">Launch App</Link>
         </nav>
+        <p className={styles.footerDisclaimer}>
+          Prices are indicative and may vary by venue. Timings and dry days can change. Please
+          confirm with the venue. Drink responsibly; never drink and drive.
+        </p>
         <div className={styles.footerBottom}>
           <span>© {currentYear} PEG · Concept preview</span>
           <span>Discover places · Understand your options · Plan your night</span>
