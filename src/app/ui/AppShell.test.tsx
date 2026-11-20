@@ -17,6 +17,9 @@ describe('AppShell responsive coordinator specifications & rendering', () => {
     expect(html).toContain('data-testid="bottom-sheet"');
     // Bottom nav present for mobile
     expect(html).toContain('data-testid="bottom-nav"');
+    // Theme toggle switches present for desktop and mobile
+    expect(html).toContain('data-testid="theme-toggle"');
+    expect(html).toContain('data-testid="theme-toggle-mobile"');
   });
 
   it('renders all four primary navigation tabs on desktop and mobile', () => {

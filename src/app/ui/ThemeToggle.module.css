@@ -1,0 +1,74 @@
+/**
+ * src/app/ui/ThemeToggle.module.css
+ * Styling for persistent dark/light theme switch component.
+ */
+
+.themeToggle {
+  min-width: var(--touch-min, 44px);
+  min-height: var(--touch-min, 44px);
+  padding: 8px 12px;
+  border-radius: var(--app-radius-full, 9999px);
+  background-color: var(--app-chip-bg, rgba(251, 250, 244, 0.06));
+  border: 1px solid var(--app-chip-border, rgba(251, 250, 244, 0.14));
+  color: var(--app-text, #fbfaf4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.1s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+
+.themeToggle:hover {
+  background-color: var(--app-chip-hover-bg, rgba(251, 250, 244, 0.12));
+  border-color: var(--app-chip-hover-border, rgba(251, 250, 244, 0.28));
+  color: var(--app-chip-hover-text, #ffffff);
+}
+
+.themeToggle:active {
+  transform: scale(0.97);
+}
+
+.themeToggle:focus-visible {
+  outline: 2px solid var(--acid, #d7ff58);
+  outline-offset: 2px;
+}
+
+.iconWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.iconRotated {
+  transform: rotate(40deg);
+}
+
+.label {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: inherit;
+  line-height: 1;
+}
+
+/* Floating overlay variant for mobile viewports */
+.floatingControl {
+  position: absolute;
+  top: calc(var(--safe-area-top) + 12px);
+  right: calc(var(--safe-area-right) + 12px);
+  z-index: var(--app-z-header, 40);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+}

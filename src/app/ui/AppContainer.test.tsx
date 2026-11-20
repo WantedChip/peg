@@ -46,6 +46,12 @@ describe('AppContainer component', () => {
     expect(html).toContain('data-testid="side-panel"');
     expect(html).toContain('data-testid="bottom-nav"');
   });
+
+  it('wraps application shell inside ErrorBoundary layout protection', () => {
+    // When no error occurs, regular shell mounts
+    const safeHtml = renderToStaticMarkup(<AppContainer />);
+    expect(safeHtml).toContain('data-testid="app-shell"');
+  });
 });
 
 describe('theme.css design tokens and layout specifications', () => {
@@ -95,6 +101,13 @@ describe('theme.css design tokens and layout specifications', () => {
     expect(css).toContain('--app-badge-closing-bg:');
     expect(css).toContain('--app-badge-closed-bg:');
     expect(css).toContain('--app-badge-accent-bg:');
+
+    // Skeleton and error tokens
+    expect(css).toContain('--app-skeleton-bg:');
+    expect(css).toContain('--app-skeleton-highlight:');
+    expect(css).toContain('--app-error-bg:');
+    expect(css).toContain('--app-error-border:');
+    expect(css).toContain('--app-error-text:');
   });
 
   it('defines matching semantic theme variables in light mode ([data-theme="light"])', () => {

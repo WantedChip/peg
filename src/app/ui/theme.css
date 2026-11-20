@@ -117,6 +117,15 @@
   --app-badge-accent-bg: rgba(168, 184, 237, 0.16);
   --app-badge-accent-text: #b8c6f5;
   --app-badge-accent-border: rgba(168, 184, 237, 0.35);
+
+  /* Skeleton loader tokens */
+  --app-skeleton-bg: rgba(251, 250, 244, 0.08);
+  --app-skeleton-highlight: rgba(251, 250, 244, 0.16);
+
+  /* Error state tokens */
+  --app-error-bg: rgba(255, 118, 89, 0.14);
+  --app-error-text: #ff8b73;
+  --app-error-border: rgba(255, 118, 89, 0.35);
 }
 
 /* ==========================================================================
@@ -140,8 +149,8 @@
 
   /* Text & typography */
   --app-text: var(--ink);
-  --app-text-muted: var(--muted);
-  --app-text-subtle: #94968c;
+  --app-text-muted: #595b52;
+  --app-text-subtle: #707367;
   --app-text-inverse: var(--white);
 
   /* Panel borders & dividers */
@@ -185,6 +194,15 @@
   --app-badge-accent-bg: rgba(168, 184, 237, 0.25);
   --app-badge-accent-text: #334a8c;
   --app-badge-accent-border: rgba(168, 184, 237, 0.5);
+
+  /* Skeleton loader tokens */
+  --app-skeleton-bg: rgba(17, 20, 15, 0.07);
+  --app-skeleton-highlight: rgba(17, 20, 15, 0.15);
+
+  /* Error state tokens */
+  --app-error-bg: rgba(255, 118, 89, 0.12);
+  --app-error-text: #b93217;
+  --app-error-border: rgba(255, 118, 89, 0.35);
 }
 
 /* ==========================================================================

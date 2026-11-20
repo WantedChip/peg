@@ -11,6 +11,7 @@ import type { Venue } from '../../core/types';
 import { MOCK_VENUES } from '../../../fixtures';
 import { VenueCard } from './VenueCard';
 import { VenueDetail } from './VenueDetail';
+import { VenueListSkeleton } from './Skeleton';
 import { getTimingStatus } from './timingUtils';
 import styles from './VenueList.module.css';
 
@@ -19,6 +20,7 @@ export type SortOption = 'recommended' | 'price_asc' | 'price_desc' | 'name_asc'
 
 export interface VenueListProps {
   venues?: Venue[];
+  isLoading?: boolean;
   onSelectVenue?: (venue: Venue) => void;
   selectedVenueId?: string | null;
   initialCategory?: CategoryFilter;
@@ -39,6 +41,7 @@ const CATEGORY_CHIPS: { id: CategoryFilter; label: string }[] = [
 
 export const VenueList: React.FC<VenueListProps> = ({
   venues = MOCK_VENUES,
+  isLoading = false,
   onSelectVenue,
   selectedVenueId: controlledSelectedVenueId,
   initialCategory = 'all',
@@ -100,6 +103,10 @@ export const VenueList: React.FC<VenueListProps> = ({
         }
       });
   }, [venues, activeCategory, searchQuery, sortOption, referenceDate]);
+
+  if (isLoading) {
+    return <VenueListSkeleton className={className} data-testid={`${testId}-skeleton`} />;
+  }
 
   const handleVenueClick = (venue: Venue) => {
     setInternalModalVenue(venue);

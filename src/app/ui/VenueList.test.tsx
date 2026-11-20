@@ -75,4 +75,14 @@ describe('VenueList scrollable list specifications & rendering', () => {
 
     expect(html).toContain('data-testid="venue-cards-list"');
   });
+
+  it('renders VenueListSkeleton progressive loading state when isLoading={true}', () => {
+    const html = renderToStaticMarkup(<VenueList isLoading={true} />);
+
+    expect(html).toContain('data-testid="venue-list-skeleton"');
+    expect(html).toContain('data-testid="skeleton-search-bar"');
+    expect(html).toContain('data-testid="skeleton-chips-row"');
+    expect(html).toContain('data-testid="skeleton-cards-list"');
+    expect(html).not.toContain('data-testid="venue-cards-list"');
+  });
 });

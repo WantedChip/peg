@@ -135,10 +135,22 @@
   color: var(--app-badge-verified-text, #d7ff58);
 }
 
+.mobileFloatingActions {
+  display: none;
+}
+
 /* Mobile Layout Overrides (<640px) */
 @media (max-width: 639.98px) {
   .appShell {
     flex-direction: column;
+  }
+
+  .mobileFloatingActions {
+    display: block;
+    position: absolute;
+    top: calc(var(--safe-area-top) + 10px);
+    right: calc(var(--safe-area-right) + 12px);
+    z-index: var(--app-z-header, 40);
   }
 
   .mapArea {

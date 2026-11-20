@@ -1,0 +1,169 @@
+/**
+ * src/app/ui/ErrorBoundary.module.css
+ * Styling for React error boundary fallback UI and retry controls.
+ */
+
+.errorContainer {
+  position: relative;
+  width: 100%;
+  padding: 24px 20px;
+  background-color: var(--app-card-bg, #1c2119);
+  border: 1px solid var(--app-error-border, rgba(255, 118, 89, 0.35));
+  border-radius: var(--app-radius-md, 12px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  color: var(--app-text, #fbfaf4);
+  font-family: var(--sans);
+  text-align: left;
+}
+
+.iconWrapper {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--app-radius-md, 12px);
+  background-color: var(--app-error-bg, rgba(255, 118, 89, 0.14));
+  border: 1px solid var(--app-error-border, rgba(255, 118, 89, 0.35));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-error-text, #ff8b73);
+  flex-shrink: 0;
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--app-text, #fbfaf4);
+  letter-spacing: -0.01em;
+}
+
+.description {
+  margin: 0;
+  font-size: 13px;
+  color: var(--app-text-muted, #9ba092);
+  line-height: 1.45;
+}
+
+.actionsRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  padding-top: 4px;
+}
+
+/* Retry button - prominent primary action with >=44px touch target */
+.retryButton {
+  min-height: var(--touch-min, 44px);
+  min-width: var(--touch-min, 44px);
+  padding: 8px 18px;
+  border-radius: var(--app-radius-sm, 6px);
+  background-color: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
+  border: 1px solid var(--acid-dark, #a7d529);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.retryButton:hover {
+  background-color: #e5ff82;
+  transform: translateY(-1px);
+}
+
+.retryButton:active {
+  transform: translateY(0);
+}
+
+.retryButton:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 2px;
+}
+
+/* Details toggle button with >=44px touch target */
+.detailsButton {
+  min-height: var(--touch-min, 44px);
+  min-width: var(--touch-min, 44px);
+  padding: 8px 14px;
+  border-radius: var(--app-radius-sm, 6px);
+  background: transparent;
+  color: var(--app-text-muted, #9ba092);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.detailsButton:hover {
+  color: var(--app-text, #fbfaf4);
+  background-color: rgba(251, 250, 244, 0.05);
+  border-color: var(--app-border-strong, rgba(251, 250, 244, 0.24));
+}
+
+.detailsButton:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 2px;
+}
+
+/* Collapsible technical details block */
+.detailsContainer {
+  width: 100%;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detailsSummary {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--app-error-text, #ff8b73);
+  word-break: break-word;
+  background-color: var(--app-surface-subtle, #121510);
+  border: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.07));
+  border-radius: var(--app-radius-sm, 6px);
+  padding: 8px 10px;
+}
+
+.errorStack {
+  margin: 0;
+  padding: 10px 12px;
+  background-color: var(--app-surface-subtle, #121510);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-sm, 6px);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--app-text-muted, #9ba092);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  max-height: 200px;
+}

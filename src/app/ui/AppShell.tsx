@@ -8,6 +8,8 @@ import { NAV_TABS, type NavTab } from './navTypes';
 import { type SheetSnap } from './snapCalculations';
 import { useMediaQuery } from './useMediaQuery';
 import { VenueList } from './VenueList';
+import { ThemeToggle } from './ThemeToggle';
+import { ErrorBoundary } from './ErrorBoundary';
 import styles from './AppShell.module.css';
 
 export interface AppShellProps {
@@ -189,6 +191,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         isOpen={sidePanelOpen}
         onToggle={handleSidePanelToggle}
         title="PEG"
+        actions={<ThemeToggle data-testid="theme-toggle" />}
         header={
           <nav
             className={styles.desktopNav}
@@ -216,7 +219,9 @@ export const AppShell: React.FC<AppShellProps> = ({
           </nav>
         }
       >
-        {renderedContent}
+        <ErrorBoundary data-testid="side-panel-error-boundary">
+          {renderedContent}
+        </ErrorBoundary>
       </SidePanel>
 
       {/* Main Map View Area */}
@@ -224,9 +229,16 @@ export const AppShell: React.FC<AppShellProps> = ({
         {showMap && <MapView />}
       </div>
 
+      {/* Mobile Floating Theme Toggle (<640px) */}
+      <div className={styles.mobileFloatingActions} data-testid="mobile-theme-toggle-container">
+        <ThemeToggle floating data-testid="theme-toggle-mobile" />
+      </div>
+
       {/* Mobile Draggable Bottom Sheet (<640px) */}
       <BottomSheet snap={sheetSnap} onSnapChange={handleSheetSnapChange}>
-        {renderedContent}
+        <ErrorBoundary data-testid="sheet-error-boundary">
+          {renderedContent}
+        </ErrorBoundary>
       </BottomSheet>
 
       {/* Mobile Bottom Navigation (<640px) */}

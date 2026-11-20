@@ -8,6 +8,7 @@ export interface SidePanelProps {
   width?: number | string;
   title?: string;
   header?: React.ReactNode;
+  actions?: React.ReactNode;
   children?: React.ReactNode;
   className?: string;
   'data-testid'?: string;
@@ -25,6 +26,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
   width = 380, // Default 380px within 360px-400px spec
   title,
   header,
+  actions,
   children,
   className = '',
   'data-testid': testId = 'side-panel',
@@ -91,12 +93,13 @@ export const SidePanel: React.FC<SidePanelProps> = ({
 
       {/* Inner container with fixed width to prevent content reflow during transition */}
       <div className={styles.inner}>
-        {(title || header) && (
+        {(title || header || actions) && (
           <header className={styles.header}>
             <div className={styles.titleWrapper}>
               {title && <h2 className={styles.title}>{title}</h2>}
               {header}
             </div>
+            {actions && <div className={styles.headerActions}>{actions}</div>}
           </header>
         )}
 

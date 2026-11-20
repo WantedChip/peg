@@ -1,6 +1,7 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
 import { AppShell } from './AppShell';
+import { ErrorBoundary } from './ErrorBoundary';
 import './theme.css';
 import styles from './AppContainer.module.css';
 
@@ -9,6 +10,7 @@ export interface AppContainerProps {
   theme?: 'dark' | 'light';
   showMap?: boolean;
   className?: string;
+  onError?: (error: Error, errorInfo: React.ErrorInfo) => void;
   'data-testid'?: string;
 }
 
@@ -21,6 +23,7 @@ export interface AppContainerProps {
  * - Container query boundary (`container-type: inline-size; container-name: app-container`).
  * - Hardware safe-area insets padding for mobile devices and notches.
  * - Theme scoping: dark mode by default, supporting explicit light mode overrides.
+ * - Error boundary isolation capturing uncaught rendering crashes.
  * - React Router integration via Outlet when no explicit children are passed.
  */
 export const AppContainer: React.FC<AppContainerProps> = ({
@@ -28,6 +31,7 @@ export const AppContainer: React.FC<AppContainerProps> = ({
   theme = 'dark',
   showMap = true,
   className = '',
+  onError,
   'data-testid': testId = 'app-container',
 }) => {
   return (
@@ -40,7 +44,9 @@ export const AppContainer: React.FC<AppContainerProps> = ({
     >
       <div className={styles.layoutInner}>
         <main className={styles.content}>
-          <AppShell showMap={showMap}>{children ?? <Outlet />}</AppShell>
+          <ErrorBoundary data-testid="app-error-boundary" onError={onError}>
+            <AppShell showMap={showMap}>{children ?? <Outlet />}</AppShell>
+          </ErrorBoundary>
         </main>
       </div>
     </div>
