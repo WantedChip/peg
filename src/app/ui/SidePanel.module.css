@@ -1,0 +1,119 @@
+/**
+ * src/app/ui/SidePanel.module.css
+ * Tablet and desktop collapsible side panel styling.
+ */
+
+.sidePanel {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--app-surface, #171b15);
+  border-right: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  z-index: var(--app-z-sheet, 20);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  transition: width 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+  overflow: visible;
+}
+
+.collapsed {
+  width: 0 !important;
+  border-right-color: transparent;
+}
+
+.inner {
+  width: var(--panel-width, 380px);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  min-height: var(--touch-min, 44px);
+  border-bottom: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.07));
+  gap: 12px;
+}
+
+.titleWrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--app-text, #fbfaf4);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Floating / Edge Toggle Button with minimum 44px touch target */
+.toggleButton {
+  position: absolute;
+  top: 12px;
+  right: -44px;
+  width: var(--touch-min, 44px);
+  height: var(--touch-min, 44px);
+  min-width: var(--touch-min, 44px);
+  min-height: var(--touch-min, 44px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--app-surface-elevated, #22281e);
+  color: var(--app-text, #fbfaf4);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-left: none;
+  border-radius: 0 var(--app-radius-md, 12px) var(--app-radius-md, 12px) 0;
+  box-shadow: 4px 2px 12px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  z-index: calc(var(--app-z-sheet, 20) + 1);
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.toggleButton:hover {
+  background-color: var(--app-card-hover-bg, #252c21);
+  color: var(--acid, #d7ff58);
+}
+
+.toggleButton:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: -2px;
+}
+
+.toggleIcon {
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.iconRotated {
+  transform: rotate(180deg);
+}
+
+.content {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+/* Hide on mobile screens (<640px) */
+@media (max-width: 639.98px) {
+  .sidePanel {
+    display: none !important;
+  }
+}

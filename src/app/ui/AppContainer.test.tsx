@@ -38,6 +38,14 @@ describe('AppContainer component', () => {
     expect(html).toContain('custom-app-class');
     expect(html).toContain('data-testid="custom-container-id"');
   });
+
+  it('hosts AppShell with responsive BottomSheet, SidePanel and BottomNav components', () => {
+    const html = renderToStaticMarkup(<AppContainer />);
+    expect(html).toContain('data-testid="app-shell"');
+    expect(html).toContain('data-testid="bottom-sheet"');
+    expect(html).toContain('data-testid="side-panel"');
+    expect(html).toContain('data-testid="bottom-nav"');
+  });
 });
 
 describe('theme.css design tokens and layout specifications', () => {

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
-import { MapView } from '../map/MapView';
+import { AppShell } from './AppShell';
 import './theme.css';
 import styles from './AppContainer.module.css';
 
@@ -40,8 +40,7 @@ export const AppContainer: React.FC<AppContainerProps> = ({
     >
       <div className={styles.layoutInner}>
         <main className={styles.content}>
-          {showMap && <MapView />}
-          {children ?? <Outlet />}
+          <AppShell showMap={showMap}>{children ?? <Outlet />}</AppShell>
         </main>
       </div>
     </div>

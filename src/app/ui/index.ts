@@ -1,0 +1,15 @@
+/**
+ * src/app/ui/index.ts
+ *
+ * Public barrel export for PEG /app UI components, layout structures,
+ * navigation definitions, and snap calculation utilities.
+ */
+
+export * from './snapCalculations';
+export * from './navTypes';
+export * from './useMediaQuery';
+export * from './BottomNav';
+export * from './BottomSheet';
+export * from './SidePanel';
+export * from './AppShell';
+export * from './AppContainer';

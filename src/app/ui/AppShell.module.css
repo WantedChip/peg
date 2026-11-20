@@ -1,0 +1,148 @@
+/**
+ * src/app/ui/AppShell.module.css
+ * Layout coordinator styling for PEG responsive application shell.
+ */
+
+.appShell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Map area fills the whole viewport on mobile and remaining space on desktop */
+.mapArea {
+  position: relative;
+  flex: 1 1 0%;
+  height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Desktop navigation tabs inside side panel */
+.desktopNav {
+  display: flex;
+  align-items: center;
+  background-color: var(--app-surface-subtle, #121510);
+  border-bottom: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  padding: 4px;
+  gap: 4px;
+}
+
+.desktopTabButton {
+  flex: 1 1 0%;
+  min-height: var(--touch-min, 44px);
+  height: var(--touch-min, 44px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  color: var(--app-text-muted, #9ba092);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--app-radius-sm, 6px);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.desktopTabButton:hover {
+  color: var(--app-text, #fbfaf4);
+  background-color: rgba(251, 250, 244, 0.05);
+}
+
+.desktopTabButton:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: -2px;
+}
+
+.desktopTabActive {
+  background-color: var(--app-chip-bg, rgba(251, 250, 244, 0.08));
+  color: var(--acid, #d7ff58);
+  font-weight: 600;
+}
+
+.desktopTabActive:hover {
+  color: var(--acid, #d7ff58);
+  background-color: var(--app-chip-bg, rgba(251, 250, 244, 0.1));
+}
+
+/* Tab Content Placeholder / Default View */
+.tabContent {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--app-text);
+  font-family: var(--sans);
+}
+
+.tabHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tabTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--app-text);
+  letter-spacing: -0.01em;
+}
+
+.tabDescription {
+  margin: 0;
+  font-size: 13px;
+  color: var(--app-text-muted);
+  line-height: 1.4;
+}
+
+.tabBadgeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pillBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--app-radius-full, 9999px);
+  font-size: 12px;
+  font-family: var(--mono);
+  font-weight: 500;
+  background-color: var(--app-chip-bg, rgba(251, 250, 244, 0.06));
+  border: 1px solid var(--app-chip-border, rgba(251, 250, 244, 0.14));
+  color: var(--app-chip-text, #e7e4d8);
+}
+
+.acidBadge {
+  background-color: var(--app-badge-verified-bg, rgba(215, 255, 88, 0.15));
+  border-color: var(--app-badge-verified-border, rgba(215, 255, 88, 0.35));
+  color: var(--app-badge-verified-text, #d7ff58);
+}
+
+/* Mobile Layout Overrides (<640px) */
+@media (max-width: 639.98px) {
+  .appShell {
+    flex-direction: column;
+  }
+
+  .mapArea {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}

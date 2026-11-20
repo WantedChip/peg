@@ -1,0 +1,101 @@
+/**
+ * src/app/ui/BottomNav.module.css
+ * Layout and styling for the primary mobile bottom navigation bar.
+ */
+
+.bottomNav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--app-nav-height, 64px) + var(--safe-area-bottom, 0px));
+  padding-bottom: var(--safe-area-bottom, 0px);
+  background: var(--app-surface-overlay);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--app-border);
+  z-index: var(--app-z-nav, 30);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  box-sizing: border-box;
+  user-select: none;
+}
+
+.tabButton {
+  flex: 1 1 0%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: var(--touch-min, 44px);
+  min-height: var(--touch-min, 44px);
+  height: var(--app-nav-height, 64px);
+  padding: 8px 4px;
+  background: transparent;
+  border: none;
+  color: var(--app-text-muted);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.15s ease;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tabButton:hover {
+  color: var(--app-text);
+}
+
+.tabButton:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: -2px;
+  border-radius: var(--app-radius-sm, 6px);
+}
+
+.tabActive {
+  color: var(--acid);
+  font-weight: 600;
+}
+
+.tabActive:hover {
+  color: var(--acid);
+}
+
+.iconWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  transition: transform 0.15s ease;
+}
+
+.tabActive .iconWrapper {
+  transform: translateY(-1px);
+}
+
+.tabLabel {
+  line-height: 1;
+}
+
+.activeIndicator {
+  position: absolute;
+  top: 0;
+  left: 25%;
+  right: 25%;
+  height: 2px;
+  background-color: var(--acid);
+  border-radius: 0 0 2px 2px;
+}
+
+/* Hide on tablet and desktop viewports (>=640px) */
+@media (min-width: 640px) {
+  .bottomNav {
+    display: none !important;
+  }
+}
