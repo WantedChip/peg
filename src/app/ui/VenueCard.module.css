@@ -1,0 +1,190 @@
+/**
+ * src/app/ui/VenueCard.module.css
+ * Styling for PEG venue summary card in list and search views.
+ */
+
+.card {
+  position: relative;
+  width: 100%;
+  min-height: var(--touch-min, 44px);
+  padding: 14px 16px;
+  background-color: var(--app-card-bg);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  user-select: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.card:hover {
+  background-color: var(--app-card-hover-bg);
+  border-color: var(--app-border-strong);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--app-border-focus);
+  outline-offset: 2px;
+}
+
+.cardSelected {
+  border-color: var(--acid);
+  background-color: var(--app-surface-elevated);
+}
+
+/* Header Row: Title & Timing Badge */
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--app-text);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  word-break: break-word;
+}
+
+/* Timing Status Badges */
+.timingBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: var(--app-radius-full);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+}
+
+.badgeOpen {
+  background-color: var(--app-badge-open-bg);
+  color: var(--app-badge-open-text);
+  border-color: var(--app-badge-open-border);
+}
+
+.badgeClosing {
+  background-color: var(--app-badge-closing-bg);
+  color: var(--app-badge-closing-text);
+  border-color: var(--app-badge-closing-border);
+}
+
+.badgeClosed {
+  background-color: var(--app-badge-closed-bg);
+  color: var(--app-badge-closed-text);
+  border-color: var(--app-badge-closed-border);
+}
+
+.badgeUnknown {
+  background-color: var(--app-surface-subtle);
+  color: var(--app-text-muted);
+  border-color: var(--app-border);
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+/* Metadata Row: Zone Tag, Venue Type, Price Band */
+.metaRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  font-size: 12px;
+  color: var(--app-text-muted);
+}
+
+.zoneTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  background-color: var(--app-chip-bg);
+  border: 1px solid var(--app-chip-border);
+  border-radius: var(--app-radius-sm);
+  color: var(--app-chip-text);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.venueTypeTag {
+  text-transform: capitalize;
+  font-size: 12px;
+  color: var(--app-text-subtle);
+}
+
+.dotDivider {
+  color: var(--app-text-subtle);
+  opacity: 0.5;
+}
+
+.priceBand {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--app-text);
+  letter-spacing: 0.05em;
+}
+
+.costForTwo {
+  font-size: 11px;
+  color: var(--app-text-subtle);
+}
+
+/* Highlights Row: Happy Hour & Verification */
+.highlightsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.hhBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--app-radius-full);
+  background-color: var(--app-badge-hh-bg);
+  color: var(--app-badge-hh-text);
+  border: 1px solid var(--app-badge-hh-border);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.tagsList {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tagPill {
+  font-size: 10px;
+  color: var(--app-text-subtle);
+  background-color: var(--app-surface-subtle);
+  padding: 1px 6px;
+  border-radius: var(--app-radius-sm);
+}

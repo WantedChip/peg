@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import type { Venue } from '../../core/types';
 import { MapView } from '../map/MapView';
 import { BottomSheet } from './BottomSheet';
 import { SidePanel } from './SidePanel';
@@ -6,6 +7,7 @@ import { BottomNav } from './BottomNav';
 import { NAV_TABS, type NavTab } from './navTypes';
 import { type SheetSnap } from './snapCalculations';
 import { useMediaQuery } from './useMediaQuery';
+import { VenueList } from './VenueList';
 import styles from './AppShell.module.css';
 
 export interface AppShellProps {
@@ -21,6 +23,8 @@ export interface AppShellProps {
   defaultSheetSnap?: SheetSnap;
   onSheetSnapChange?: (snap: SheetSnap) => void;
   renderContent?: (tab: NavTab) => React.ReactNode;
+  onSelectVenue?: (venue: Venue) => void;
+  selectedVenueId?: string | null;
   className?: string;
   'data-testid'?: string;
 }
@@ -28,7 +32,11 @@ export interface AppShellProps {
 /**
  * Default view content rendered when no custom children or renderContent are passed.
  */
-const DefaultTabContent: React.FC<{ tab: NavTab }> = ({ tab }) => {
+const DefaultTabContent: React.FC<{
+  tab: NavTab;
+  onSelectVenue?: (venue: Venue) => void;
+  selectedVenueId?: string | null;
+}> = ({ tab, onSelectVenue, selectedVenueId }) => {
   switch (tab) {
     case 'explore':
       return (
@@ -44,6 +52,7 @@ const DefaultTabContent: React.FC<{ tab: NavTab }> = ({ tab }) => {
               Region zones.
             </p>
           </div>
+          <VenueList onSelectVenue={onSelectVenue} selectedVenueId={selectedVenueId} />
         </div>
       );
     case 'budget':
@@ -116,6 +125,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   sheetSnap: controlledSheetSnap,
   defaultSheetSnap = 'mid',
   onSheetSnapChange,
+  onSelectVenue,
+  selectedVenueId,
   renderContent,
   className = '',
   'data-testid': testId = 'app-shell',
@@ -159,7 +170,11 @@ export const AppShell: React.FC<AppShellProps> = ({
   ) : children ? (
     children
   ) : (
-    <DefaultTabContent tab={activeTab} />
+    <DefaultTabContent
+      tab={activeTab}
+      onSelectVenue={onSelectVenue}
+      selectedVenueId={selectedVenueId}
+    />
   );
 
   return (
