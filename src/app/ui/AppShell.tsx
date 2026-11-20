@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { Venue } from '../../core/types';
+import { useAppStore } from '../state/store';
 import { MapView } from '../map/MapView';
 import { BottomSheet } from './BottomSheet';
 import { SidePanel } from './SidePanel';
@@ -133,8 +134,15 @@ export const AppShell: React.FC<AppShellProps> = ({
   className = '',
   'data-testid': testId = 'app-shell',
 }) => {
+  const storeActiveTab = useAppStore((state) => state.activeTab);
+  const setStoreActiveTab = useAppStore((state) => state.setActiveTab);
+  const storeSelectedVenueId = useAppStore((state) => state.selectedVenueId);
+  const setStoreSelectedVenueId = useAppStore((state) => state.setSelectedVenueId);
+
   const [internalTab, setInternalTab] = useState<NavTab>(defaultTab);
-  const activeTab = controlledTab ?? internalTab;
+  const activeTab = controlledTab ?? (storeActiveTab || internalTab);
+  const effectiveSelectedVenueId =
+    selectedVenueId !== undefined ? selectedVenueId : storeSelectedVenueId;
 
   const [internalSidePanelOpen, setInternalSidePanelOpen] = useState<boolean>(defaultSidePanelOpen);
   const sidePanelOpen =
@@ -148,8 +156,14 @@ export const AppShell: React.FC<AppShellProps> = ({
   const handleTabChange = (tab: NavTab) => {
     if (controlledTab === undefined) {
       setInternalTab(tab);
+      setStoreActiveTab(tab);
     }
     onTabChange?.(tab);
+  };
+
+  const handleSelectVenue = (venue: Venue) => {
+    setStoreSelectedVenueId(venue.id);
+    onSelectVenue?.(venue);
   };
 
   const handleSidePanelToggle = (open: boolean) => {
@@ -174,8 +188,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   ) : (
     <DefaultTabContent
       tab={activeTab}
-      onSelectVenue={onSelectVenue}
-      selectedVenueId={selectedVenueId}
+      onSelectVenue={handleSelectVenue}
+      selectedVenueId={effectiveSelectedVenueId}
     />
   );
 

@@ -21,6 +21,7 @@ import {
 import { useMapResizeObserver } from './useMapResizeObserver';
 import { setupCoverageLayers } from './layers';
 import type { ZoneMatchResult } from './mask';
+import { useAppStore } from '../state/store';
 import styles from './MapView.module.css';
 
 export interface MapViewProps {
@@ -84,6 +85,8 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     const mapRef = useRef<Map | null>(null);
     const cleanupLayersRef = useRef<(() => void) | null>(null);
     const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const setActiveZoneId = useAppStore((state) => state.setActiveZoneId);
 
     const [mapError, setMapError] = useState<string | null>(null);
     const [toastMessage, setToastMessage] = useState<string | null>(initialToastMessage);
@@ -167,10 +170,14 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           if (showCoverageLayers && mapInstance) {
             cleanupLayersRef.current = setupCoverageLayers(mapInstance, {
               onOutsideZoneClick: (coords) => {
+                setActiveZoneId(null);
                 showToast(OUTSIDE_ZONE_TOAST_MESSAGE);
                 onOutsideZoneClick?.(coords);
               },
               onZoneClick: (zone) => {
+                if (zone.isInside && zone.zoneId) {
+                  setActiveZoneId(zone.zoneId);
+                }
                 hideToast();
                 onZoneClick?.(zone);
               },
@@ -222,6 +229,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       onZoneClick,
       showToast,
       hideToast,
+      setActiveZoneId,
     ]);
 
     return (

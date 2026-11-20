@@ -9,6 +9,7 @@
 import React, { useState, useMemo } from 'react';
 import type { Venue } from '../../core/types';
 import { MOCK_VENUES } from '../../../fixtures';
+import { useAppStore } from '../state/store';
 import { VenueCard } from './VenueCard';
 import { VenueDetail } from './VenueDetail';
 import { VenueListSkeleton } from './Skeleton';
@@ -50,10 +51,29 @@ export const VenueList: React.FC<VenueListProps> = ({
   className = '',
   'data-testid': testId = 'venue-list',
 }) => {
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [activeCategory, setActiveCategory] = useState<CategoryFilter>(initialCategory);
-  const [sortOption, setSortOption] = useState<SortOption>(initialSort);
+  // Connect to Zustand store for selection and search synchronization
+  const storeVenueId = useAppStore((state) => state.selectedVenueId);
+  const storeCategory = useAppStore((state) => state.selectedCategory);
+  const storeSearch = useAppStore((state) => state.searchQuery);
+  const storeSort = useAppStore((state) => state.sortBy);
+  const setStoreVenueId = useAppStore((state) => state.setSelectedVenueId);
+  const setStoreCategory = useAppStore((state) => state.setSelectedCategory);
+  const setStoreSearch = useAppStore((state) => state.setSearchQuery);
+  const setStoreSort = useAppStore((state) => state.setSortBy);
+
+  const [searchQuery, setSearchQuery] = useState<string>(
+    storeSearch || ''
+  );
+  const [activeCategory, setActiveCategory] = useState<CategoryFilter>(
+    initialCategory !== 'all' ? initialCategory : ((storeCategory as CategoryFilter) ?? 'all')
+  );
+  const [sortOption, setSortOption] = useState<SortOption>(
+    initialSort !== 'recommended' ? initialSort : ((storeSort as SortOption) ?? 'recommended')
+  );
   const [internalModalVenue, setInternalModalVenue] = useState<Venue | null>(null);
+
+  const effectiveSelectedVenueId =
+    controlledSelectedVenueId !== undefined ? controlledSelectedVenueId : storeVenueId;
 
   // Filter and sort venues
   const processedVenues = useMemo(() => {
@@ -108,8 +128,24 @@ export const VenueList: React.FC<VenueListProps> = ({
     return <VenueListSkeleton className={className} data-testid={`${testId}-skeleton`} />;
   }
 
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    setStoreSearch(value);
+  };
+
+  const handleCategoryChange = (category: CategoryFilter) => {
+    setActiveCategory(category);
+    setStoreCategory(category === 'all' ? null : category);
+  };
+
+  const handleSortChange = (sort: SortOption) => {
+    setSortOption(sort);
+    setStoreSort(sort);
+  };
+
   const handleVenueClick = (venue: Venue) => {
     setInternalModalVenue(venue);
+    setStoreVenueId(venue.id);
     onSelectVenue?.(venue);
   };
 
@@ -139,7 +175,7 @@ export const VenueList: React.FC<VenueListProps> = ({
           <input
             type="search"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Search venues, zones, beers..."
             className={styles.searchInput}
             aria-label="Search venues"
@@ -161,7 +197,7 @@ export const VenueList: React.FC<VenueListProps> = ({
                 key={chip.id}
                 type="button"
                 className={`${styles.chip} ${isActive ? styles.chipActive : ''}`}
-                onClick={() => setActiveCategory(chip.id)}
+                onClick={() => handleCategoryChange(chip.id)}
                 aria-pressed={isActive}
                 data-testid={`filter-chip-${chip.id}`}
               >
@@ -184,7 +220,7 @@ export const VenueList: React.FC<VenueListProps> = ({
             <select
               id="venue-sort-select"
               value={sortOption}
-              onChange={(e) => setSortOption(e.target.value as SortOption)}
+              onChange={(e) => handleSortChange(e.target.value as SortOption)}
               className={styles.sortSelect}
               aria-label="Sort venues by"
               data-testid="venue-sort-select"
@@ -211,7 +247,7 @@ export const VenueList: React.FC<VenueListProps> = ({
             <VenueCard
               key={v.id}
               venue={v}
-              isSelected={controlledSelectedVenueId === v.id || internalModalVenue?.id === v.id}
+              isSelected={effectiveSelectedVenueId === v.id || internalModalVenue?.id === v.id}
               onClick={() => handleVenueClick(v)}
               referenceDate={referenceDate}
               data-testid={`venue-card-${v.id}`}

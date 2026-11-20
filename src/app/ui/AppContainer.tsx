@@ -1,5 +1,7 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
+import { queryClient as defaultQueryClient } from '../api/queryClient';
 import { AppShell } from './AppShell';
 import { ErrorBoundary } from './ErrorBoundary';
 import './theme.css';
@@ -11,6 +13,7 @@ export interface AppContainerProps {
   showMap?: boolean;
   className?: string;
   onError?: (error: Error, errorInfo: React.ErrorInfo) => void;
+  queryClient?: QueryClient;
   'data-testid'?: string;
 }
 
@@ -23,6 +26,7 @@ export interface AppContainerProps {
  * - Container query boundary (`container-type: inline-size; container-name: app-container`).
  * - Hardware safe-area insets padding for mobile devices and notches.
  * - Theme scoping: dark mode by default, supporting explicit light mode overrides.
+ * - TanStack QueryClientProvider wrapper for server state caching and revalidation.
  * - Error boundary isolation capturing uncaught rendering crashes.
  * - React Router integration via Outlet when no explicit children are passed.
  */
@@ -32,24 +36,27 @@ export const AppContainer: React.FC<AppContainerProps> = ({
   showMap = true,
   className = '',
   onError,
+  queryClient = defaultQueryClient,
   'data-testid': testId = 'app-container',
 }) => {
   return (
-    <div
-      className={`${styles.container} ${theme === 'light' ? 'theme-light' : 'theme-dark'} app-container-root ${className}`.trim()}
-      data-theme={theme}
-      data-testid={testId}
-      role="region"
-      aria-label="PEG App Container"
-    >
-      <div className={styles.layoutInner}>
-        <main className={styles.content}>
-          <ErrorBoundary data-testid="app-error-boundary" onError={onError}>
-            <AppShell showMap={showMap}>{children ?? <Outlet />}</AppShell>
-          </ErrorBoundary>
-        </main>
+    <QueryClientProvider client={queryClient}>
+      <div
+        className={`${styles.container} ${theme === 'light' ? 'theme-light' : 'theme-dark'} app-container-root ${className}`.trim()}
+        data-theme={theme}
+        data-testid={testId}
+        role="region"
+        aria-label="PEG App Container"
+      >
+        <div className={styles.layoutInner}>
+          <main className={styles.content}>
+            <ErrorBoundary data-testid="app-error-boundary" onError={onError}>
+              <AppShell showMap={showMap}>{children ?? <Outlet />}</AppShell>
+            </ErrorBoundary>
+          </main>
+        </div>
       </div>
-    </div>
+    </QueryClientProvider>
   );
 };
 

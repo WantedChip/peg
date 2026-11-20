@@ -1,0 +1,173 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { useAppStore, initialAppState } from './store';
+
+describe('Zustand AppState Store', () => {
+  beforeEach(() => {
+    // Reset store data fields to initial state before each test
+    useAppStore.getState().resetAll();
+  });
+
+  it('initializes with default state values', () => {
+    const state = useAppStore.getState();
+
+    expect(state.selectedVenueId).toBeNull();
+    expect(state.activeZoneId).toBeNull();
+    expect(state.activeTab).toBe('explore');
+    expect(state.searchQuery).toBe('');
+    expect(state.selectedCategory).toBeNull();
+    expect(state.sortBy).toBe('recommended');
+  });
+
+  it('updates selectedVenueId via setSelectedVenueId', () => {
+    expect(useAppStore.getState().selectedVenueId).toBeNull();
+
+    useAppStore.getState().setSelectedVenueId('venue-bandra-toit');
+    expect(useAppStore.getState().selectedVenueId).toBe('venue-bandra-toit');
+
+    useAppStore.getState().setSelectedVenueId(null);
+    expect(useAppStore.getState().selectedVenueId).toBeNull();
+  });
+
+  it('updates activeZoneId via setActiveZoneId', () => {
+    expect(useAppStore.getState().activeZoneId).toBeNull();
+
+    useAppStore.getState().setActiveZoneId('bandra-west');
+    expect(useAppStore.getState().activeZoneId).toBe('bandra-west');
+
+    useAppStore.getState().setActiveZoneId(null);
+    expect(useAppStore.getState().activeZoneId).toBeNull();
+  });
+
+  it('transitions activeTab between navigation tabs via setActiveTab', () => {
+    expect(useAppStore.getState().activeTab).toBe('explore');
+
+    useAppStore.getState().setActiveTab('budget');
+    expect(useAppStore.getState().activeTab).toBe('budget');
+
+    useAppStore.getState().setActiveTab('hop');
+    expect(useAppStore.getState().activeTab).toBe('hop');
+
+    useAppStore.getState().setActiveTab('split');
+    expect(useAppStore.getState().activeTab).toBe('split');
+
+    useAppStore.getState().setActiveTab('explore');
+    expect(useAppStore.getState().activeTab).toBe('explore');
+  });
+
+  it('updates searchQuery via setSearchQuery', () => {
+    expect(useAppStore.getState().searchQuery).toBe('');
+
+    useAppStore.getState().setSearchQuery('stout craft beer');
+    expect(useAppStore.getState().searchQuery).toBe('stout craft beer');
+
+    useAppStore.getState().setSearchQuery('');
+    expect(useAppStore.getState().searchQuery).toBe('');
+  });
+
+  it('updates selectedCategory via setSelectedCategory', () => {
+    expect(useAppStore.getState().selectedCategory).toBeNull();
+
+    useAppStore.getState().setSelectedCategory('brewery');
+    expect(useAppStore.getState().selectedCategory).toBe('brewery');
+
+    useAppStore.getState().setSelectedCategory(null);
+    expect(useAppStore.getState().selectedCategory).toBeNull();
+  });
+
+  it('updates sortBy via setSortBy', () => {
+    expect(useAppStore.getState().sortBy).toBe('recommended');
+
+    useAppStore.getState().setSortBy('price_asc');
+    expect(useAppStore.getState().sortBy).toBe('price_asc');
+
+    useAppStore.getState().setSortBy('open_first');
+    expect(useAppStore.getState().sortBy).toBe('open_first');
+  });
+
+  it('resets filters via resetFilters while preserving active tab and selections', () => {
+    // Set up dirty state
+    useAppStore.setState({
+      selectedVenueId: 'v-1',
+      activeZoneId: 'z-1',
+      activeTab: 'budget',
+      searchQuery: 'downtown pub',
+      selectedCategory: 'pub',
+      sortBy: 'price_desc',
+    });
+
+    useAppStore.getState().resetFilters();
+
+    const state = useAppStore.getState();
+    // Filters should be reset to defaults
+    expect(state.searchQuery).toBe('');
+    expect(state.selectedCategory).toBeNull();
+    expect(state.sortBy).toBe('recommended');
+
+    // Tab and selections should remain unchanged
+    expect(state.selectedVenueId).toBe('v-1');
+    expect(state.activeZoneId).toBe('z-1');
+    expect(state.activeTab).toBe('budget');
+  });
+
+  it('resets venue and zone selection via resetSelection while preserving filters', () => {
+    useAppStore.setState({
+      selectedVenueId: 'v-1',
+      activeZoneId: 'z-1',
+      activeTab: 'hop',
+      searchQuery: 'beer',
+      selectedCategory: 'brewery',
+      sortBy: 'name_asc',
+    });
+
+    useAppStore.getState().resetSelection();
+
+    const state = useAppStore.getState();
+    expect(state.selectedVenueId).toBeNull();
+    expect(state.activeZoneId).toBeNull();
+
+    // Filters and tab preserved
+    expect(state.activeTab).toBe('hop');
+    expect(state.searchQuery).toBe('beer');
+    expect(state.selectedCategory).toBe('brewery');
+    expect(state.sortBy).toBe('name_asc');
+  });
+
+  it('resets entire state back to initial state via resetAll', () => {
+    useAppStore.setState({
+      selectedVenueId: 'v-special',
+      activeZoneId: 'z-andheri',
+      activeTab: 'split',
+      searchQuery: 'cocktails',
+      selectedCategory: 'bar',
+      sortBy: 'price_asc',
+    });
+
+    useAppStore.getState().resetAll();
+
+    expect(useAppStore.getState()).toEqual(expect.objectContaining(initialAppState));
+  });
+
+  it('notifies subscribers upon state change', () => {
+    let callCount = 0;
+    let lastVenueId: string | null = null;
+
+    const unsubscribe = useAppStore.subscribe((state) => {
+      callCount += 1;
+      lastVenueId = state.selectedVenueId;
+    });
+
+    useAppStore.getState().setSelectedVenueId('v-notified');
+    expect(callCount).toBe(1);
+    expect(lastVenueId).toBe('v-notified');
+
+    useAppStore.getState().setSelectedVenueId('v-second');
+    expect(callCount).toBe(2);
+    expect(lastVenueId).toBe('v-second');
+
+    unsubscribe();
+
+    useAppStore.getState().setSelectedVenueId('v-third');
+    // Call count should not increase after unsubscribe
+    expect(callCount).toBe(2);
+  });
+});
