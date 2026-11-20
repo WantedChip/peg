@@ -42,6 +42,16 @@ export type Serving =
   | 'tower'
   | 'item';
 
+export type ServingType = Serving;
+
+export type PublicationStatus = 'published' | 'draft' | 'hidden' | 'closed';
+
+export type RecordStatus = 'draft' | 'verified' | 'stale' | 'rejected';
+
+export type DryDayScope = 'mumbai' | 'maharashtra';
+
+export type CorrectionStatus = 'pending' | 'accepted' | 'rejected' | 'spam';
+
 export type HappyRuleType = 'flat_price' | 'percent_off' | 'bogo' | 'info_only';
 
 export type HappyRule =
@@ -144,7 +154,7 @@ export interface Venue {
   price_band: PriceBand | null;
   cost_for_two_inr: number | null;
   tax_profile: TaxProfile;
-  status: 'published' | 'draft' | 'hidden' | 'closed';
+  status: PublicationStatus;
   tags: Tag[];
   hours: VenueHoursBlock[];
   happy_hours: HappyHour[];
@@ -231,16 +241,46 @@ export interface ZoneResponse {
   venues: ZoneDetailVenue[];
 }
 
+export interface DryDayItem {
+  date: string; // YYYY-MM-DD
+  scope: DryDayScope;
+  note: string | null;
+  sourceUrl: string | null;
+}
+
 /**
  * Upcoming dry days response contract.
  * Used in GET /api/dry-days
  */
 export interface DryDaysResponse {
   dataVersion: number;
-  dryDays: {
-    date: string; // YYYY-MM-DD
-    scope: 'mumbai' | 'maharashtra';
-    note: string | null;
-    sourceUrl: string | null;
-  }[];
+  dryDays: DryDayItem[];
+}
+
+/**
+ * Worker metadata response contract.
+ * Used in GET /api/meta
+ */
+export interface MetaResponse {
+  dataVersion: number;
+  builtAt: string; // ISO 8601 UTC
+  zonesCount?: number;
+  venuesCount?: number;
+  sha?: string | null;
+}
+
+// ---------------------------------------------------------------------------
+// 7. Community Corrections Contract
+// ---------------------------------------------------------------------------
+
+export interface Correction {
+  id?: string;
+  venue_id: string;
+  field: string;
+  proposed_json: string;
+  note?: string | null;
+  contact?: string | null;
+  status?: CorrectionStatus;
+  created_at?: string;
+  ip_hash?: string | null;
 }
