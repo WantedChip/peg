@@ -1,11 +1,13 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
+import { MapView } from '../map/MapView';
 import './theme.css';
 import styles from './AppContainer.module.css';
 
 export interface AppContainerProps {
   children?: React.ReactNode;
   theme?: 'dark' | 'light';
+  showMap?: boolean;
   className?: string;
   'data-testid'?: string;
 }
@@ -15,6 +17,7 @@ export interface AppContainerProps {
  *
  * Enforces:
  * - Full viewport dimensions (100dvh) with zero document-level scroll leakage.
+ * - Persistent MapLibre GL map layer below (MapView) with OpenFreeMap vector styles.
  * - Container query boundary (`container-type: inline-size; container-name: app-container`).
  * - Hardware safe-area insets padding for mobile devices and notches.
  * - Theme scoping: dark mode by default, supporting explicit light mode overrides.
@@ -23,6 +26,7 @@ export interface AppContainerProps {
 export const AppContainer: React.FC<AppContainerProps> = ({
   children,
   theme = 'dark',
+  showMap = true,
   className = '',
   'data-testid': testId = 'app-container',
 }) => {
@@ -36,6 +40,7 @@ export const AppContainer: React.FC<AppContainerProps> = ({
     >
       <div className={styles.layoutInner}>
         <main className={styles.content}>
+          {showMap && <MapView />}
           {children ?? <Outlet />}
         </main>
       </div>

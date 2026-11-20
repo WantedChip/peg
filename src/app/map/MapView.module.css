@@ -1,0 +1,155 @@
+/**
+ * src/app/map/MapView.module.css
+ * MapLibre GL JS Map Container & Viewport Styling
+ *
+ * Full-bleed positioning beneath sliding sheets and navigation panels.
+ * Configured with dark theme styling, high contrast attribution, and safe z-index.
+ */
+
+.mapContainer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--app-bg, #0d0f0c);
+  z-index: var(--app-z-map, 1);
+  contain: strict;
+}
+
+.mapCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+/* Ensure MapLibre canvas fills container cleanly */
+:global(.maplibregl-canvas) {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+}
+
+/* Error / unsupported WebGL fallback */
+.errorFallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  background-color: var(--app-bg, #0d0f0c);
+  color: var(--app-text, #fbfaf4);
+  font-family: var(--sans, sans-serif);
+  z-index: 2;
+}
+
+.errorTitle {
+  font-family: var(--display, sans-serif);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--coral, #ff7659);
+  margin-bottom: 8px;
+}
+
+.errorMessage {
+  font-size: 13px;
+  color: var(--app-text-muted, #9ba092);
+  max-width: 320px;
+  line-height: 1.5;
+}
+
+/* Permanent attribution bar guaranteeing OpenFreeMap & OpenStreetMap credits */
+.attribution {
+  position: absolute;
+  right: 8px;
+  bottom: calc(var(--safe-area-bottom, 0px) + 8px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background-color: var(--app-surface-overlay, rgba(13, 15, 12, 0.85));
+  color: var(--app-text-muted, #9ba092);
+  font-family: var(--mono, monospace);
+  font-size: 10px;
+  line-height: 1.4;
+  padding: 4px 8px;
+  border-radius: var(--app-radius-sm, 6px);
+  border: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.07));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: auto;
+  user-select: none;
+  max-width: calc(100vw - 16px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.attributionLink {
+  color: var(--app-text, #fbfaf4);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.attributionLink:hover,
+.attributionLink:focus-visible {
+  color: var(--acid, #d7ff58);
+  text-decoration: underline;
+  outline: none;
+}
+
+.attributionSeparator {
+  color: var(--app-text-subtle, #6d7265);
+}
+
+/* Optional overlay container for markers, zone badges, or floating controls */
+.overlays {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.overlays > * {
+  pointer-events: auto;
+}
+
+/* Global MapLibre controls styling override if instantiated */
+:global(.maplibregl-ctrl-attrib) {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  background-color: var(--app-surface-overlay, rgba(13, 15, 12, 0.85)) !important;
+  color: var(--app-text-muted, #9ba092) !important;
+  font-family: var(--mono, monospace) !important;
+  font-size: 10px !important;
+  padding: 4px 8px !important;
+  border-radius: var(--app-radius-sm, 6px) !important;
+  border: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.07)) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+:global(.maplibregl-ctrl-attrib a) {
+  color: var(--app-text, #fbfaf4) !important;
+  text-decoration: none !important;
+}
+
+:global(.maplibregl-ctrl-attrib a:hover) {
+  color: var(--acid, #d7ff58) !important;
+  text-decoration: underline !important;
+}
+
+:global(.maplibregl-ctrl-attrib-button) {
+  display: none !important;
+}
