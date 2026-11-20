@@ -1,0 +1,322 @@
+/**
+ * src/app/ui/theme.css
+ * PEG /app Layout Architecture, Design Tokens & Theme Definitions
+ *
+ * Provides semantic color tokens, touch target dimensions, safe-area insets,
+ * container query definitions, and media breakpoints for the PEG application.
+ * Dark theme is the default for /app; light theme is supported via [data-theme="light"].
+ */
+
+/* ==========================================================================
+   1. GLOBAL APP TOKENS & VIEWPORT LAYOUT VARIABLES
+   ========================================================================== */
+
+:root {
+  /* Touch target standard: minimum 44px on mobile touch devices */
+  --touch-min: 44px;
+
+  /* Hardware safe-area insets with graceful fallbacks */
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+
+  /* Layout dimensions */
+  --app-header-height: 56px;
+  --app-nav-height: 64px;
+  --app-bottom-sheet-peek: 84px;
+  --app-bottom-sheet-mid: 46vh;
+  --app-bottom-sheet-max: calc(100vh - var(--safe-area-top) - 16px);
+  --app-side-panel-width: 440px;
+
+  /* Z-Index scale for UI stacking layers */
+  --app-z-map: 1;
+  --app-z-sheet: 20;
+  --app-z-nav: 30;
+  --app-z-header: 40;
+  --app-z-modal: 50;
+  --app-z-toast: 100;
+
+  /* Radius tokens aligned with product design */
+  --app-radius-sm: 6px;
+  --app-radius-md: 12px;
+  --app-radius-lg: 20px;
+  --app-radius-full: 9999px;
+
+  /* Media Breakpoint references (Spec: Phone <640px, Tablet 640-1023px, Desktop >=1024px) */
+  --breakpoint-phone-max: 639.98px;
+  --breakpoint-tablet-min: 640px;
+  --breakpoint-tablet-max: 1023.98px;
+  --breakpoint-desktop-min: 1024px;
+}
+
+/* ==========================================================================
+   2. SEMANTIC THEME TOKENS — DARK THEME (DEFAULT FOR /app)
+   ========================================================================== */
+
+:root,
+[data-theme='dark'],
+.theme-dark {
+  color-scheme: dark;
+
+  /* Surface backgrounds */
+  --app-bg: #0d0f0c;
+  --app-surface: #171b15;
+  --app-surface-elevated: #22281e;
+  --app-surface-subtle: #121510;
+  --app-surface-overlay: rgba(13, 15, 12, 0.85);
+  --app-sheet-bg: #161914;
+  --app-sheet-handle: rgba(251, 250, 244, 0.28);
+  --app-card-bg: #1c2119;
+  --app-card-hover-bg: #252c21;
+
+  /* Text & typography */
+  --app-text: #fbfaf4;
+  --app-text-muted: #9ba092;
+  --app-text-subtle: #6d7265;
+  --app-text-inverse: #11140f;
+
+  /* Panel borders & dividers */
+  --app-border: rgba(251, 250, 244, 0.12);
+  --app-border-subtle: rgba(251, 250, 244, 0.07);
+  --app-border-strong: rgba(251, 250, 244, 0.24);
+  --app-border-focus: var(--acid);
+
+  /* Chip states */
+  --app-chip-bg: rgba(251, 250, 244, 0.06);
+  --app-chip-text: #e7e4d8;
+  --app-chip-border: rgba(251, 250, 244, 0.14);
+  --app-chip-hover-bg: rgba(251, 250, 244, 0.12);
+  --app-chip-hover-text: #ffffff;
+  --app-chip-hover-border: rgba(251, 250, 244, 0.28);
+  --app-chip-active-bg: var(--acid);
+  --app-chip-active-text: var(--ink);
+  --app-chip-active-border: var(--acid-dark);
+
+  /* Badge colors */
+  --app-badge-verified-bg: rgba(215, 255, 88, 0.15);
+  --app-badge-verified-text: #d7ff58;
+  --app-badge-verified-border: rgba(215, 255, 88, 0.35);
+
+  --app-badge-hh-bg: rgba(255, 118, 89, 0.16);
+  --app-badge-hh-text: #ff8b73;
+  --app-badge-hh-border: rgba(255, 118, 89, 0.4);
+
+  --app-badge-open-bg: rgba(167, 213, 41, 0.18);
+  --app-badge-open-text: #b9ea3c;
+  --app-badge-open-border: rgba(167, 213, 41, 0.35);
+
+  --app-badge-closing-bg: rgba(255, 184, 77, 0.18);
+  --app-badge-closing-text: #ffb84d;
+  --app-badge-closing-border: rgba(255, 184, 77, 0.35);
+
+  --app-badge-closed-bg: rgba(119, 121, 111, 0.18);
+  --app-badge-closed-text: #9da095;
+  --app-badge-closed-border: rgba(119, 121, 111, 0.3);
+
+  --app-badge-accent-bg: rgba(168, 184, 237, 0.16);
+  --app-badge-accent-text: #b8c6f5;
+  --app-badge-accent-border: rgba(168, 184, 237, 0.35);
+}
+
+/* ==========================================================================
+   3. SEMANTIC THEME TOKENS — LIGHT THEME SUPPORT
+   ========================================================================== */
+
+[data-theme='light'],
+.theme-light {
+  color-scheme: light;
+
+  /* Surface backgrounds */
+  --app-bg: var(--paper);
+  --app-surface: var(--white);
+  --app-surface-elevated: #ffffff;
+  --app-surface-subtle: var(--paper-2);
+  --app-surface-overlay: rgba(240, 238, 229, 0.85);
+  --app-sheet-bg: var(--white);
+  --app-sheet-handle: rgba(17, 20, 15, 0.25);
+  --app-card-bg: var(--white);
+  --app-card-hover-bg: var(--paper-2);
+
+  /* Text & typography */
+  --app-text: var(--ink);
+  --app-text-muted: var(--muted);
+  --app-text-subtle: #94968c;
+  --app-text-inverse: var(--white);
+
+  /* Panel borders & dividers */
+  --app-border: var(--line);
+  --app-border-subtle: rgba(17, 20, 15, 0.08);
+  --app-border-strong: rgba(17, 20, 15, 0.28);
+  --app-border-focus: var(--ink);
+
+  /* Chip states */
+  --app-chip-bg: rgba(17, 20, 15, 0.05);
+  --app-chip-text: var(--ink);
+  --app-chip-border: var(--line);
+  --app-chip-hover-bg: rgba(17, 20, 15, 0.09);
+  --app-chip-hover-text: var(--ink);
+  --app-chip-hover-border: rgba(17, 20, 15, 0.25);
+  --app-chip-active-bg: var(--ink);
+  --app-chip-active-text: var(--acid);
+  --app-chip-active-border: var(--ink);
+
+  /* Badge colors */
+  --app-badge-verified-bg: rgba(167, 213, 41, 0.2);
+  --app-badge-verified-text: #4f6b0c;
+  --app-badge-verified-border: rgba(167, 213, 41, 0.5);
+
+  --app-badge-hh-bg: rgba(255, 118, 89, 0.15);
+  --app-badge-hh-text: #b93217;
+  --app-badge-hh-border: rgba(255, 118, 89, 0.35);
+
+  --app-badge-open-bg: rgba(79, 107, 12, 0.12);
+  --app-badge-open-text: #3f5609;
+  --app-badge-open-border: rgba(79, 107, 12, 0.25);
+
+  --app-badge-closing-bg: rgba(217, 119, 6, 0.12);
+  --app-badge-closing-text: #9a3412;
+  --app-badge-closing-border: rgba(217, 119, 6, 0.25);
+
+  --app-badge-closed-bg: rgba(119, 121, 111, 0.14);
+  --app-badge-closed-text: #595b52;
+  --app-badge-closed-border: rgba(119, 121, 111, 0.25);
+
+  --app-badge-accent-bg: rgba(168, 184, 237, 0.25);
+  --app-badge-accent-text: #334a8c;
+  --app-badge-accent-border: rgba(168, 184, 237, 0.5);
+}
+
+/* ==========================================================================
+   4. TOUCH TARGET UTILITIES (Minimum 44px Standard)
+   ========================================================================== */
+
+.touch-target,
+[data-touch-target] {
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   5. CONTAINER QUERY UTILITIES
+   ========================================================================== */
+
+/* Defines a responsive CSS container query boundary on the app shell */
+.app-container-root,
+[data-container-root] {
+  container-type: inline-size;
+  container-name: app-container;
+}
+
+.app-pane,
+[data-container-pane] {
+  container-type: inline-size;
+  container-name: app-pane;
+}
+
+/* Container query rules for app-container */
+@container app-container (max-width: 639.98px) {
+  .cq-phone-hidden {
+    display: none !important;
+  }
+  .cq-phone-stack {
+    flex-direction: column !important;
+  }
+  .cq-phone-full {
+    width: 100% !important;
+  }
+}
+
+@container app-container (min-width: 640px) and (max-width: 1023.98px) {
+  .cq-tablet-hidden {
+    display: none !important;
+  }
+}
+
+@container app-container (min-width: 1024px) {
+  .cq-desktop-hidden {
+    display: none !important;
+  }
+  .cq-desktop-row {
+    flex-direction: row !important;
+  }
+}
+
+/* ==========================================================================
+   6. MEDIA BREAKPOINTS & VIEWPORT UTILITIES
+   Spec:
+     - Phone: <640px
+     - Tablet: 640px–1023px
+     - Desktop: >=1024px
+     - Foldable Dual-Screen Viewports
+   ========================================================================== */
+
+/* Phone (<640px) */
+@media (max-width: 639.98px) {
+  .hide-on-phone {
+    display: none !important;
+  }
+  .phone-only {
+    display: inherit;
+  }
+  .desktop-only,
+  .tablet-only {
+    display: none !important;
+  }
+}
+
+/* Tablet (640px–1023px) */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .hide-on-tablet {
+    display: none !important;
+  }
+  .tablet-only {
+    display: inherit;
+  }
+  .phone-only,
+  .desktop-only {
+    display: none !important;
+  }
+}
+
+/* Desktop (>=1024px) */
+@media (min-width: 1024px) {
+  .hide-on-desktop {
+    display: none !important;
+  }
+  .desktop-only {
+    display: inherit;
+  }
+  .phone-only,
+  .tablet-only {
+    display: none !important;
+  }
+}
+
+/* Foldable Dual-Screen Viewports (Spanning & Segments) */
+@media (horizontal-viewport-segments: 2), (screen-spanning: single-fold-vertical) {
+  :root {
+    --app-fold-seam-width: env(viewport-segment-width 0 0, 0px);
+  }
+
+  .foldable-split-viewport {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--app-fold-seam-width);
+  }
+}
+
+@media (vertical-viewport-segments: 2), (screen-spanning: single-fold-horizontal) {
+  :root {
+    --app-fold-seam-height: env(viewport-segment-height 0 0, 0px);
+  }
+
+  .foldable-row-viewport {
+    display: grid !important;
+    grid-template-rows: 1fr 1fr;
+    row-gap: var(--app-fold-seam-height);
+  }
+}

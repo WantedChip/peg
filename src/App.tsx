@@ -7,16 +7,14 @@ import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 import Legal from './pages/Legal';
 import NotFound from './pages/NotFound';
-
-// Stub for upcoming v0.2 /app sub-phases
-const AppStub: React.FC = () => <div>App</div>;
+import { AppContainer } from './app/ui/AppContainer';
 
 export const App: React.FC = () => {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Landing />} />
-        <Route path="/app/*" element={<AppStub />} />
+        <Route path="/app/*" element={<AppContainer />} />
         <Route path="/about" element={<About />} />
         <Route path="/data" element={<Data />} />
         <Route path="/privacy" element={<Privacy />} />

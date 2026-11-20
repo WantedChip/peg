@@ -10,6 +10,7 @@ import Terms from './pages/Terms';
 import Legal from './pages/Legal';
 import NotFound from './pages/NotFound';
 import PageLayout from './pages/PageLayout';
+import { AppContainer } from './app/ui/AppContainer';
 import { Footer } from './components/Footer/Footer';
 
 describe('App routing structure', () => {
@@ -64,6 +65,7 @@ describe('App routing structure', () => {
 
     // Verify route elements map to the actual page components
     expect(routes.find((r) => r.props.path === '/')?.props.element?.type).toBe(Landing);
+    expect(routes.find((r) => r.props.path === '/app/*')?.props.element?.type).toBe(AppContainer);
     expect(routes.find((r) => r.props.path === '/about')?.props.element?.type).toBe(About);
     expect(routes.find((r) => r.props.path === '/data')?.props.element?.type).toBe(Data);
     expect(routes.find((r) => r.props.path === '/privacy')?.props.element?.type).toBe(Privacy);
