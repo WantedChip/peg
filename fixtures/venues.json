@@ -1,0 +1,1179 @@
+[
+  {
+    "id": "mock_v_bandra_craft_taproom",
+    "zone_id": "bandra",
+    "type": "brewery",
+    "name": "Mock Bandra Craft Taproom (Test)",
+    "lat": 19.055,
+    "lng": 72.836,
+    "address": "Plot 101, Mock Hill Road, Bandra West, Mumbai 400050",
+    "osm_type": "node",
+    "osm_id": 990001,
+    "website": "https://mock-venue-bandra-taproom.example.com",
+    "instagram": "https://instagram.com/mock_bandra_taproom",
+    "price_band": 2,
+    "cost_for_two_inr": 1600,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "craft_beer", "label": "Craft Beer", "kind": "offer" },
+      { "id": "outdoor_seating", "label": "Outdoor Seating", "kind": "feature" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_b01",
+        "dow_mask": 31,
+        "start_min": 960,
+        "end_min": 1200,
+        "rule_type": "bogo",
+        "rule_json": "{\"type\":\"bogo\"}",
+        "summary": "Buy 1 Get 1 on all craft draft beers Mon-Fri 16:00-20:00",
+        "applies_category": "beer",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_b01_01", "category": "beer", "name": "Mock Bandra Blonde Ale Pint", "brand": "Mock Brew Co", "serving": "pint", "volume_ml": 473, "price_inr": 350, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_b01_02", "category": "beer", "name": "Mock Malabar Stout Pint", "brand": "Mock Brew Co", "serving": "pint", "volume_ml": 473, "price_inr": 380, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_b01_03", "category": "whisky", "name": "Mock Single Malt 12YO Peg", "brand": "Mock Malt", "serving": "peg30", "volume_ml": 30, "price_inr": 550, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_b01_04", "category": "cocktail", "name": "Mock Smoked Kokum Highball", "brand": null, "serving": "glass", "volume_ml": 250, "price_inr": 450, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_b01_05", "category": "food", "name": "Mock Truffle Fries", "brand": null, "serving": "item", "volume_ml": null, "price_inr": 250, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_bandra_dive_corner",
+    "zone_id": "bandra",
+    "type": "bar",
+    "name": "Mock Bandra Dive Corner (Test)",
+    "lat": 19.058,
+    "lng": 72.83,
+    "address": "Shop 4, Mock Bandra Bazar Road, Bandra West, Mumbai 400050",
+    "osm_type": "node",
+    "osm_id": 990002,
+    "website": null,
+    "instagram": null,
+    "price_band": 1,
+    "cost_for_two_inr": 800,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "pocket_friendly", "label": "Pocket Friendly", "kind": "offer" },
+      { "id": "retro", "label": "Retro Vibe", "kind": "vibe" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_b02",
+        "dow_mask": 127,
+        "start_min": 720,
+        "end_min": 1080,
+        "rule_type": "flat_price",
+        "rule_json": "{\"type\":\"flat_price\",\"price_inr\":150}",
+        "summary": "Domestic pints at flat ₹150 daily 12:00-18:00",
+        "applies_category": "beer",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_b02_01", "category": "beer", "name": "Mock King Lager Pint", "brand": "Mock King", "serving": "pint", "volume_ml": 330, "price_inr": 150, "price_includes_tax": 1, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_b02_02", "category": "rum", "name": "Mock Old Dark Rum Peg 60ml", "brand": "Mock Monk", "serving": "peg60", "volume_ml": 60, "price_inr": 180, "price_includes_tax": 1, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_b02_03", "category": "vodka", "name": "Mock White Vodka Peg 30ml", "brand": "Mock Magic", "serving": "peg30", "volume_ml": 30, "price_inr": 120, "price_includes_tax": 1, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_b02_04", "category": "food", "name": "Mock Masala Peanuts", "brand": null, "serving": "item", "volume_ml": null, "price_inr": 140, "price_includes_tax": 1, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_bandra_rooftop_lounge",
+    "zone_id": "bandra",
+    "type": "lounge",
+    "name": "Mock Bandra Sky Lounge (Test)",
+    "lat": 19.062,
+    "lng": 72.833,
+    "address": "8th Floor, Mock Pali Arcade, Bandra West, Mumbai 400050",
+    "osm_type": "node",
+    "osm_id": 990003,
+    "website": "https://mock-venue-bandra-sky.example.com",
+    "instagram": "https://instagram.com/mock_bandra_sky",
+    "price_band": 3,
+    "cost_for_two_inr": 2800,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "rooftop", "label": "Rooftop View", "kind": "feature" },
+      { "id": "cocktails", "label": "Cocktail Bar", "kind": "offer" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_b03",
+        "dow_mask": 15,
+        "start_min": 1020,
+        "end_min": 1200,
+        "rule_type": "percent_off",
+        "rule_json": "{\"type\":\"percent_off\",\"percent\":30}",
+        "summary": "30% off sunset cocktails Mon-Thu 17:00-20:00",
+        "applies_category": "cocktail",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_b03_01", "category": "cocktail", "name": "Mock Sunset Kokum Gin Fizz", "brand": null, "serving": "glass", "volume_ml": 220, "price_inr": 550, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_b03_02", "category": "gin", "name": "Mock Bombay Botanical Gin Peg 60ml", "brand": "Mock Sapphire", "serving": "peg60", "volume_ml": 60, "price_inr": 480, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_b03_03", "category": "wine", "name": "Mock Nashik Valley Shiraz Glass", "brand": "Mock Sula", "serving": "glass", "volume_ml": 150, "price_inr": 450, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_b03_04", "category": "whisky", "name": "Mock Single Malt 15YO Peg 30ml", "brand": "Mock Glen", "serving": "peg30", "volume_ml": 30, "price_inr": 650, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_bandra_speakeasy_cellar",
+    "zone_id": "bandra",
+    "type": "bar",
+    "name": "Mock Bandra Cellar Speakeasy (Test)",
+    "lat": 19.052,
+    "lng": 72.832,
+    "address": "Behind Mock Bakery, Chapel Road, Bandra West, Mumbai 400050",
+    "osm_type": "node",
+    "osm_id": 990004,
+    "website": "https://mock-venue-bandra-cellar.example.com",
+    "instagram": "https://instagram.com/mock_bandra_cellar",
+    "price_band": 4,
+    "cost_for_two_inr": 3800,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "speakeasy", "label": "Hidden Speakeasy", "kind": "vibe" },
+      { "id": "premium_cocktails", "label": "Artisanal Cocktails", "kind": "offer" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 1, "open_min": 1140, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 1140, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 1140, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 1140, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 1140, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 1140, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [],
+    "menu": [
+      { "id": "mock_m_b04_01", "category": "cocktail", "name": "Mock Smoked Oak Old Fashioned", "brand": null, "serving": "glass", "volume_ml": 180, "price_inr": 850, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_b04_02", "category": "whisky", "name": "Mock Japanese Pure Malt Peg 60ml", "brand": "Mock Nikka", "serving": "peg60", "volume_ml": 60, "price_inr": 950, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_b04_03", "category": "tequila", "name": "Mock Reposado Agave Shot", "brand": "Mock Patron", "serving": "peg30", "volume_ml": 30, "price_inr": 1200, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_bandra_irish_pub",
+    "zone_id": "bandra",
+    "type": "pub",
+    "name": "Mock Bandra Shamrock Pub (Test)",
+    "lat": 19.056,
+    "lng": 72.839,
+    "address": "Mock Perry Cross Road, Bandra West, Mumbai 400050",
+    "osm_type": "node",
+    "osm_id": 990005,
+    "website": "https://mock-venue-bandra-shamrock.example.com",
+    "instagram": null,
+    "price_band": 2,
+    "cost_for_two_inr": 1800,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "live_sports", "label": "Live Sports Screening", "kind": "feature" },
+      { "id": "pub_grub", "label": "Pub Grub", "kind": "vibe" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 720, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 720, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 720, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 720, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 720, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 720, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 720, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_b05",
+        "dow_mask": 31,
+        "start_min": 900,
+        "end_min": 1140,
+        "rule_type": "bogo",
+        "rule_json": "{\"type\":\"bogo\"}",
+        "summary": "1+1 on imported draught beers & spirits Mon-Fri 15:00-19:00",
+        "applies_category": "beer",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_b05_01", "category": "beer", "name": "Mock Emerald Stout Pint", "brand": "Mock Irish Brew", "serving": "pint", "volume_ml": 500, "price_inr": 380, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_b05_02", "category": "whisky", "name": "Mock Irish Triple Distilled Peg 60ml", "brand": "Mock Jameson", "serving": "peg60", "volume_ml": 60, "price_inr": 450, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_b05_03", "category": "food", "name": "Mock Fish & Chips", "brand": null, "serving": "item", "volume_ml": null, "price_inr": 380, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_bandra_neon_club",
+    "zone_id": "bandra",
+    "type": "club",
+    "name": "Mock Bandra Neon Nightclub (Test)",
+    "lat": 19.06,
+    "lng": 72.842,
+    "address": "Mock Linking Road Complex, Bandra West, Mumbai 400050",
+    "osm_type": "node",
+    "osm_id": 990006,
+    "website": "https://mock-venue-bandra-neon.example.com",
+    "instagram": "https://instagram.com/mock_bandra_neon",
+    "price_band": 3,
+    "cost_for_two_inr": 3200,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "dj_night", "label": "Live DJ", "kind": "music" },
+      { "id": "dancefloor", "label": "Spacious Dancefloor", "kind": "feature" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 3, "open_min": 1260, "close_min": 1680, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 1260, "close_min": 1680, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 1260, "close_min": 1680, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_b06",
+        "dow_mask": 8,
+        "start_min": 1260,
+        "end_min": 1380,
+        "rule_type": "flat_price",
+        "rule_json": "{\"type\":\"flat_price\",\"price_inr\":299}",
+        "summary": "Entry drinks flat ₹299 on Thursday 21:00-23:00",
+        "applies_category": "cocktail",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_b06_01", "category": "cocktail", "name": "Mock Electric Neon Vodka Red Bull", "brand": null, "serving": "glass", "volume_ml": 250, "price_inr": 650, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_b06_02", "category": "tequila", "name": "Mock Silver Tequila Shot", "brand": "Mock Jose", "serving": "peg30", "volume_ml": 30, "price_inr": 450, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_b06_03", "category": "beer", "name": "Mock Energy Wheat Beer Pint", "brand": "Mock Corona", "serving": "pint", "volume_ml": 330, "price_inr": 400, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_lower_parel_social_loft",
+    "zone_id": "lower-parel",
+    "type": "pub",
+    "name": "Mock Lower Parel Mill Loft (Test)",
+    "lat": 18.995,
+    "lng": 72.83,
+    "address": "Unit 3, Mock Mills Compound, Lower Parel, Mumbai 400013",
+    "osm_type": "node",
+    "osm_id": 990007,
+    "website": "https://mock-venue-lowerparel-loft.example.com",
+    "instagram": "https://instagram.com/mock_lowerparel_loft",
+    "price_band": 2,
+    "cost_for_two_inr": 1600,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "co_working", "label": "Work & Drink", "kind": "vibe" },
+      { "id": "cocktails", "label": "Signature Cocktails", "kind": "offer" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_lp01",
+        "dow_mask": 31,
+        "start_min": 960,
+        "end_min": 1200,
+        "rule_type": "percent_off",
+        "rule_json": "{\"type\":\"percent_off\",\"percent\":25}",
+        "summary": "25% off during corporate happy hours Mon-Fri 16:00-20:00",
+        "applies_category": null,
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_lp01_01", "category": "cocktail", "name": "Mock Mill Chimney LIIT", "brand": null, "serving": "jug", "volume_ml": 500, "price_inr": 490, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_lp01_02", "category": "beer", "name": "Mock Premium Draught Pint", "brand": "Mock Bira", "serving": "pint", "volume_ml": 473, "price_inr": 350, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_lp01_03", "category": "whisky", "name": "Mock Blended Scotch Peg 60ml", "brand": "Mock Walker", "serving": "peg60", "volume_ml": 60, "price_inr": 450, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_lower_parel_craft_brewery",
+    "zone_id": "lower-parel",
+    "type": "brewery",
+    "name": "Mock Lower Parel Fermenters (Test)",
+    "lat": 18.993,
+    "lng": 72.828,
+    "address": "Gate 2, Mock Kamala Mill Area, Lower Parel, Mumbai 400013",
+    "osm_type": "node",
+    "osm_id": 990008,
+    "website": "https://mock-venue-lowerparel-fermenters.example.com",
+    "instagram": "https://instagram.com/mock_lowerparel_fermenters",
+    "price_band": 2,
+    "cost_for_two_inr": 1900,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "craft_beer", "label": "In-house Microbrewery", "kind": "offer" },
+      { "id": "brewery_tours", "label": "Tasting Flights", "kind": "feature" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_lp02",
+        "dow_mask": 127,
+        "start_min": 720,
+        "end_min": 1140,
+        "rule_type": "flat_price",
+        "rule_json": "{\"type\":\"flat_price\",\"price_inr\":199}",
+        "summary": "All in-house craft beer pints at ₹199 daily 12:00-19:00",
+        "applies_category": "beer",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_lp02_01", "category": "beer", "name": "Mock Lower Parel Belgian Witbier", "brand": "Mock House", "serving": "pint", "volume_ml": 500, "price_inr": 350, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_lp02_02", "category": "beer", "name": "Mock Mill Double IPA Pint", "brand": "Mock House", "serving": "pint", "volume_ml": 500, "price_inr": 420, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_lp02_03", "category": "food", "name": "Mock Loaded Nachos", "brand": null, "serving": "item", "volume_ml": null, "price_inr": 320, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_lower_parel_hotel_rooftop",
+    "zone_id": "lower-parel",
+    "type": "lounge",
+    "name": "Mock Lower Parel Starlight Lounge (Test)",
+    "lat": 18.998,
+    "lng": 72.834,
+    "address": "Level 40, Mock Luxury Tower Hotel, Senapati Bapat Marg, Lower Parel, Mumbai 400013",
+    "osm_type": "node",
+    "osm_id": 990009,
+    "website": "https://mock-venue-lowerparel-starlight.example.com",
+    "instagram": "https://instagram.com/mock_lowerparel_starlight",
+    "price_band": 4,
+    "cost_for_two_inr": 4500,
+    "tax_profile": "star_hotel",
+    "status": "published",
+    "tags": [
+      { "id": "luxury", "label": "5-Star Luxury", "kind": "vibe" },
+      { "id": "panoramic_views", "label": "City Skyline Views", "kind": "feature" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 1080, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 1080, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 1080, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 1080, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 1080, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 1080, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 1080, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_lp03",
+        "dow_mask": 7,
+        "start_min": 1080,
+        "end_min": 1200,
+        "rule_type": "info_only",
+        "rule_json": "{\"type\":\"info_only\",\"description\":\"Complimentary Chef Canapes with reserve wine bottles\"}",
+        "summary": "Complimentary Chef's Canapés with reserve wine bottles Mon-Wed 18:00-20:00",
+        "applies_category": "wine",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_lp03_01", "category": "cocktail", "name": "Mock Gold Leaf Smoked Negroni", "brand": null, "serving": "glass", "volume_ml": 180, "price_inr": 1100, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_lp03_02", "category": "whisky", "name": "Mock Highland Single Malt 18YO", "brand": "Mock Macallan", "serving": "peg60", "volume_ml": 60, "price_inr": 1600, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_lp03_03", "category": "wine", "name": "Mock French Bordeaux Grand Cru Glass", "brand": "Mock Chateau", "serving": "glass", "volume_ml": 150, "price_inr": 950, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_lower_parel_sports_bar",
+    "zone_id": "lower-parel",
+    "type": "pub",
+    "name": "Mock Lower Parel Stadium Pub (Test)",
+    "lat": 18.991,
+    "lng": 72.825,
+    "address": "Mock Phoenix Mall Annex, Lower Parel, Mumbai 400013",
+    "osm_type": "node",
+    "osm_id": 990010,
+    "website": "https://mock-venue-lowerparel-stadium.example.com",
+    "instagram": null,
+    "price_band": 2,
+    "cost_for_two_inr": 1500,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "sports_screening", "label": "Big Screen Cricket", "kind": "feature" },
+      { "id": "beer_pitchers", "label": "Beer Towers & Pitchers", "kind": "offer" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 690, "close_min": 1470, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 690, "close_min": 1470, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 690, "close_min": 1470, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 690, "close_min": 1470, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 690, "close_min": 1470, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 690, "close_min": 1470, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 690, "close_min": 1470, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_lp04",
+        "dow_mask": 127,
+        "start_min": 720,
+        "end_min": 1080,
+        "rule_type": "bogo",
+        "rule_json": "{\"type\":\"bogo\"}",
+        "summary": "Buy 1 Get 1 on pitchers and towers daily 12:00-18:00",
+        "applies_category": "beer",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_lp04_01", "category": "beer", "name": "Mock Stadium Pitcher Draught", "brand": "Mock Tuborg", "serving": "pitcher", "volume_ml": 1500, "price_inr": 850, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_lp04_02", "category": "beer", "name": "Mock Stadium Draught Mug", "brand": "Mock Tuborg", "serving": "glass", "volume_ml": 330, "price_inr": 220, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_lp04_03", "category": "food", "name": "Mock Buffalo Wings (8 pcs)", "brand": null, "serving": "item", "volume_ml": null, "price_inr": 350, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_lower_parel_permit_room",
+    "zone_id": "lower-parel",
+    "type": "bar",
+    "name": "Mock Lower Parel Permit Room (Test)",
+    "lat": 18.994,
+    "lng": 72.836,
+    "address": "Opposite Mock Railway Station, Lower Parel West, Mumbai 400013",
+    "osm_type": "node",
+    "osm_id": 990011,
+    "website": null,
+    "instagram": null,
+    "price_band": 1,
+    "cost_for_two_inr": 750,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "pocket_friendly", "label": "No-frills Drinking", "kind": "vibe" },
+      { "id": "permit_room", "label": "AC Permit Room", "kind": "feature" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 630, "close_min": 1410, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 630, "close_min": 1410, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 630, "close_min": 1410, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 630, "close_min": 1410, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 630, "close_min": 1410, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 630, "close_min": 1410, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 630, "close_min": 1410, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [],
+    "menu": [
+      { "id": "mock_m_lp05_01", "category": "rum", "name": "Mock Old Monk Canteen Peg", "brand": "Mock Monk", "serving": "peg60", "volume_ml": 60, "price_inr": 120, "price_includes_tax": 1, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_lp05_02", "category": "beer", "name": "Mock Strong Beer Bottle", "brand": "Mock Haywards", "serving": "bottle", "volume_ml": 650, "price_inr": 220, "price_includes_tax": 1, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_lp05_03", "category": "food", "name": "Mock Egg Bhurji & Pav", "brand": null, "serving": "item", "volume_ml": null, "price_inr": 120, "price_includes_tax": 1, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_lower_parel_bassline_club",
+    "zone_id": "lower-parel",
+    "type": "club",
+    "name": "Mock Lower Parel Bassline Club (Test)",
+    "lat": 18.997,
+    "lng": 72.829,
+    "address": "Mock Raghuvanshi Mill Compound, Lower Parel, Mumbai 400013",
+    "osm_type": "node",
+    "osm_id": 990012,
+    "website": "https://mock-venue-lowerparel-bassline.example.com",
+    "instagram": "https://instagram.com/mock_lowerparel_bassline",
+    "price_band": 3,
+    "cost_for_two_inr": 3500,
+    "tax_profile": "unknown",
+    "status": "published",
+    "tags": [
+      { "id": "electronic_music", "label": "House & Techno", "kind": "music" },
+      { "id": "late_night", "label": "Late Night Party", "kind": "vibe" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 2, "open_min": 1260, "close_min": 1650, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 1260, "close_min": 1650, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 1260, "close_min": 1650, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 1260, "close_min": 1650, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_lp06",
+        "dow_mask": 24,
+        "start_min": 1260,
+        "end_min": 1380,
+        "rule_type": "percent_off",
+        "rule_json": "{\"type\":\"percent_off\",\"percent\":40}",
+        "summary": "40% off cocktails Wed-Thu 21:00-23:00",
+        "applies_category": "cocktail",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_lp06_01", "category": "cocktail", "name": "Mock Midnight Espresso Martini", "brand": null, "serving": "glass", "volume_ml": 200, "price_inr": 650, "price_includes_tax": null, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_lp06_02", "category": "vodka", "name": "Mock Swedish Premium Vodka Peg", "brand": "Mock Absolut", "serving": "peg60", "volume_ml": 60, "price_inr": 480, "price_includes_tax": null, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_lp06_03", "category": "beer", "name": "Mock Belgian Blond Pint", "brand": "Mock Stella", "serving": "pint", "volume_ml": 330, "price_inr": 420, "price_includes_tax": null, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_andheri_rock_brewpub",
+    "zone_id": "andheri",
+    "type": "brewery",
+    "name": "Mock Andheri Rock Brewpub (Test)",
+    "lat": 19.121,
+    "lng": 72.846,
+    "address": "Mock New Link Road, Andheri West, Mumbai 400053",
+    "osm_type": "node",
+    "osm_id": 990013,
+    "website": "https://mock-venue-andheri-rock.example.com",
+    "instagram": "https://instagram.com/mock_andheri_rock",
+    "price_band": 2,
+    "cost_for_two_inr": 1700,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "craft_beer", "label": "Fresh On Tap", "kind": "offer" },
+      { "id": "live_music", "label": "Rock & Acoustic Bands", "kind": "music" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_an01",
+        "dow_mask": 127,
+        "start_min": 960,
+        "end_min": 1200,
+        "rule_type": "bogo",
+        "rule_json": "{\"type\":\"bogo\"}",
+        "summary": "1+1 on house brewed ciders & IPAs daily 16:00-20:00",
+        "applies_category": "beer",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_an01_01", "category": "beer", "name": "Mock Andheri West Coast IPA", "brand": "Mock Rock Brew", "serving": "pint", "volume_ml": 500, "price_inr": 350, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_an01_02", "category": "beer", "name": "Mock Kashmir Apple Cider Pint", "brand": "Mock Rock Brew", "serving": "pint", "volume_ml": 500, "price_inr": 330, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_an01_03", "category": "whisky", "name": "Mock Oak Aged Indian Single Malt", "brand": "Mock Amrut", "serving": "peg60", "volume_ml": 60, "price_inr": 580, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_andheri_station_pub",
+    "zone_id": "andheri",
+    "type": "pub",
+    "name": "Mock Andheri Station Pub (Test)",
+    "lat": 19.119,
+    "lng": 72.848,
+    "address": "Mock SV Road, Near Station, Andheri West, Mumbai 400058",
+    "osm_type": "node",
+    "osm_id": 990014,
+    "website": null,
+    "instagram": null,
+    "price_band": 1,
+    "cost_for_two_inr": 900,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "pocket_friendly", "label": "Budget Friendly", "kind": "offer" },
+      { "id": "near_transit", "label": "Near Metro & Local", "kind": "feature" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_an02",
+        "dow_mask": 31,
+        "start_min": 660,
+        "end_min": 1080,
+        "rule_type": "flat_price",
+        "rule_json": "{\"type\":\"flat_price\",\"price_inr\":160}",
+        "summary": "Draft beer pints at ₹160 Mon-Fri 11:00-18:00",
+        "applies_category": "beer",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_an02_01", "category": "beer", "name": "Mock Fresh Draught Mug", "brand": "Mock Foster", "serving": "glass", "volume_ml": 330, "price_inr": 160, "price_includes_tax": 1, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_an02_02", "category": "vodka", "name": "Mock Masala Vodka Shot", "brand": null, "serving": "peg30", "volume_ml": 30, "price_inr": 150, "price_includes_tax": 1, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_an02_03", "category": "rum", "name": "Mock Spiced Rum Peg 60ml", "brand": "Mock Captain", "serving": "peg60", "volume_ml": 60, "price_inr": 190, "price_includes_tax": 1, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_andheri_retro_lounge",
+    "zone_id": "andheri",
+    "type": "lounge",
+    "name": "Mock Andheri Retro Lounge (Test)",
+    "lat": 19.125,
+    "lng": 72.841,
+    "address": "Mock Veera Desai Road, Andheri West, Mumbai 400053",
+    "osm_type": "node",
+    "osm_id": 990015,
+    "website": "https://mock-venue-andheri-retro.example.com",
+    "instagram": "https://instagram.com/mock_andheri_retro",
+    "price_band": 2,
+    "cost_for_two_inr": 1800,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "retro_music", "label": "80s & 90s Vibes", "kind": "music" },
+      { "id": "cocktails", "label": "Curated Cocktails", "kind": "offer" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_an03",
+        "dow_mask": 15,
+        "start_min": 1020,
+        "end_min": 1230,
+        "rule_type": "percent_off",
+        "rule_json": "{\"type\":\"percent_off\",\"percent\":33}",
+        "summary": "33% off all signature cocktails Mon-Thu 17:00-20:30",
+        "applies_category": "cocktail",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_an03_01", "category": "cocktail", "name": "Mock Disco 80s Gin Tonic", "brand": null, "serving": "glass", "volume_ml": 250, "price_inr": 420, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_an03_02", "category": "gin", "name": "Mock Craft Indian Gin Peg", "brand": "Mock Greater", "serving": "peg60", "volume_ml": 60, "price_inr": 380, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_an03_03", "category": "beer", "name": "Mock Wheat Craft Pint", "brand": "Mock Simba", "serving": "pint", "volume_ml": 330, "price_inr": 320, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_andheri_suburban_dive",
+    "zone_id": "andheri",
+    "type": "bar",
+    "name": "Mock Andheri Quarter Bar (Test)",
+    "lat": 19.116,
+    "lng": 72.844,
+    "address": "Mock Andheri East Link, Mumbai 400069",
+    "osm_type": "node",
+    "osm_id": 990016,
+    "website": null,
+    "instagram": null,
+    "price_band": 1,
+    "cost_for_two_inr": 700,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "pocket_friendly", "label": "No Frills", "kind": "vibe" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 660, "close_min": 1380, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 660, "close_min": 1380, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 660, "close_min": 1380, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 660, "close_min": 1380, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 660, "close_min": 1380, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 660, "close_min": 1380, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 660, "close_min": 1380, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [],
+    "menu": [
+      { "id": "mock_m_an04_01", "category": "whisky", "name": "Mock RC Whisky Peg 60ml", "brand": "Mock RC", "serving": "peg60", "volume_ml": 60, "price_inr": 140, "price_includes_tax": 1, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_an04_02", "category": "beer", "name": "Mock Mild Beer Bottle", "brand": "Mock Kingfisher", "serving": "bottle", "volume_ml": 650, "price_inr": 210, "price_includes_tax": 1, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_andheri_electro_club",
+    "zone_id": "andheri",
+    "type": "club",
+    "name": "Mock Andheri Pulse Club (Test)",
+    "lat": 19.123,
+    "lng": 72.852,
+    "address": "Mock Oshiwara Industrial Estate, Andheri West, Mumbai 400053",
+    "osm_type": "node",
+    "osm_id": 990017,
+    "website": "https://mock-venue-andheri-pulse.example.com",
+    "instagram": "https://instagram.com/mock_andheri_pulse",
+    "price_band": 3,
+    "cost_for_two_inr": 2900,
+    "tax_profile": "unknown",
+    "status": "published",
+    "tags": [
+      { "id": "edm", "label": "EDM & Club Beats", "kind": "music" },
+      { "id": "weekend_hotspot", "label": "Weekend Crowd", "kind": "crowd" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 4, "open_min": 1200, "close_min": 1620, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 1200, "close_min": 1620, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 1200, "close_min": 1620, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_an05",
+        "dow_mask": 16,
+        "start_min": 1200,
+        "end_min": 1320,
+        "rule_type": "flat_price",
+        "rule_json": "{\"type\":\"flat_price\",\"price_inr\":250}",
+        "summary": "Opening hour shooter specials flat ₹250 Friday 20:00-22:00",
+        "applies_category": "tequila",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_an05_01", "category": "tequila", "name": "Mock Pulse Green Jalapeno Tequila", "brand": null, "serving": "peg30", "volume_ml": 30, "price_inr": 550, "price_includes_tax": null, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_an05_02", "category": "cocktail", "name": "Mock Neon Vodka Bull", "brand": null, "serving": "glass", "volume_ml": 250, "price_inr": 650, "price_includes_tax": null, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_powai_lake_brewery",
+    "zone_id": "powai",
+    "type": "brewery",
+    "name": "Mock Powai Lake Microbrewery (Test)",
+    "lat": 19.123,
+    "lng": 72.908,
+    "address": "Mock Central Avenue, Hiranandani Gardens, Powai, Mumbai 400076",
+    "osm_type": "node",
+    "osm_id": 990018,
+    "website": "https://mock-venue-powai-brewery.example.com",
+    "instagram": "https://instagram.com/mock_powai_brewery",
+    "price_band": 2,
+    "cost_for_two_inr": 1900,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "lake_view", "label": "Lakeside Ambience", "kind": "vibe" },
+      { "id": "craft_beer", "label": "Microbrewery", "kind": "offer" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 720, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_pw01",
+        "dow_mask": 31,
+        "start_min": 720,
+        "end_min": 1140,
+        "rule_type": "bogo",
+        "rule_json": "{\"type\":\"bogo\"}",
+        "summary": "Buy 1 Get 1 on all small-batch craft pints Mon-Fri 12:00-19:00",
+        "applies_category": "beer",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_pw01_01", "category": "beer", "name": "Mock Powai Lakeside Hefeweizen", "brand": "Mock Powai Brew", "serving": "pint", "volume_ml": 500, "price_inr": 360, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_pw01_02", "category": "beer", "name": "Mock Powai Dark Porter Pint", "brand": "Mock Powai Brew", "serving": "pint", "volume_ml": 500, "price_inr": 380, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_pw01_03", "category": "whisky", "name": "Mock Peated Single Malt Peg", "brand": "Mock Laphroaig", "serving": "peg30", "volume_ml": 30, "price_inr": 620, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_powai_tech_park_pub",
+    "zone_id": "powai",
+    "type": "pub",
+    "name": "Mock Powai Tech Social (Test)",
+    "lat": 19.12,
+    "lng": 72.905,
+    "address": "Mock Kensington SEZ, Powai, Mumbai 400076",
+    "osm_type": "node",
+    "osm_id": 990019,
+    "website": "https://mock-venue-powai-tech.example.com",
+    "instagram": "https://instagram.com/mock_powai_tech",
+    "price_band": 2,
+    "cost_for_two_inr": 1500,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "after_work", "label": "After Work Drinks", "kind": "vibe" },
+      { "id": "cocktails", "label": "Craft Cocktails", "kind": "offer" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 690, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 690, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 690, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 690, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 690, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 690, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 690, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_pw02",
+        "dow_mask": 31,
+        "start_min": 990,
+        "end_min": 1230,
+        "rule_type": "percent_off",
+        "rule_json": "{\"type\":\"percent_off\",\"percent\":30}",
+        "summary": "30% corporate discount on IMFL & draught beer Mon-Fri 16:30-20:30",
+        "applies_category": null,
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_pw02_01", "category": "cocktail", "name": "Mock Developer Debugger LIIT", "brand": null, "serving": "glass", "volume_ml": 400, "price_inr": 450, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_pw02_02", "category": "beer", "name": "Mock Draught Lager Pint", "brand": "Mock Bira", "serving": "pint", "volume_ml": 473, "price_inr": 320, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_pw02_03", "category": "rum", "name": "Mock Dark Rum Double Peg", "brand": "Mock Old Monk", "serving": "peg60", "volume_ml": 60, "price_inr": 220, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_powai_student_restobar",
+    "zone_id": "powai",
+    "type": "bar",
+    "name": "Mock Powai Student Canteen Bar (Test)",
+    "lat": 19.126,
+    "lng": 72.912,
+    "address": "Mock IIT Market Gate, Powai, Mumbai 400076",
+    "osm_type": "node",
+    "osm_id": 990020,
+    "website": null,
+    "instagram": null,
+    "price_band": 1,
+    "cost_for_two_inr": 850,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "student_spot", "label": "Student Friendly", "kind": "crowd" },
+      { "id": "pocket_friendly", "label": "Low Budget", "kind": "offer" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 660, "close_min": 1440, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_pw03",
+        "dow_mask": 127,
+        "start_min": 720,
+        "end_min": 1080,
+        "rule_type": "flat_price",
+        "rule_json": "{\"type\":\"flat_price\",\"price_inr\":150}",
+        "summary": "Student beer pints at flat ₹150 daily 12:00-18:00",
+        "applies_category": "beer",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_pw03_01", "category": "beer", "name": "Mock Campus Pitcher", "brand": "Mock Kingfisher", "serving": "pitcher", "volume_ml": 1500, "price_inr": 600, "price_includes_tax": 1, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_pw03_02", "category": "beer", "name": "Mock Campus Draught Glass", "brand": "Mock Kingfisher", "serving": "glass", "volume_ml": 330, "price_inr": 150, "price_includes_tax": 1, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_pw03_03", "category": "vodka", "name": "Mock Lemon Vodka Shot", "brand": "Mock Romanov", "serving": "peg30", "volume_ml": 30, "price_inr": 130, "price_includes_tax": 1, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_powai_hilltop_lounge",
+    "zone_id": "powai",
+    "type": "lounge",
+    "name": "Mock Powai Hilltop Lounge (Test)",
+    "lat": 19.118,
+    "lng": 72.914,
+    "address": "Mock Cliff Galleria, Powai, Mumbai 400076",
+    "osm_type": "node",
+    "osm_id": 990021,
+    "website": "https://mock-venue-powai-hilltop.example.com",
+    "instagram": "https://instagram.com/mock_powai_hilltop",
+    "price_band": 3,
+    "cost_for_two_inr": 2800,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "scenic", "label": "Panoramic Lake View", "kind": "vibe" },
+      { "id": "cocktails", "label": "Craft Botanicals", "kind": "offer" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 1020, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_pw04",
+        "dow_mask": 15,
+        "start_min": 1020,
+        "end_min": 1170,
+        "rule_type": "bogo",
+        "rule_json": "{\"type\":\"bogo\"}",
+        "summary": "1+1 on selected wines & botanical gins Mon-Thu 17:00-19:30",
+        "applies_category": "gin",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_pw04_01", "category": "cocktail", "name": "Mock Rosemary Smoked Botanical Gin", "brand": null, "serving": "glass", "volume_ml": 220, "price_inr": 590, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_pw04_02", "category": "wine", "name": "Mock Sauvignon Blanc Glass", "brand": "Mock Grover", "serving": "glass", "volume_ml": 150, "price_inr": 480, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_pw04_03", "category": "whisky", "name": "Mock Bourbon Whiskey Peg 60ml", "brand": "Mock Makers", "serving": "peg60", "volume_ml": 60, "price_inr": 650, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_colaba_heritage_pub",
+    "zone_id": "colaba",
+    "type": "pub",
+    "name": "Mock Colaba Heritage Tavern (Test)",
+    "lat": 18.918,
+    "lng": 72.828,
+    "address": "Mock Causeway, Near Gateway, Colaba, Mumbai 400001",
+    "osm_type": "node",
+    "osm_id": 990022,
+    "website": "https://mock-venue-colaba-tavern.example.com",
+    "instagram": null,
+    "price_band": 2,
+    "cost_for_two_inr": 1700,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "heritage", "label": "Heritage Architecture", "kind": "vibe" },
+      { "id": "draught_beer", "label": "Fresh Draught Mugs", "kind": "offer" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 690, "close_min": 1470, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 690, "close_min": 1470, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 690, "close_min": 1470, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 690, "close_min": 1470, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 690, "close_min": 1470, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 690, "close_min": 1470, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 690, "close_min": 1470, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_cl01",
+        "dow_mask": 31,
+        "start_min": 900,
+        "end_min": 1110,
+        "rule_type": "flat_price",
+        "rule_json": "{\"type\":\"flat_price\",\"price_inr\":180}",
+        "summary": "Cold draft beer mugs at ₹180 Mon-Fri 15:00-18:30",
+        "applies_category": "beer",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_cl01_01", "category": "beer", "name": "Mock Colaba Sailor Ale Pint", "brand": "Mock Tavern Brew", "serving": "pint", "volume_ml": 500, "price_inr": 340, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_cl01_02", "category": "rum", "name": "Mock Dark Navy Rum Peg 60ml", "brand": "Mock Navy", "serving": "peg60", "volume_ml": 60, "price_inr": 240, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_cl01_03", "category": "whisky", "name": "Mock Blended Malt Peg 60ml", "brand": "Mock Teachers", "serving": "peg60", "volume_ml": 60, "price_inr": 380, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_colaba_sea_lounge",
+    "zone_id": "colaba",
+    "type": "bar",
+    "name": "Mock Colaba Harbor View Bar (Test)",
+    "lat": 18.922,
+    "lng": 72.833,
+    "address": "Mock Strand Promenade, Colaba, Mumbai 400005",
+    "osm_type": "node",
+    "osm_id": 990023,
+    "website": "https://mock-venue-colaba-harbor.example.com",
+    "instagram": "https://instagram.com/mock_colaba_harbor",
+    "price_band": 3,
+    "cost_for_two_inr": 3100,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "sea_view", "label": "Arabian Sea View", "kind": "vibe" },
+      { "id": "cocktails", "label": "Seaside Highballs", "kind": "offer" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 960, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 960, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 960, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 960, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 960, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 960, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 960, "close_min": 1530, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_cl02",
+        "dow_mask": 15,
+        "start_min": 960,
+        "end_min": 1140,
+        "rule_type": "percent_off",
+        "rule_json": "{\"type\":\"percent_off\",\"percent\":20}",
+        "summary": "20% off harbour sunset martinis Mon-Thu 16:00-19:00",
+        "applies_category": "cocktail",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_cl02_01", "category": "cocktail", "name": "Mock Sea Breeze Vodka Collins", "brand": null, "serving": "glass", "volume_ml": 250, "price_inr": 520, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_cl02_02", "category": "gin", "name": "Mock London Dry Gin Peg 60ml", "brand": "Mock Beefeater", "serving": "peg60", "volume_ml": 60, "price_inr": 450, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_cl02_03", "category": "beer", "name": "Mock Dutch Pilsner Pint", "brand": "Mock Heineken", "serving": "pint", "volume_ml": 330, "price_inr": 380, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_bkc_craft_bistro",
+    "zone_id": "bkc",
+    "type": "bar",
+    "name": "Mock BKC Financial District Bistro (Test)",
+    "lat": 19.066,
+    "lng": 72.867,
+    "address": "G Block, Mock BKC Complex, Bandra Kurla Complex, Mumbai 400051",
+    "osm_type": "node",
+    "osm_id": 990024,
+    "website": "https://mock-venue-bkc-bistro.example.com",
+    "instagram": "https://instagram.com/mock_bkc_bistro",
+    "price_band": 3,
+    "cost_for_two_inr": 2600,
+    "tax_profile": "standalone",
+    "status": "published",
+    "tags": [
+      { "id": "corporate_favourite", "label": "Corporate Networking", "kind": "crowd" },
+      { "id": "happy_hour_specials", "label": "After-Work Deals", "kind": "offer" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 720, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 720, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 720, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 720, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 720, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 720, "close_min": 1500, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_bk01",
+        "dow_mask": 31,
+        "start_min": 1020,
+        "end_min": 1200,
+        "rule_type": "bogo",
+        "rule_json": "{\"type\":\"bogo\"}",
+        "summary": "After-work 1+1 on all cocktails & craft beers Mon-Fri 17:00-20:00",
+        "applies_category": "cocktail",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_bk01_01", "category": "cocktail", "name": "Mock Wall Street Highball", "brand": null, "serving": "glass", "volume_ml": 250, "price_inr": 650, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_bk01_02", "category": "beer", "name": "Mock Belgian Pale Ale Pint", "brand": "Mock Duvel", "serving": "pint", "volume_ml": 330, "price_inr": 480, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_bk01_03", "category": "whisky", "name": "Mock Speyside Single Malt Peg 60ml", "brand": "Mock Glenfiddich", "serving": "peg60", "volume_ml": 60, "price_inr": 850, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "mock_v_bkc_luxury_hotel_bar",
+    "zone_id": "bkc",
+    "type": "lounge",
+    "name": "Mock BKC Grand Hotel Cellar (Test)",
+    "lat": 19.068,
+    "lng": 72.865,
+    "address": "Level 1, Mock 5-Star Hotel, BKC, Mumbai 400051",
+    "osm_type": "node",
+    "osm_id": 990025,
+    "website": "https://mock-venue-bkc-grand.example.com",
+    "instagram": "https://instagram.com/mock_bkc_grand",
+    "price_band": 4,
+    "cost_for_two_inr": 4800,
+    "tax_profile": "star_hotel",
+    "status": "published",
+    "tags": [
+      { "id": "luxury", "label": "5-Star Hotel Bar", "kind": "vibe" },
+      { "id": "sommelier", "label": "Curated Wine Cellar", "kind": "feature" },
+      { "id": "mock_test_tag", "label": "Test Fixture", "kind": "feature" }
+    ],
+    "hours": [
+      { "dow": 0, "open_min": 1020, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 1, "open_min": 1020, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 2, "open_min": 1020, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 3, "open_min": 1020, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 4, "open_min": 1020, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 5, "open_min": 1020, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "dow": 6, "open_min": 1020, "close_min": 1560, "source_type": "mock_test", "verified_at": "2026-11-20T12:00:00.000Z" }
+    ],
+    "happy_hours": [
+      {
+        "id": "mock_hh_bk02",
+        "dow_mask": 7,
+        "start_min": 1020,
+        "end_min": 1170,
+        "rule_type": "info_only",
+        "rule_json": "{\"type\":\"info_only\",\"description\":\"Sommelier wine tasting flight pairings\"}",
+        "summary": "Sommelier wine tasting flight pairings Mon-Wed 17:00-19:30",
+        "applies_category": "wine",
+        "verified_at": "2026-11-20T12:00:00.000Z"
+      }
+    ],
+    "menu": [
+      { "id": "mock_m_bk02_01", "category": "whisky", "name": "Mock Single Malt 18YO Signature Pour", "brand": "Mock Glenlivet", "serving": "peg60", "volume_ml": 60, "price_inr": 1400, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_bk02_02", "category": "cocktail", "name": "Mock Smoked Truffle Manhattan", "brand": null, "serving": "glass", "volume_ml": 180, "price_inr": 1200, "price_includes_tax": 0, "is_signature": true, "verified_at": "2026-11-20T12:00:00.000Z" },
+      { "id": "mock_m_bk02_03", "category": "wine", "name": "Mock Italian Chianti Classico Glass", "brand": "Mock Antinori", "serving": "glass", "volume_ml": 150, "price_inr": 850, "price_includes_tax": 0, "is_signature": false, "verified_at": "2026-11-20T12:00:00.000Z" }
+    ]
+  }
+]

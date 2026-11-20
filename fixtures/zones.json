@@ -1,0 +1,130 @@
+[
+  {
+    "id": "colaba",
+    "name": "Colaba",
+    "grp": "South Mumbai",
+    "center_lat": 18.918,
+    "center_lng": 72.828,
+    "status": "live"
+  },
+  {
+    "id": "lower-parel",
+    "name": "Lower Parel",
+    "grp": "South Mumbai",
+    "center_lat": 18.995,
+    "center_lng": 72.83,
+    "status": "live"
+  },
+  {
+    "id": "worli",
+    "name": "Worli",
+    "grp": "South Mumbai",
+    "center_lat": 19.019,
+    "center_lng": 72.817,
+    "status": "live"
+  },
+  {
+    "id": "bandra",
+    "name": "Bandra",
+    "grp": "Western Suburbs",
+    "center_lat": 19.055,
+    "center_lng": 72.836,
+    "status": "live"
+  },
+  {
+    "id": "bkc",
+    "name": "BKC",
+    "grp": "Central Suburbs",
+    "center_lat": 19.066,
+    "center_lng": 72.867,
+    "status": "live"
+  },
+  {
+    "id": "kurla",
+    "name": "Kurla",
+    "grp": "Central Suburbs",
+    "center_lat": 19.068,
+    "center_lng": 72.888,
+    "status": "live"
+  },
+  {
+    "id": "vidyavihar",
+    "name": "Vidyavihar",
+    "grp": "Central Suburbs",
+    "center_lat": 19.082,
+    "center_lng": 72.898,
+    "status": "live"
+  },
+  {
+    "id": "ghatkopar",
+    "name": "Ghatkopar",
+    "grp": "Central Suburbs",
+    "center_lat": 19.096,
+    "center_lng": 72.912,
+    "status": "live"
+  },
+  {
+    "id": "sakinaka",
+    "name": "Sakinaka",
+    "grp": "Western Suburbs",
+    "center_lat": 19.105,
+    "center_lng": 72.885,
+    "status": "live"
+  },
+  {
+    "id": "powai",
+    "name": "Powai",
+    "grp": "Central Suburbs",
+    "center_lat": 19.123,
+    "center_lng": 72.908,
+    "status": "live"
+  },
+  {
+    "id": "bhandup",
+    "name": "Bhandup",
+    "grp": "Central Suburbs",
+    "center_lat": 19.146,
+    "center_lng": 72.936,
+    "status": "live"
+  },
+  {
+    "id": "mulund",
+    "name": "Mulund",
+    "grp": "Central Suburbs",
+    "center_lat": 19.172,
+    "center_lng": 72.956,
+    "status": "live"
+  },
+  {
+    "id": "thane",
+    "name": "Thane",
+    "grp": "Thane",
+    "center_lat": 19.202,
+    "center_lng": 72.976,
+    "status": "live"
+  },
+  {
+    "id": "andheri",
+    "name": "Andheri",
+    "grp": "Western Suburbs",
+    "center_lat": 19.121,
+    "center_lng": 72.846,
+    "status": "live"
+  },
+  {
+    "id": "dn-nagar",
+    "name": "DN Nagar",
+    "grp": "Western Suburbs",
+    "center_lat": 19.128,
+    "center_lng": 72.827,
+    "status": "live"
+  },
+  {
+    "id": "versova",
+    "name": "Versova",
+    "grp": "Western Suburbs",
+    "center_lat": 19.136,
+    "center_lng": 72.811,
+    "status": "live"
+  }
+]
