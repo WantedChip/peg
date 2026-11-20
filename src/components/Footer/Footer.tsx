@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import styles from './Footer.module.css';
 
 export const Footer: React.FC = () => {
@@ -22,6 +23,14 @@ export const Footer: React.FC = () => {
             Not an alcohol delivery, retail or booking platform.
           </div>
         </div>
+        <nav className={styles.footerNav} aria-label="Site pages">
+          <Link to="/about">About</Link>
+          <Link to="/data">Data &amp; Provenance</Link>
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
+          <Link to="/legal">Legal &amp; Disclaimers</Link>
+          <Link to="/app">Open App</Link>
+        </nav>
         <div className={styles.footerBottom}>
           <span>© {currentYear} PEG · Concept preview</span>
           <span>Discover places · Understand your options · Plan your night</span>

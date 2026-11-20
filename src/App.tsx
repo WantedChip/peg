@@ -1,15 +1,15 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Landing from './pages/Landing';
+import About from './pages/About';
+import Data from './pages/Data';
+import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
+import Legal from './pages/Legal';
+import NotFound from './pages/NotFound';
 
-// Stub components for upcoming sub-phases (v0.1.2 static pages and v0.2 /app)
+// Stub for upcoming v0.2 /app sub-phases
 const AppStub: React.FC = () => <div>App</div>;
-const AboutStub: React.FC = () => <div>About</div>;
-const DataStub: React.FC = () => <div>Data</div>;
-const PrivacyStub: React.FC = () => <div>Privacy</div>;
-const TermsStub: React.FC = () => <div>Terms</div>;
-const LegalStub: React.FC = () => <div>Legal</div>;
-const NotFoundStub: React.FC = () => <div>404 Not Found</div>;
 
 export const App: React.FC = () => {
   return (
@@ -17,12 +17,12 @@ export const App: React.FC = () => {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/app/*" element={<AppStub />} />
-        <Route path="/about" element={<AboutStub />} />
-        <Route path="/data" element={<DataStub />} />
-        <Route path="/privacy" element={<PrivacyStub />} />
-        <Route path="/terms" element={<TermsStub />} />
-        <Route path="/legal" element={<LegalStub />} />
-        <Route path="*" element={<NotFoundStub />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/data" element={<Data />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/legal" element={<Legal />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );
