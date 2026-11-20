@@ -28,7 +28,9 @@ pnpm-debug.log*
 dataset/
 database/*.db
 database/*.sqlite
+database/seed_local.sql
 exports/
+.wrangler/
 
 # Editor directories and files
 .vscode/*

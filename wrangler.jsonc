@@ -12,7 +12,8 @@
     {
       "binding": "DB",
       "database_name": "peg",
-      "database_id": "local-dummy"
+      "database_id": "local-dummy",
+      "migrations_dir": "database/migrations"
     }
   ],
   "vars": {

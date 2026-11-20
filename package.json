@@ -10,7 +10,9 @@
     "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
     "test": "node scripts/runner.js vitest run",
-    "worker:dev": "wrangler dev"
+    "worker:dev": "wrangler dev",
+    "db:migrate:local": "wrangler d1 migrations apply peg --local",
+    "db:seed:local": "npm run db:migrate:local && node scripts/runner.js vite-node --script scripts/seed-local-d1.ts --execute"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",

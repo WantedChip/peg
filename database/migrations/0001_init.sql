@@ -1,6 +1,6 @@
 -- Peg SQLite Schema Migration 0001_init.sql
 -- Master schema initialization for Cloudflare D1 / SQLite 3
--- NOTE: No transaction control statements (BEGIN TRANSACTION / COMMIT) per Cloudflare D1 requirements.
+-- NOTE: No transaction control statements per Cloudflare D1 requirements.
 
 -- 1. zones: Mumbai Metropolitan Region nightlife zones
 CREATE TABLE IF NOT EXISTS zones (

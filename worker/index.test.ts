@@ -420,6 +420,7 @@ describe('Cloudflare Worker & Wrangler configuration', () => {
         binding: 'DB',
         database_name: 'peg',
         database_id: 'local-dummy',
+        migrations_dir: 'database/migrations',
       },
     ]);
     expect(config.vars).toEqual({
