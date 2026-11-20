@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
+import type { FeatureCollection, Polygon } from 'geojson';
+import rawZonesData from './zones.geojson';
 import {
   MapView,
   MUMBAI_CENTER,
@@ -16,9 +18,26 @@ import {
   OPENFREEMAP_LIBERTY_STYLE,
   OPENFREEMAP_POSITRON_STYLE,
   DEFAULT_MAP_STYLE,
+  COVERAGE_MASK_SOURCE_ID,
+  ZONES_SOURCE_ID,
+  COMING_SOON_SOURCE_ID,
+  GREY_MASK_LAYER_ID,
+  ZONE_FILL_LAYER_ID,
+  ZONE_BORDERS_LAYER_ID,
+  ZONE_LABELS_LAYER_ID,
+  COMING_SOON_LAYER_ID,
+  GREY_MASK_OPACITY,
+  OUTSIDE_ZONE_TOAST_MESSAGE,
   useMapResizeObserver,
+  setupCoverageLayers,
+  computeInvertedMask,
+  findZoneAtPoint,
+  isPointInLiveCoverage,
+  COMING_SOON_LOCATIONS,
 } from './index';
 import { AppContainer } from '../ui/AppContainer';
+
+const zones = rawZonesData as FeatureCollection<Polygon>;
 
 describe('MapView constants & configuration specifications', () => {
   it('configures default center coordinate on Mumbai [lng, lat]', () => {
@@ -50,6 +69,115 @@ describe('MapView constants & configuration specifications', () => {
     expect(OPENFREEMAP_POSITRON_STYLE).toBe('https://tiles.openfreemap.org/styles/positron');
     expect(DEFAULT_MAP_STYLE).toBe(OPENFREEMAP_DARK_STYLE);
   });
+
+  it('configures coverage layer and source identifiers', () => {
+    expect(COVERAGE_MASK_SOURCE_ID).toBe('coverage-mask-source');
+    expect(ZONES_SOURCE_ID).toBe('zones-source');
+    expect(COMING_SOON_SOURCE_ID).toBe('coming-soon-source');
+    expect(GREY_MASK_LAYER_ID).toBe('grey-mask-fill');
+    expect(ZONE_FILL_LAYER_ID).toBe('zone-fill');
+    expect(ZONE_BORDERS_LAYER_ID).toBe('zone-borders');
+    expect(ZONE_LABELS_LAYER_ID).toBe('zone-labels');
+    expect(COMING_SOON_LAYER_ID).toBe('coming-soon-markers');
+  });
+
+  it('configures inverted mask opacity to ~30% and outside-zone toast copy', () => {
+    expect(GREY_MASK_OPACITY).toBe(0.3);
+    expect(OUTSIDE_ZONE_TOAST_MESSAGE).toBe(
+      'Not covered yet — PEG is currently live in 16 MMR zones.'
+    );
+  });
+});
+
+describe('zones.geojson 16 MMR coverage zones dataset integrity', () => {
+  const expectedZones = [
+    'Thane',
+    'Mulund',
+    'Bhandup',
+    'Ghatkopar',
+    'Kurla',
+    'Vidyavihar',
+    'Powai',
+    'Sakinaka',
+    'BKC',
+    'Bandra',
+    'Andheri',
+    'DN Nagar',
+    'Versova',
+    'Lower Parel',
+    'Worli',
+    'Colaba',
+  ];
+
+  it('contains exactly 16 coverage zone features', () => {
+    expect(zones.type).toBe('FeatureCollection');
+    expect(zones.features).toHaveLength(16);
+  });
+
+  it('contains all 16 required coverage zones with matching names', () => {
+    const presentNames = zones.features.map((f) => f.properties?.name);
+    for (const name of expectedZones) {
+      expect(presentNames).toContain(name);
+    }
+  });
+
+  it('ensures each zone is a valid closed Polygon within MMR bounding box', () => {
+    const [[minLng, minLat], [maxLng, maxLat]] = MMR_BOUNDS;
+
+    for (const feature of zones.features) {
+      expect(feature.geometry.type).toBe('Polygon');
+      const coords = feature.geometry.coordinates;
+      expect(coords.length).toBeGreaterThanOrEqual(1);
+
+      const exterior = coords[0];
+      // Polygon must be closed (start coord equals end coord)
+      expect(exterior[0]).toEqual(exterior[exterior.length - 1]);
+      expect(exterior.length).toBeGreaterThanOrEqual(4);
+
+      // Verify each point falls inside MMR geographic limits
+      for (const [lng, lat] of exterior) {
+        expect(lng).toBeGreaterThanOrEqual(minLng);
+        expect(lng).toBeLessThanOrEqual(maxLng);
+        expect(lat).toBeGreaterThanOrEqual(minLat);
+        expect(lat).toBeLessThanOrEqual(maxLat);
+      }
+    }
+  });
+});
+
+describe('Inverted world mask generation & spatial tap queries', () => {
+  it('generates an inverted world mask with 16 cut-out holes', () => {
+    const mask = computeInvertedMask(zones);
+    expect(mask.type).toBe('Feature');
+    expect(mask.geometry.type).toBe('Polygon');
+    expect(mask.geometry.coordinates).toHaveLength(17); // 1 world exterior + 16 holes
+  });
+
+  it('correctly reports points inside Bandra as inside coverage', () => {
+    const bandraCenter: [number, number] = [72.836, 19.055];
+    expect(isPointInLiveCoverage(bandraCenter, zones)).toBe(true);
+
+    const match = findZoneAtPoint(bandraCenter, zones);
+    expect(match.isInside).toBe(true);
+    expect(match.zoneId).toBe('bandra');
+    expect(match.zoneName).toBe('Bandra');
+  });
+
+  it('correctly reports points outside live coverage as on the grey mask', () => {
+    // Arabian sea off Mumbai
+    expect(isPointInLiveCoverage([72.7, 19.0], zones)).toBe(false);
+
+    // Pune
+    expect(isPointInLiveCoverage([73.8567, 18.5204], zones)).toBe(false);
+
+    // Navi Mumbai / Panvel
+    expect(isPointInLiveCoverage([73.1, 18.98], zones)).toBe(false);
+  });
+
+  it('defines coming soon locations for Rest of Mumbai, Pune, and Bengaluru', () => {
+    const names = COMING_SOON_LOCATIONS.map((l) => l.name);
+    expect(names).toEqual(['Rest of Mumbai', 'Pune', 'Bengaluru']);
+  });
 });
 
 describe('MapView static rendering & DOM structure', () => {
@@ -72,6 +200,23 @@ describe('MapView static rendering & DOM structure', () => {
     expect(html).toContain('OpenStreetMap contributors');
     expect(html).toContain('target="_blank"');
     expect(html).toContain('rel="noopener noreferrer"');
+  });
+
+  it('renders the "Not covered yet" toast when initialToastMessage is provided', () => {
+    const html = renderToStaticMarkup(
+      <MapView initialToastMessage={OUTSIDE_ZONE_TOAST_MESSAGE} />
+    );
+    expect(html).toContain('data-testid="coverage-toast"');
+    expect(html).toContain('role="status"');
+    expect(html).toContain('aria-live="polite"');
+    expect(html).toContain('Not covered yet');
+    expect(html).toContain(OUTSIDE_ZONE_TOAST_MESSAGE);
+    expect(html).toContain('data-testid="coverage-toast-dismiss"');
+  });
+
+  it('does not render the toast when toastMessage is null', () => {
+    const html = renderToStaticMarkup(<MapView initialToastMessage={null} />);
+    expect(html).not.toContain('data-testid="coverage-toast"');
   });
 
   it('supports custom className, data-testid, and overlays children', () => {
@@ -106,9 +251,116 @@ describe('MapView.module.css styling specifications', () => {
     expect(css).toContain('font-family: var(--mono, monospace);');
   });
 
+  it('styles coverage toast with z-index toast token, coral accent, and touch target dismiss', () => {
+    expect(css).toContain('.toast {');
+    expect(css).toContain('z-index: var(--app-z-toast, 100);');
+    expect(css).toContain('border-left: 3px solid var(--coral');
+    expect(css).toContain('.toastDismiss {');
+    expect(css).toContain('min-width: var(--touch-min, 44px);');
+    expect(css).toContain('min-height: var(--touch-min, 44px);');
+  });
+
   it('guarantees zero Tailwind CSS directives or utility classes', () => {
     expect(css).not.toContain('@tailwind');
     expect(css).not.toContain('@apply');
+  });
+});
+
+describe('setupCoverageLayers MapLibre integration and tap handling', () => {
+  it('registers all required GeoJSON sources and MapLibre layers with correct configurations', () => {
+    const sources: Record<string, unknown> = {};
+    const layers: Record<string, { id: string; type: string; [key: string]: unknown }> = {};
+    const listeners: Record<string, ((...args: unknown[]) => void)[]> = {};
+
+    const mockCanvas = { style: { cursor: '' } };
+    const mockMap = {
+      getSource: vi.fn((id: string) => sources[id]),
+      addSource: vi.fn((id: string, source: unknown) => {
+        sources[id] = source;
+      }),
+      getLayer: vi.fn((id: string) => layers[id]),
+      addLayer: vi.fn((layer: { id: string; type: string; [key: string]: unknown }) => {
+        layers[layer.id] = layer;
+      }),
+      on: vi.fn((event: string, ...args: unknown[]) => {
+        const handler = (args.length === 2 ? args[1] : args[0]) as (
+          ...args: unknown[]
+        ) => void;
+        const key = event;
+        if (!listeners[key]) listeners[key] = [];
+        listeners[key].push(handler);
+      }),
+      off: vi.fn(),
+      getCanvas: vi.fn(() => mockCanvas),
+    };
+
+    const onOutsideZoneClick = vi.fn();
+    const onZoneClick = vi.fn();
+
+    const cleanup = setupCoverageLayers(mockMap as never, {
+      zones,
+      onOutsideZoneClick,
+      onZoneClick,
+    });
+
+    // 1. Verify sources added
+    expect(mockMap.addSource).toHaveBeenCalledWith(
+      COVERAGE_MASK_SOURCE_ID,
+      expect.objectContaining({ type: 'geojson' })
+    );
+    expect(mockMap.addSource).toHaveBeenCalledWith(
+      ZONES_SOURCE_ID,
+      expect.objectContaining({ type: 'geojson', data: zones })
+    );
+    expect(mockMap.addSource).toHaveBeenCalledWith(
+      COMING_SOON_SOURCE_ID,
+      expect.objectContaining({ type: 'geojson' })
+    );
+
+    // 2. Verify layers added
+    expect(layers[GREY_MASK_LAYER_ID]).toBeDefined();
+    expect(layers[GREY_MASK_LAYER_ID].type).toBe('fill');
+    expect(layers[GREY_MASK_LAYER_ID].paint).toEqual(
+      expect.objectContaining({
+        'fill-opacity': GREY_MASK_OPACITY,
+      })
+    );
+
+    expect(layers[ZONE_FILL_LAYER_ID]).toBeDefined();
+    expect(layers[ZONE_FILL_LAYER_ID].type).toBe('fill');
+
+    expect(layers[ZONE_BORDERS_LAYER_ID]).toBeDefined();
+    expect(layers[ZONE_BORDERS_LAYER_ID].type).toBe('line');
+
+    expect(layers[ZONE_LABELS_LAYER_ID]).toBeDefined();
+    expect(layers[ZONE_LABELS_LAYER_ID].type).toBe('symbol');
+    expect(layers[ZONE_LABELS_LAYER_ID].minzoom).toBe(10); // visible at mid-zoom
+
+    expect(layers[COMING_SOON_LAYER_ID]).toBeDefined();
+    expect(layers[COMING_SOON_LAYER_ID].type).toBe('symbol');
+
+    // 3. Verify click outside live coverage triggers outside-zone callback
+    expect(listeners['click']).toBeDefined();
+    const clickHandler = listeners['click'][0];
+
+    // Tap outside in Pune
+    clickHandler({ lngLat: { lng: 73.8567, lat: 18.5204 } });
+    expect(onOutsideZoneClick).toHaveBeenCalledWith([73.8567, 18.5204]);
+    expect(onZoneClick).not.toHaveBeenCalled();
+
+    // Tap inside Bandra
+    clickHandler({ lngLat: { lng: 72.836, lat: 19.055 } });
+    expect(onZoneClick).toHaveBeenCalledWith(
+      expect.objectContaining({
+        isInside: true,
+        zoneId: 'bandra',
+        zoneName: 'Bandra',
+      })
+    );
+
+    // 4. Verify cleanup unbinds listeners
+    cleanup();
+    expect(mockMap.off).toHaveBeenCalledWith('click', expect.any(Function));
   });
 });
 
@@ -151,33 +403,5 @@ describe('AppContainer integration with MapView', () => {
     expect(html).toContain('data-testid="map-view"');
     expect(html).toContain('data-testid="explore-sheet"');
     expect(html).toContain('Explore Sheet Content');
-  });
-});
-
-describe('MapLibre GL Map lifecycle simulation', () => {
-  it('simulates MapLibre map initialization with required flat Mercator options', () => {
-    const mockEvents: Record<string, ((...args: unknown[]) => void)[]> = {};
-    const mockMap = {
-      on: vi.fn((event: string, callback: (...args: unknown[]) => void) => {
-        if (!mockEvents[event]) mockEvents[event] = [];
-        mockEvents[event].push(callback);
-      }),
-      setProjection: vi.fn(),
-      resize: vi.fn(),
-      remove: vi.fn(),
-      getContainer: vi.fn(() => ({})),
-    };
-
-    // Verify projection helper sets mercator
-    mockMap.setProjection({ type: 'mercator' });
-    expect(mockMap.setProjection).toHaveBeenCalledWith({ type: 'mercator' });
-
-    // Verify resize is callable
-    mockMap.resize();
-    expect(mockMap.resize).toHaveBeenCalledTimes(1);
-
-    // Verify remove cleans up
-    mockMap.remove();
-    expect(mockMap.remove).toHaveBeenCalledTimes(1);
   });
 });

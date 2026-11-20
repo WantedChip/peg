@@ -4,6 +4,7 @@ import React, {
   useState,
   useImperativeHandle,
   forwardRef,
+  useCallback,
 } from 'react';
 import { Map, type LngLatBoundsLike } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -14,8 +15,12 @@ import {
   DEFAULT_MAX_ZOOM,
   DEFAULT_MAX_BOUNDS,
   DEFAULT_MAP_STYLE,
+  OUTSIDE_ZONE_TOAST_MESSAGE,
+  TOAST_AUTO_DISMISS_MS,
 } from './constants';
 import { useMapResizeObserver } from './useMapResizeObserver';
+import { setupCoverageLayers } from './layers';
+import type { ZoneMatchResult } from './mask';
 import styles from './MapView.module.css';
 
 export interface MapViewProps {
@@ -27,8 +32,13 @@ export interface MapViewProps {
   maxZoom?: number;
   maxBounds?: LngLatBoundsLike;
   interactive?: boolean;
+  showCoverageLayers?: boolean;
+  initialToastMessage?: string | null;
+  toastTimeoutMs?: number;
   onMapReady?: (map: Map) => void;
   onMapError?: (error: Error) => void;
+  onOutsideZoneClick?: (coords: [number, number]) => void;
+  onZoneClick?: (zone: ZoneMatchResult) => void;
   children?: React.ReactNode;
   'data-testid'?: string;
 }
@@ -37,11 +47,15 @@ export interface MapViewRef {
   getMap: () => Map | null;
   getContainer: () => HTMLDivElement | null;
   resize: () => void;
+  showToast: (message?: string) => void;
+  hideToast: () => void;
+  isToastVisible: () => boolean;
 }
 
 /**
  * MapView encapsulates the MapLibre GL JS map instance, flat Mercator projection,
- * camera constraints for Mumbai, OpenFreeMap vector styling, and automatic ResizeObserver.
+ * camera constraints for Mumbai, OpenFreeMap vector styling, 16 MMR zone coverage layers,
+ * inverted grey mask layer, coming soon markers, and outside-zone tap feedback toast.
  */
 export const MapView = forwardRef<MapViewRef, MapViewProps>(
   (
@@ -54,8 +68,13 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       maxZoom = DEFAULT_MAX_ZOOM,
       maxBounds = DEFAULT_MAX_BOUNDS,
       interactive = true,
+      showCoverageLayers = true,
+      initialToastMessage = null,
+      toastTimeoutMs = TOAST_AUTO_DISMISS_MS,
       onMapReady,
       onMapError,
+      onOutsideZoneClick,
+      onZoneClick,
       children,
       'data-testid': testId = 'map-view',
     },
@@ -63,13 +82,52 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
   ) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<Map | null>(null);
+    const cleanupLayersRef = useRef<(() => void) | null>(null);
+    const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
     const [mapError, setMapError] = useState<string | null>(null);
+    const [toastMessage, setToastMessage] = useState<string | null>(initialToastMessage);
+
+    const hideToast = useCallback(() => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = null;
+      }
+      setToastMessage(null);
+    }, []);
+
+    const showToast = useCallback(
+      (message: string = OUTSIDE_ZONE_TOAST_MESSAGE) => {
+        if (toastTimerRef.current) {
+          clearTimeout(toastTimerRef.current);
+        }
+        setToastMessage(message);
+        if (toastTimeoutMs > 0) {
+          toastTimerRef.current = setTimeout(() => {
+            setToastMessage(null);
+          }, toastTimeoutMs);
+        }
+      },
+      [toastTimeoutMs]
+    );
 
     useImperativeHandle(ref, () => ({
       getMap: () => mapRef.current,
       getContainer: () => containerRef.current,
       resize: () => mapRef.current?.resize(),
+      showToast,
+      hideToast,
+      isToastVisible: () => Boolean(toastMessage),
     }));
+
+    // Clean up active toast timers on unmount
+    useEffect(() => {
+      return () => {
+        if (toastTimerRef.current) {
+          clearTimeout(toastTimerRef.current);
+        }
+      };
+    }, []);
 
     // Attach resize observer hook to the active map instance and container
     useMapResizeObserver(mapRef.current, containerRef);
@@ -98,17 +156,33 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
 
         mapRef.current = mapInstance;
 
-        mapInstance.on('load', () => {
+        const handleMapLoaded = () => {
           // Explicitly enforce flat Web Mercator projection
           try {
             mapInstance?.setProjection({ type: 'mercator' });
           } catch {
             // Projection already defaults to mercator
           }
+
+          if (showCoverageLayers && mapInstance) {
+            cleanupLayersRef.current = setupCoverageLayers(mapInstance, {
+              onOutsideZoneClick: (coords) => {
+                showToast(OUTSIDE_ZONE_TOAST_MESSAGE);
+                onOutsideZoneClick?.(coords);
+              },
+              onZoneClick: (zone) => {
+                hideToast();
+                onZoneClick?.(zone);
+              },
+            });
+          }
+
           if (mapInstance) {
             onMapReady?.(mapInstance);
           }
-        });
+        };
+
+        mapInstance.on('load', handleMapLoaded);
 
         mapInstance.on('error', (e) => {
           // Non-fatal tile fetch warnings are ignored; fatal context losses report error
@@ -124,12 +198,31 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       }
 
       return () => {
+        if (cleanupLayersRef.current) {
+          cleanupLayersRef.current();
+          cleanupLayersRef.current = null;
+        }
         if (mapInstance) {
           mapInstance.remove();
           mapRef.current = null;
         }
       };
-    }, [styleUrl, center, zoom, minZoom, maxZoom, maxBounds, interactive, onMapReady, onMapError]);
+    }, [
+      styleUrl,
+      center,
+      zoom,
+      minZoom,
+      maxZoom,
+      maxBounds,
+      interactive,
+      showCoverageLayers,
+      onMapReady,
+      onMapError,
+      onOutsideZoneClick,
+      onZoneClick,
+      showToast,
+      hideToast,
+    ]);
 
     return (
       <div
@@ -145,6 +238,35 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           tabIndex={interactive ? 0 : -1}
           aria-label="Map Canvas"
         />
+
+        {/* Outside-zone "Not covered yet" notification toast */}
+        {toastMessage && (
+          <div
+            className={styles.toast}
+            data-testid="coverage-toast"
+            role="status"
+            aria-live="polite"
+          >
+            <div className={styles.toastContent}>
+              <span className={styles.toastIcon} aria-hidden="true">
+                📍
+              </span>
+              <div className={styles.toastText}>
+                <p className={styles.toastTitle}>Not covered yet</p>
+                <p className={styles.toastDescription}>{toastMessage}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              className={styles.toastDismiss}
+              onClick={hideToast}
+              aria-label="Dismiss notification"
+              data-testid="coverage-toast-dismiss"
+            >
+              &times;
+            </button>
+          </div>
+        )}
 
         {mapError && (
           <div className={styles.errorFallback} data-testid="map-error-fallback">

@@ -1,0 +1,407 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "colaba",
+      "properties": {
+        "id": "colaba",
+        "name": "Colaba",
+        "grp": "South Mumbai",
+        "center_lat": 18.918,
+        "center_lng": 72.828,
+        "center": [72.828, 18.918]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.816, 18.9],
+            [72.833, 18.902],
+            [72.836, 18.922],
+            [72.831, 18.936],
+            [72.818, 18.932],
+            [72.814, 18.916],
+            [72.816, 18.9]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lower-parel",
+      "properties": {
+        "id": "lower-parel",
+        "name": "Lower Parel",
+        "grp": "South Mumbai",
+        "center_lat": 18.995,
+        "center_lng": 72.83,
+        "center": [72.83, 18.995]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.82, 18.985],
+            [72.84, 18.986],
+            [72.842, 19.006],
+            [72.832, 19.007],
+            [72.819, 19.002],
+            [72.82, 18.985]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "worli",
+      "properties": {
+        "id": "worli",
+        "name": "Worli",
+        "grp": "South Mumbai",
+        "center_lat": 19.019,
+        "center_lng": 72.817,
+        "center": [72.817, 19.019]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.808, 19.008],
+            [72.824, 19.009],
+            [72.826, 19.028],
+            [72.815, 19.032],
+            [72.806, 19.023],
+            [72.808, 19.008]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bandra",
+      "properties": {
+        "id": "bandra",
+        "name": "Bandra",
+        "grp": "Western Suburbs",
+        "center_lat": 19.055,
+        "center_lng": 72.836,
+        "center": [72.836, 19.055]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.822, 19.043],
+            [72.848, 19.044],
+            [72.852, 19.062],
+            [72.844, 19.069],
+            [72.824, 19.068],
+            [72.818, 19.056],
+            [72.822, 19.043]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bkc",
+      "properties": {
+        "id": "bkc",
+        "name": "BKC",
+        "grp": "Central Suburbs",
+        "center_lat": 19.066,
+        "center_lng": 72.867,
+        "center": [72.867, 19.066]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.855, 19.058],
+            [72.877, 19.059],
+            [72.879, 19.073],
+            [72.865, 19.075],
+            [72.854, 19.071],
+            [72.855, 19.058]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "kurla",
+      "properties": {
+        "id": "kurla",
+        "name": "Kurla",
+        "grp": "Central Suburbs",
+        "center_lat": 19.068,
+        "center_lng": 72.888,
+        "center": [72.888, 19.068]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.88, 19.058],
+            [72.898, 19.06],
+            [72.897, 19.075],
+            [72.885, 19.076],
+            [72.879, 19.072],
+            [72.88, 19.058]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "vidyavihar",
+      "properties": {
+        "id": "vidyavihar",
+        "name": "Vidyavihar",
+        "grp": "Central Suburbs",
+        "center_lat": 19.082,
+        "center_lng": 72.898,
+        "center": [72.898, 19.082]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.89, 19.077],
+            [72.906, 19.077],
+            [72.907, 19.088],
+            [72.893, 19.088],
+            [72.889, 19.084],
+            [72.89, 19.077]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ghatkopar",
+      "properties": {
+        "id": "ghatkopar",
+        "name": "Ghatkopar",
+        "grp": "Central Suburbs",
+        "center_lat": 19.096,
+        "center_lng": 72.912,
+        "center": [72.912, 19.096]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.901, 19.089],
+            [72.924, 19.09],
+            [72.925, 19.106],
+            [72.912, 19.108],
+            [72.9, 19.102],
+            [72.901, 19.089]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sakinaka",
+      "properties": {
+        "id": "sakinaka",
+        "name": "Sakinaka",
+        "grp": "Western Suburbs",
+        "center_lat": 19.105,
+        "center_lng": 72.885,
+        "center": [72.885, 19.105]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.875, 19.095],
+            [72.895, 19.096],
+            [72.896, 19.112],
+            [72.882, 19.114],
+            [72.874, 19.107],
+            [72.875, 19.095]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "powai",
+      "properties": {
+        "id": "powai",
+        "name": "Powai",
+        "grp": "Central Suburbs",
+        "center_lat": 19.123,
+        "center_lng": 72.908,
+        "center": [72.908, 19.123]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.897, 19.113],
+            [72.922, 19.114],
+            [72.924, 19.133],
+            [72.91, 19.136],
+            [72.895, 19.129],
+            [72.897, 19.113]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bhandup",
+      "properties": {
+        "id": "bhandup",
+        "name": "Bhandup",
+        "grp": "Central Suburbs",
+        "center_lat": 19.146,
+        "center_lng": 72.936,
+        "center": [72.936, 19.146]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.926, 19.136],
+            [72.948, 19.137],
+            [72.949, 19.156],
+            [72.937, 19.158],
+            [72.925, 19.151],
+            [72.926, 19.136]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mulund",
+      "properties": {
+        "id": "mulund",
+        "name": "Mulund",
+        "grp": "Central Suburbs",
+        "center_lat": 19.172,
+        "center_lng": 72.956,
+        "center": [72.956, 19.172]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.944, 19.16],
+            [72.968, 19.161],
+            [72.97, 19.182],
+            [72.956, 19.185],
+            [72.943, 19.178],
+            [72.944, 19.16]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "thane",
+      "properties": {
+        "id": "thane",
+        "name": "Thane",
+        "grp": "Thane",
+        "center_lat": 19.202,
+        "center_lng": 72.976,
+        "center": [72.976, 19.202]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.96, 19.187],
+            [72.99, 19.188],
+            [72.992, 19.218],
+            [72.976, 19.222],
+            [72.958, 19.212],
+            [72.96, 19.187]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "andheri",
+      "properties": {
+        "id": "andheri",
+        "name": "Andheri",
+        "grp": "Western Suburbs",
+        "center_lat": 19.121,
+        "center_lng": 72.846,
+        "center": [72.846, 19.121]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.835, 19.11],
+            [72.861, 19.111],
+            [72.863, 19.13],
+            [72.848, 19.133],
+            [72.834, 19.126],
+            [72.835, 19.11]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dn-nagar",
+      "properties": {
+        "id": "dn-nagar",
+        "name": "DN Nagar",
+        "grp": "Western Suburbs",
+        "center_lat": 19.128,
+        "center_lng": 72.827,
+        "center": [72.827, 19.128]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.82, 19.121],
+            [72.833, 19.121],
+            [72.833, 19.136],
+            [72.822, 19.137],
+            [72.819, 19.13],
+            [72.82, 19.121]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "versova",
+      "properties": {
+        "id": "versova",
+        "name": "Versova",
+        "grp": "Western Suburbs",
+        "center_lat": 19.136,
+        "center_lng": 72.811,
+        "center": [72.811, 19.136]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.802, 19.126],
+            [72.817, 19.126],
+            [72.818, 19.144],
+            [72.809, 19.147],
+            [72.801, 19.14],
+            [72.802, 19.126]
+          ]
+        ]
+      }
+    }
+  ]
+}

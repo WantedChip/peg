@@ -1,5 +1,5 @@
 /**
- * Coordinate, camera, style, and bounding box constants for MapLibre GL in PEG.
+ * Coordinate, camera, style, layer, and bounding box constants for MapLibre GL in PEG.
  */
 
 /**
@@ -42,3 +42,36 @@ export const OPENFREEMAP_DARK_STYLE = 'https://tiles.openfreemap.org/styles/dark
 export const OPENFREEMAP_LIBERTY_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 export const OPENFREEMAP_POSITRON_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 export const DEFAULT_MAP_STYLE = OPENFREEMAP_DARK_STYLE;
+
+/**
+ * Coverage GeoJSON source IDs
+ */
+export const COVERAGE_MASK_SOURCE_ID = 'coverage-mask-source';
+export const ZONES_SOURCE_ID = 'zones-source';
+export const COMING_SOON_SOURCE_ID = 'coming-soon-source';
+
+/**
+ * Coverage MapLibre layer IDs
+ */
+export const GREY_MASK_LAYER_ID = 'grey-mask-fill';
+export const ZONE_FILL_LAYER_ID = 'zone-fill';
+export const ZONE_BORDERS_LAYER_ID = 'zone-borders';
+export const ZONE_LABELS_LAYER_ID = 'zone-labels';
+export const COMING_SOON_LAYER_ID = 'coming-soon-markers';
+
+/**
+ * Visual styling constants
+ */
+export const GREY_MASK_OPACITY = 0.3;
+export const ZONE_FILL_OPACITY = 0.06;
+export const ZONE_BORDER_COLOR = '#d7ff58';
+export const ZONE_FILL_COLOR = '#d7ff58';
+export const ZONE_LABEL_COLOR = '#fbfaf4';
+export const COMING_SOON_COLOR = '#9ba092';
+
+/**
+ * Toast notification constants
+ */
+export const OUTSIDE_ZONE_TOAST_MESSAGE =
+  'Not covered yet — PEG is currently live in 16 MMR zones.';
+export const TOAST_AUTO_DISMISS_MS = 4000;

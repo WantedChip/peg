@@ -1,4 +1,6 @@
 export * from './constants';
 export * from './useMapResizeObserver';
+export * from './mask';
+export * from './layers';
 export * from './MapView';
 export { default } from './MapView';
