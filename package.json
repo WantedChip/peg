@@ -9,7 +9,8 @@
     "preview": "node scripts/runner.js vite preview",
     "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
-    "test": "node scripts/runner.js vitest run"
+    "test": "node scripts/runner.js vitest run",
+    "worker:dev": "wrangler dev"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",
@@ -24,6 +25,7 @@
     "react-router-dom": "^7.18.6"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261120.1",
     "@types/node": "^22.10.1",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
@@ -37,6 +39,7 @@
     "prettier": "^3.4.2",
     "typescript": "^5.7.2",
     "vite": "^6.0.3",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "wrangler": "^4.165.0"
   }
 }
