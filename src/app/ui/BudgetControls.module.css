@@ -1,0 +1,411 @@
+/**
+ * src/app/ui/BudgetControls.module.css
+ *
+ * Styles for PEG budget planner steppers, sliders, preset chips, and toggles.
+ * Strictly adheres to CSS modules with tokens defined in tokens.css and theme.css.
+ */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+/* Preset Chips Row */
+.presetSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sectionLabel {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--app-text-muted, #9ba092);
+}
+
+.presetChipsRow {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.presetChipsRow::-webkit-scrollbar {
+  display: none;
+}
+
+.presetChip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8px 14px;
+  min-height: var(--touch-min, 44px);
+  background: var(--app-surface, #171b15);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+  color: var(--app-text, #fbfaf4);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease-in-out;
+  text-align: left;
+}
+
+.presetChip:hover {
+  background: var(--app-surface-elevated, #22281e);
+  border-color: rgba(215, 255, 88, 0.4);
+}
+
+.presetChip:focus-visible {
+  outline: 2px solid var(--acid, #d7ff58);
+  outline-offset: 2px;
+}
+
+.presetChipActive {
+  background: var(--app-surface-elevated, #22281e);
+  border-color: var(--acid, #d7ff58);
+  box-shadow: 0 0 12px rgba(215, 255, 88, 0.15);
+}
+
+.presetChipAmount {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--app-text, #fbfaf4);
+}
+
+.presetChipActive .presetChipAmount {
+  color: var(--acid, #d7ff58);
+}
+
+.presetChipLabel {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--app-text-muted, #9ba092);
+  margin-top: 1px;
+}
+
+/* Mode Switcher & Group Row */
+.modeAndGroupRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+@media (max-width: 480px) {
+  .modeAndGroupRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.segmentedControl {
+  display: flex;
+  background: var(--app-surface, #171b15);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+  padding: 3px;
+  gap: 3px;
+  min-height: var(--touch-min, 44px);
+}
+
+.segmentedButton {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--app-text-muted, #9ba092);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: calc(var(--app-radius-md, 12px) - 3px);
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+  padding: 0 8px;
+}
+
+.segmentedButton:hover {
+  color: var(--app-text, #fbfaf4);
+}
+
+.segmentedButton:focus-visible {
+  outline: 2px solid var(--acid, #d7ff58);
+  outline-offset: 1px;
+}
+
+.segmentedButtonActive {
+  background: var(--app-surface-elevated, #22281e);
+  color: var(--acid, #d7ff58);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Stepper Component */
+.stepperControl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--app-surface, #171b15);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+  padding: 3px;
+  min-height: var(--touch-min, 44px);
+}
+
+.stepperBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: none;
+  background: var(--app-surface-elevated, #22281e);
+  color: var(--app-text, #fbfaf4);
+  border-radius: calc(var(--app-radius-md, 12px) - 4px);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.stepperBtn:hover:not(:disabled) {
+  background: var(--acid, #d7ff58);
+  color: var(--app-bg, #0d0f0c);
+}
+
+.stepperBtn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.stepperBtn:focus-visible {
+  outline: 2px solid var(--acid, #d7ff58);
+}
+
+.stepperValue {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--app-text, #fbfaf4);
+  padding: 0 10px;
+  text-align: center;
+}
+
+/* Slider Section */
+.sliderCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--app-surface, #171b15);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+  padding: 14px 16px;
+}
+
+.sliderHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.sliderAmountDisplay {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--acid, #d7ff58);
+  letter-spacing: -0.02em;
+}
+
+.sliderSubtitle {
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--app-text-muted, #9ba092);
+}
+
+.sliderRange {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: var(--app-radius-full, 9999px);
+  background: var(--app-surface-elevated, #22281e);
+  outline: none;
+  cursor: pointer;
+  margin: 8px 0 4px 0;
+}
+
+.sliderRange::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--acid, #d7ff58);
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(215, 255, 88, 0.4);
+  border: 2px solid var(--app-bg, #0d0f0c);
+  transition: transform 0.1s ease;
+}
+
+.sliderRange::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.sliderRange::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--acid, #d7ff58);
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(215, 255, 88, 0.4);
+  border: 2px solid var(--app-bg, #0d0f0c);
+  transition: transform 0.1s ease;
+}
+
+.sliderBounds {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--app-text-subtle, #6d7265);
+}
+
+/* Secondary Options Row (Food Reserve, Service Charge) */
+.optionsAccordion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--app-surface-subtle, #121510);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.08));
+  border-radius: var(--app-radius-md, 12px);
+  padding: 12px;
+}
+
+.optionRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.optionLabelCol {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.optionTitle {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--app-text, #fbfaf4);
+}
+
+.optionDesc {
+  font-family: var(--sans);
+  font-size: 10px;
+  color: var(--app-text-muted, #9ba092);
+}
+
+.miniChipGroup {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.miniChip {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--app-radius-sm, 6px);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  background: var(--app-surface, #171b15);
+  color: var(--app-text-muted, #9ba092);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.miniChip:hover {
+  color: var(--app-text, #fbfaf4);
+  background: var(--app-surface-elevated, #22281e);
+}
+
+.miniChipActive {
+  background: var(--app-surface-elevated, #22281e);
+  border-color: var(--acid, #d7ff58);
+  color: var(--acid, #d7ff58);
+  font-weight: 700;
+}
+
+/* Category Preferences Chips */
+.preferencesRow {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.preferencesRow::-webkit-scrollbar {
+  display: none;
+}
+
+.preferenceChip {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: var(--app-radius-full, 9999px);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  background: var(--app-surface, #171b15);
+  color: var(--app-text-muted, #9ba092);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.preferenceChip:hover {
+  color: var(--app-text, #fbfaf4);
+  border-color: rgba(215, 255, 88, 0.3);
+}
+
+.preferenceChipActive {
+  background: rgba(215, 255, 88, 0.12);
+  border-color: var(--acid, #d7ff58);
+  color: var(--acid, #d7ff58);
+  font-weight: 700;
+}
+
+/* Toggle Checkbox Row */
+.toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggleInput {
+  accent-color: var(--acid, #d7ff58);
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}

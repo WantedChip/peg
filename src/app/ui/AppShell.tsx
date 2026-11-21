@@ -9,6 +9,7 @@ import { NAV_TABS, type NavTab } from './navTypes';
 import { type SheetSnap } from './snapCalculations';
 import { useMediaQuery } from './useMediaQuery';
 import { VenueList } from './VenueList';
+import { BudgetPlanner } from './BudgetPlanner';
 import { DryDayBanner } from './DryDayBanner';
 import { ThemeToggle } from './ThemeToggle';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -83,6 +84,12 @@ const DefaultTabContent: React.FC<{
               itemized bill receipts.
             </p>
           </div>
+          <BudgetPlanner
+            dryDays={dryDays}
+            referenceDate={referenceDate}
+            onSelectVenue={onSelectVenue}
+            initialSelectedVenueId={selectedVenueId}
+          />
         </div>
       );
     case 'hop':

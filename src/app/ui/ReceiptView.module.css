@@ -1,0 +1,426 @@
+/**
+ * src/app/ui/ReceiptView.module.css
+ *
+ * Paper receipt styling for PEG itemized bar bill & budget optimization.
+ * Adheres to CSS modules, tokens.css, and theme.css.
+ */
+
+.receiptContainer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--app-surface, #171b15);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+  padding: 18px 20px;
+  position: relative;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  color: var(--app-text, #fbfaf4);
+  font-family: var(--sans);
+  overflow: hidden;
+}
+
+/* Paper receipt subtle watermark or texture */
+.receiptContainer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--acid, #d7ff58), var(--mint, #dce7cf));
+  opacity: 0.8;
+}
+
+/* Receipt Header */
+.receiptHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--app-border, rgba(251, 250, 244, 0.15));
+}
+
+.receiptTopRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.venueTitleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.receiptTag {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--app-text-muted, #9ba092);
+  text-transform: uppercase;
+}
+
+.venueName {
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--app-text, #fbfaf4);
+  letter-spacing: -0.01em;
+}
+
+.venueMetaRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.venueTypeBadge {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: var(--app-radius-sm, 6px);
+  background: var(--app-surface-elevated, #22281e);
+  color: var(--app-text-muted, #9ba092);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.08));
+}
+
+.happyHourBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: var(--app-radius-sm, 6px);
+  background: rgba(215, 255, 88, 0.15);
+  color: var(--acid, #d7ff58);
+  border: 1px solid rgba(215, 255, 88, 0.3);
+}
+
+.provenanceRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* Parameters Summary Row */
+.paramsSummaryRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--app-text-muted, #9ba092);
+  border-bottom: 1px dashed var(--app-border, rgba(251, 250, 244, 0.15));
+}
+
+.paramsItem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Itemized Items Table */
+.itemsSection {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 0;
+  gap: 10px;
+}
+
+.sectionHeader {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--app-text-muted, #9ba092);
+  display: flex;
+  justify-content: space-between;
+}
+
+.itemsList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.itemRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.itemInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.itemTitleLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.itemQty {
+  font-weight: 700;
+  color: var(--acid, #d7ff58);
+}
+
+.itemName {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-text, #fbfaf4);
+}
+
+.signatureBadge {
+  font-size: 10px;
+  color: #ffb830;
+  margin-left: 2px;
+}
+
+.itemMeta {
+  font-size: 10px;
+  color: var(--app-text-subtle, #6d7265);
+}
+
+.itemPricing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  text-align: right;
+}
+
+.itemTotal {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--app-text, #fbfaf4);
+}
+
+.itemUnitBase {
+  font-size: 10px;
+  color: var(--app-text-subtle, #6d7265);
+}
+
+.emptyItemsNote {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--app-text-muted, #9ba092);
+  text-align: center;
+  padding: 12px 0;
+  font-style: italic;
+}
+
+/* Financial Breakdown Section */
+.breakdownSection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--app-border, rgba(251, 250, 244, 0.15));
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.breakdownRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--app-text-muted, #9ba092);
+}
+
+.breakdownValue {
+  font-weight: 600;
+  color: var(--app-text, #fbfaf4);
+}
+
+.taxLabel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.taxPill {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--app-surface-elevated, #22281e);
+  color: var(--app-text-muted, #9ba092);
+}
+
+/* Divider */
+.dashedDivider {
+  height: 1px;
+  border-top: 1px dashed var(--app-border, rgba(251, 250, 244, 0.2));
+  margin: 6px 0;
+}
+
+/* Total Spent & Leftover Highlight */
+.netTotalRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 4px 0;
+}
+
+.netTotalLabel {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--app-text, #fbfaf4);
+}
+
+.netTotalValue {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--app-text, #fbfaf4);
+  letter-spacing: -0.02em;
+}
+
+.leftoverRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  background: rgba(215, 255, 88, 0.08);
+  border: 1px solid rgba(215, 255, 88, 0.25);
+  border-radius: var(--app-radius-sm, 6px);
+  margin-top: 4px;
+}
+
+.leftoverLabel {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--acid, #d7ff58);
+}
+
+.leftoverValue {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--acid, #d7ff58);
+}
+
+.perPersonTally {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--app-text-muted, #9ba092);
+  text-align: right;
+  margin-top: 2px;
+}
+
+/* Justification Footer */
+.justificationBox {
+  margin-top: 12px;
+  padding: 8px 10px;
+  background: var(--app-surface-elevated, #22281e);
+  border-radius: var(--app-radius-sm, 6px);
+  font-family: var(--sans);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--app-text-muted, #9ba092);
+}
+
+/* Copy Button & Actions */
+.actionsRow {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.copyPlanBtn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  min-height: var(--touch-min, 44px);
+  background: var(--acid, #d7ff58);
+  color: #11140f;
+  border: none;
+  border-radius: var(--app-radius-md, 12px);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+}
+
+.copyPlanBtn:hover {
+  background: var(--acid-dark, #a7d529);
+  transform: translateY(-1px);
+}
+
+.copyPlanBtn:focus-visible {
+  outline: 2px solid var(--acid, #d7ff58);
+  outline-offset: 2px;
+}
+
+.copyPlanBtnCopied {
+  background: #38b000;
+  color: #ffffff;
+}
+
+.copyIcon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* Empty State */
+.emptyStateContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  text-align: center;
+  background: var(--app-surface, #171b15);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+  color: var(--app-text-muted, #9ba092);
+  gap: 8px;
+}
+
+.emptyStateTitle {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--app-text, #fbfaf4);
+}
+
+.emptyStateDesc {
+  font-family: var(--sans);
+  font-size: 12px;
+  max-width: 320px;
+  line-height: 1.4;
+}

@@ -1,0 +1,226 @@
+/**
+ * src/app/ui/BudgetPlanner.module.css
+ *
+ * Styles for PEG Budget Planner screen:
+ * Coordinates header, budget controls, ranked venue selector, and receipt view.
+ * Strictly adheres to CSS modules, tokens.css, and theme.css.
+ */
+
+.plannerContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  padding: 16px;
+  box-sizing: border-box;
+  color: var(--app-text, #fbfaf4);
+  font-family: var(--sans);
+}
+
+@media (min-width: 640px) {
+  .plannerContainer {
+    padding: 20px;
+    gap: 24px;
+  }
+}
+
+/* Header & Badges */
+.plannerHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.badgeRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pillBadge {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: var(--app-radius-full, 9999px);
+  background: var(--app-surface-elevated, #22281e);
+  color: var(--app-text-muted, #9ba092);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.1));
+}
+
+.acidBadge {
+  background: rgba(215, 255, 88, 0.15);
+  color: var(--acid, #d7ff58);
+  border-color: rgba(215, 255, 88, 0.3);
+}
+
+.plannerTitle {
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--app-text, #fbfaf4);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.plannerDescription {
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--app-text-muted, #9ba092);
+  margin: 0;
+}
+
+/* Ranked Venues Strip */
+.rankedVenuesSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sectionTitleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sectionTitle {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--app-text-muted, #9ba092);
+}
+
+.venuesCountBadge {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--app-text-subtle, #6d7265);
+}
+
+.venuesStrip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+}
+
+.venuePlanChip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  min-width: 140px;
+  background: var(--app-surface, #171b15);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease-in-out;
+  flex-shrink: 0;
+}
+
+.venuePlanChip:hover {
+  background: var(--app-surface-elevated, #22281e);
+  border-color: rgba(215, 255, 88, 0.4);
+}
+
+.venuePlanChip:focus-visible {
+  outline: 2px solid var(--acid, #d7ff58);
+  outline-offset: 2px;
+}
+
+.venuePlanChipActive {
+  background: var(--app-surface-elevated, #22281e);
+  border-color: var(--acid, #d7ff58);
+  box-shadow: 0 0 10px rgba(215, 255, 88, 0.15);
+}
+
+.chipHeaderRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+
+.rankBadge {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--app-surface-subtle, #121510);
+  color: var(--app-text-muted, #9ba092);
+}
+
+.topRankBadge {
+  background: rgba(215, 255, 88, 0.2);
+  color: var(--acid, #d7ff58);
+}
+
+.chipVenueName {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--app-text, #fbfaf4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chipDetails {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--app-text-muted, #9ba092);
+}
+
+.chipActiveHighlight {
+  color: var(--acid, #d7ff58);
+}
+
+/* Empty or Ineligible State */
+.ineligibleCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  text-align: center;
+  background: var(--app-surface, #171b15);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+  gap: 10px;
+}
+
+.ineligibleIcon {
+  font-size: 28px;
+  margin-bottom: 2px;
+}
+
+.ineligibleTitle {
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--app-text, #fbfaf4);
+}
+
+.ineligibleDesc {
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--app-text-muted, #9ba092);
+  max-width: 360px;
+}
+
+.ineligibleAdvice {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--acid, #d7ff58);
+  margin-top: 4px;
+}
