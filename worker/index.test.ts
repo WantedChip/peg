@@ -54,6 +54,7 @@ function createMockD1(options: {
           bind: vi.fn().mockReturnThis(),
           all: vi.fn().mockRejectedValue(new Error(options.errorMessage || 'D1 failure')),
           first: vi.fn().mockRejectedValue(new Error(options.errorMessage || 'D1 failure')),
+          run: vi.fn().mockRejectedValue(new Error(options.errorMessage || 'D1 failure')),
         };
       }
 
@@ -100,6 +101,9 @@ function createMockD1(options: {
             return found ? { id: found.id } : null;
           }
           return null;
+        }),
+        run: vi.fn().mockImplementation(async () => {
+          return { success: true, meta: { changes: 1 } };
         }),
       };
     }),
@@ -384,6 +388,32 @@ describe('Cloudflare Worker entry point', () => {
       error: 'Internal Server Error',
       message: 'D1 zone query failed',
     });
+  });
+
+  it('routes POST /api/corrections to corrections handler', async () => {
+    const mockEnv: Env = {
+      DB: createMockD1({}),
+      ASSETS: mockAssets,
+      TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+      TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
+    };
+
+    const request = new Request('http://localhost:8787/api/corrections', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        venueId: 'v1',
+        field: 'price',
+        proposedValue: '₹300',
+        turnstileToken: 'dummy-token',
+      }),
+    });
+
+    const response = await worker.fetch(request, mockEnv, mockCtx);
+    expect(response.status).toBe(201);
+    const json = await response.json();
+    expect(json).toHaveProperty('success', true);
+    expect(json).toHaveProperty('status', 'pending');
   });
 
   it('delegates unhandled requests to static assets via env.ASSETS.fetch', async () => {

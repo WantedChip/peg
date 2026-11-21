@@ -6,6 +6,7 @@
  * - fetchVenueIndex: Retrieves compact venue discovery index for instant map painting.
  * - fetchZoneDetail: Retrieves detailed venue menus, happy hours, and tags for a zone.
  * - fetchDryDays: Retrieves scheduled Maharashtra/Mumbai dry day restrictions.
+ * - submitCorrection: Submits a Turnstile-protected community correction.
  *
  * Uses Zod runtime validation from `src/core/schemas.ts` and provides graceful offline fallback
  * to verified fixtures (`fixtures/index.ts`) when API endpoints are unreachable.
@@ -16,12 +17,15 @@ import {
   safeParseIndexResponse,
   safeParseZoneResponse,
   safeParseDryDaysResponse,
+  safeParseCorrectionResponse,
 } from '../../core/schemas';
 import type {
   MetaResponse,
   IndexResponse,
   ZoneResponse,
   DryDaysResponse,
+  CorrectionSubmission,
+  CorrectionResponse,
 } from '../../core/types';
 import {
   getMockIndexResponse,
@@ -191,13 +195,13 @@ export async function fetchVenueIndex(options?: FetchOptions): Promise<IndexResp
 }
 
 /**
- * Fetches detailed venue menus and happy hours for a zone from GET /api/zones/:id
+ * Fetches detailed menu, happy hours, and tags for a zone from GET /api/zones/:id
  */
 export async function fetchZoneDetail(
   zoneId: string,
   options?: FetchOptions
 ): Promise<ZoneResponse> {
-  if (!zoneId || !zoneId.trim()) {
+  if (!zoneId || zoneId.trim() === '') {
     throw new ApiError('zoneId must not be empty', 400, 'Bad Request');
   }
 
@@ -213,20 +217,10 @@ export async function fetchZoneDetail(
     });
 
     if (!response.ok) {
-      if (response.status === 404) {
-        // Zone not found in API
-        if (fallbackOnNetworkError) {
-          const mock = getMockZoneResponse(zoneId);
-          if (mock) return mock;
-        }
-        throw new ApiError('Zone not found', 404, 'Not Found');
-      }
-
       if (fallbackOnNetworkError) {
         const mock = getMockZoneResponse(zoneId);
         if (mock) return mock;
       }
-
       let errorData: unknown;
       try {
         errorData = await response.json();
@@ -274,7 +268,7 @@ export async function fetchZoneDetail(
 }
 
 /**
- * Fetches scheduled dry days from GET /api/dry-days
+ * Fetches Maharashtra/Mumbai dry day restrictions from GET /api/dry-days
  */
 export async function fetchDryDays(options?: FetchOptions): Promise<DryDaysResponse> {
   const { signal, dataVersion, baseUrl = '', fallbackOnNetworkError = true } = options ?? {};
@@ -325,6 +319,67 @@ export async function fetchDryDays(options?: FetchOptions): Promise<DryDaysRespo
     if (fallbackOnNetworkError && !(err instanceof ApiError && err.status === 404)) {
       return getMockDryDaysResponse();
     }
+    if (err instanceof ApiError) {
+      throw err;
+    }
+    throw new ApiError(
+      err instanceof Error ? err.message : String(err),
+      0,
+      'Network Error'
+    );
+  }
+}
+
+/**
+ * Submits a community crowd correction to POST /api/corrections.
+ * Protected by Cloudflare Turnstile token validation and edge rate limiting.
+ */
+export async function submitCorrection(
+  submission: CorrectionSubmission,
+  options?: FetchOptions
+): Promise<CorrectionResponse> {
+  const { signal, baseUrl = '' } = options ?? {};
+  const url = `${baseUrl}/api/corrections`;
+
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(submission),
+      signal,
+    });
+
+    let errorData: unknown;
+    try {
+      errorData = await response.json();
+    } catch {
+      // ignore json parse error
+    }
+
+    if (!response.ok) {
+      const errorMsg =
+        (errorData as { message?: string; error?: string })?.message ||
+        (errorData as { message?: string; error?: string })?.error ||
+        `HTTP error ${response.status}`;
+
+      throw new ApiError(errorMsg, response.status, response.statusText, errorData);
+    }
+
+    const result = safeParseCorrectionResponse(errorData);
+    if (!result.success) {
+      throw new ApiError(
+        'Invalid correction response schema',
+        response.status,
+        response.statusText,
+        result.error
+      );
+    }
+
+    return result.data;
+  } catch (err) {
     if (err instanceof ApiError) {
       throw err;
     }

@@ -12,7 +12,7 @@
  * - Accessible dialog semantics, keyboard navigation (Escape), and >=44px touch targets.
  */
 
-import React, { useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import type { Venue, ZoneDetailVenue, DryDayItem } from '../../core/types';
 import { MOCK_ZONES, getMockVenueById } from '../../../fixtures';
 import { getTimingStatus, isDryDay } from './timingUtils';
@@ -20,6 +20,7 @@ import { VerificationBadge } from './VerificationBadge';
 import { formatPriceBand } from './venueFormatters';
 import { PriceTable } from './PriceTable';
 import { HappyHourCard } from './HappyHourCard';
+import { CorrectionModal } from './CorrectionModal';
 import styles from './VenueDetail.module.css';
 
 export interface VenueDetailProps {
@@ -47,14 +48,16 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
   className = '',
   'data-testid': testId = 'venue-detail-modal',
 }) => {
+  const [isCorrectionOpen, setIsCorrectionOpen] = useState(false);
+
   // Handle keyboard Escape to close modal
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !isCorrectionOpen) {
         onClose();
       }
     },
-    [onClose]
+    [onClose, isCorrectionOpen]
   );
 
   useEffect(() => {
@@ -357,6 +360,7 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
                 } else if (typeof window !== 'undefined') {
                   window.location.hash = '#report-correction';
                 }
+                setIsCorrectionOpen(true);
               }}
               aria-label={`Report a correction for ${name}`}
             >
@@ -378,6 +382,14 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Community Correction Modal */}
+      <CorrectionModal
+        isOpen={isCorrectionOpen}
+        onClose={() => setIsCorrectionOpen(false)}
+        venueId={venue.id}
+        venueName={name}
+      />
     </div>
   );
 };

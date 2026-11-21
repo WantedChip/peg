@@ -22,6 +22,8 @@ import type {
   DryDaysResponse,
   MetaResponse,
   Correction,
+  CorrectionSubmission,
+  CorrectionResponse,
 } from './types';
 
 // ---------------------------------------------------------------------------
@@ -514,6 +516,14 @@ export const metaResponseSchema = z.object({
   sha: z.string().nullable().optional(),
 });
 
+export const correctionFieldSchema = z.enum([
+  'price',
+  'hours',
+  'closed',
+  'happy_hour',
+  'other',
+]);
+
 export const correctionSchema = z.object({
   id: z.string().optional(),
   venue_id: z.string().min(1, 'venue_id must not be empty'),
@@ -524,6 +534,48 @@ export const correctionSchema = z.object({
   status: correctionStatusSchema.optional(),
   created_at: isoUtcTimestampSchema.optional(),
   ip_hash: z.string().nullable().optional(),
+});
+
+export const correctionSubmissionSchema = z
+  .object({
+    venueId: z.string().min(1, 'venueId must not be empty').optional(),
+    venue_id: z.string().min(1, 'venue_id must not be empty').optional(),
+    field: z.string().min(1, 'field must not be empty'),
+    proposedValue: z
+      .union([z.string().min(1), z.record(z.unknown()), z.array(z.unknown())])
+      .optional(),
+    proposed_json: z.string().min(1, 'proposed_json must not be empty').optional(),
+    note: z.string().max(1000, 'note must be at most 1000 characters').nullable().optional(),
+    contact: z.string().max(255, 'contact must be at most 255 characters').nullable().optional(),
+    turnstileToken: z.string().min(1, 'Turnstile verification token is required').optional(),
+    'cf-turnstile-response': z.string().min(1).optional(),
+  })
+  .refine((data) => Boolean(data.venueId || data.venue_id), {
+    message: 'Either venueId or venue_id must be provided',
+    path: ['venueId'],
+  })
+  .refine(
+    (data) => Boolean(data.proposedValue !== undefined || data.proposed_json !== undefined),
+    {
+      message: 'Either proposedValue or proposed_json must be provided',
+      path: ['proposedValue'],
+    }
+  )
+  .refine(
+    (data) => Boolean(data.turnstileToken || data['cf-turnstile-response']),
+    {
+      message: 'Turnstile verification token is required',
+      path: ['turnstileToken'],
+    }
+  );
+
+export const correctionResponseSchema = z.object({
+  success: z.boolean(),
+  id: z.string().min(1),
+  status: z.literal('pending'),
+  message: z.string().optional(),
+  error: z.string().optional(),
+  details: z.unknown().optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -633,4 +685,20 @@ export function parseCorrection(data: unknown): Correction {
 
 export function safeParseCorrection(data: unknown) {
   return correctionSchema.safeParse(data);
+}
+
+export function parseCorrectionSubmission(data: unknown): CorrectionSubmission {
+  return correctionSubmissionSchema.parse(data) as CorrectionSubmission;
+}
+
+export function safeParseCorrectionSubmission(data: unknown) {
+  return correctionSubmissionSchema.safeParse(data);
+}
+
+export function parseCorrectionResponse(data: unknown): CorrectionResponse {
+  return correctionResponseSchema.parse(data) as CorrectionResponse;
+}
+
+export function safeParseCorrectionResponse(data: unknown) {
+  return correctionResponseSchema.safeParse(data);
 }

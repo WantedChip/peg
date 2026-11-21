@@ -17,8 +17,11 @@
 
 import {
   useQuery,
+  useMutation,
   type UseQueryOptions,
   type UseQueryResult,
+  type UseMutationOptions,
+  type UseMutationResult,
   type QueryClient,
 } from '@tanstack/react-query';
 import {
@@ -26,6 +29,7 @@ import {
   fetchVenueIndex,
   fetchZoneDetail,
   fetchDryDays,
+  submitCorrection,
   type FetchOptions,
 } from './client';
 import type {
@@ -33,6 +37,8 @@ import type {
   IndexResponse,
   ZoneResponse,
   DryDaysResponse,
+  CorrectionSubmission,
+  CorrectionResponse,
 } from '../../core/types';
 import {
   queryClient as defaultQueryClient,
@@ -165,10 +171,35 @@ export function useDryDays(
   );
 }
 
+export interface SubmitCorrectionOptions
+  extends Omit<UseMutationOptions<CorrectionResponse, Error, CorrectionSubmission>, 'mutationFn'> {
+  client?: QueryClient;
+  fetchOptions?: FetchOptions;
+}
+
+/**
+ * Mutation hook to submit a Turnstile-protected community correction
+ */
+export function useSubmitCorrection(
+  options?: SubmitCorrectionOptions
+): UseMutationResult<CorrectionResponse, Error, CorrectionSubmission> {
+  const { client, fetchOptions, ...mutationOptions } = options ?? {};
+
+  return useMutation(
+    {
+      mutationFn: (submission: CorrectionSubmission) =>
+        submitCorrection(submission, fetchOptions),
+      ...mutationOptions,
+    },
+    client ?? defaultQueryClient
+  );
+}
+
 export default {
   useMeta,
   useVenueIndex,
   useZoneDetail,
   useDryDays,
+  useSubmitCorrection,
   queryKeys,
 };

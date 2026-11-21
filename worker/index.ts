@@ -3,11 +3,13 @@ import { handleMeta } from './routes/meta';
 import { handleDryDays } from './routes/dryDays';
 import { handleIndex } from './routes/indexApi';
 import { handleZone } from './routes/zoneApi';
+import { handleCorrections } from './routes/corrections';
 
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
   TURNSTILE_SITE_KEY: string;
+  TURNSTILE_SECRET_KEY?: string;
 }
 
 export default {
@@ -34,6 +36,10 @@ export default {
     if (zoneMatch) {
       const zoneId = decodeURIComponent(zoneMatch[1]);
       return handleZone(request, env, ctx, zoneId);
+    }
+
+    if (url.pathname === '/api/corrections') {
+      return handleCorrections(request, env, ctx);
     }
 
     return env.ASSETS.fetch(request);

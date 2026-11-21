@@ -17,6 +17,7 @@ export * from './PriceTable';
 export * from './priceFormatters';
 export * from './HappyHourCard';
 export * from './happyHourFormatters';
+export * from './CorrectionModal';
 export * from './VenueList';
 export * from './Skeleton';
 export * from './ErrorBoundary';

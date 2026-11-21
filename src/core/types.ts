@@ -273,6 +273,13 @@ export interface MetaResponse {
 // 7. Community Corrections Contract
 // ---------------------------------------------------------------------------
 
+export type CorrectionField =
+  | 'price'
+  | 'hours'
+  | 'closed'
+  | 'happy_hour'
+  | 'other';
+
 export interface Correction {
   id?: string;
   venue_id: string;
@@ -283,4 +290,25 @@ export interface Correction {
   status?: CorrectionStatus;
   created_at?: string;
   ip_hash?: string | null;
+}
+
+export interface CorrectionSubmission {
+  venueId?: string;
+  venue_id?: string;
+  field: CorrectionField | string;
+  proposedValue?: string | Record<string, unknown> | unknown[];
+  proposed_json?: string;
+  note?: string | null;
+  contact?: string | null;
+  turnstileToken?: string;
+  'cf-turnstile-response'?: string;
+}
+
+export interface CorrectionResponse {
+  success: boolean;
+  id: string;
+  status: 'pending';
+  message?: string;
+  error?: string;
+  details?: unknown;
 }

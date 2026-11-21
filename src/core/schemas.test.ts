@@ -67,6 +67,13 @@ import {
   safeParseHappyRuleJson,
   parseCorrection,
   safeParseCorrection,
+  correctionFieldSchema,
+  correctionSubmissionSchema,
+  correctionResponseSchema,
+  parseCorrectionSubmission,
+  safeParseCorrectionSubmission,
+  parseCorrectionResponse,
+  safeParseCorrectionResponse,
 } from './schemas';
 import {
   MOCK_ZONES,
@@ -702,6 +709,61 @@ describe('Zod Validation Schemas (v0.3.0)', () => {
         expect(correctionSchema.safeParse({ ...validCorrection, proposed_json: '' }).success).toBe(false);
         expect(correctionSchema.safeParse({ ...validCorrection, status: 'invalid' }).success).toBe(false);
         expect(safeParseCorrection({ ...validCorrection, venue_id: '' }).success).toBe(false);
+      });
+
+      it('validates correctionFieldSchema', () => {
+        expect(correctionFieldSchema.safeParse('price').success).toBe(true);
+        expect(correctionFieldSchema.safeParse('hours').success).toBe(true);
+        expect(correctionFieldSchema.safeParse('closed').success).toBe(true);
+        expect(correctionFieldSchema.safeParse('happy_hour').success).toBe(true);
+        expect(correctionFieldSchema.safeParse('other').success).toBe(true);
+        expect(correctionFieldSchema.safeParse('invalid_field').success).toBe(false);
+      });
+
+      it('validates correctionSubmissionSchema with camelCase and snake_case', () => {
+        const validCamel = {
+          venueId: 'v1',
+          field: 'price',
+          proposedValue: '₹300',
+          turnstileToken: 'token123',
+          note: 'Saw menu yesterday',
+          contact: 'user@example.com',
+        };
+        expect(correctionSubmissionSchema.safeParse(validCamel).success).toBe(true);
+        const parsed = parseCorrectionSubmission(validCamel);
+        expect(parsed.venueId).toBe('v1');
+        expect(safeParseCorrectionSubmission(validCamel).success).toBe(true);
+
+        const validSnake = {
+          venue_id: 'v2',
+          field: 'hours',
+          proposed_json: '{"open": 720}',
+          'cf-turnstile-response': 'token456',
+        };
+        expect(correctionSubmissionSchema.safeParse(validSnake).success).toBe(true);
+
+        // Rejections
+        expect(correctionSubmissionSchema.safeParse({ ...validCamel, venueId: undefined }).success).toBe(false);
+        expect(correctionSubmissionSchema.safeParse({ ...validCamel, field: '' }).success).toBe(false);
+        expect(correctionSubmissionSchema.safeParse({ ...validCamel, proposedValue: undefined }).success).toBe(false);
+        expect(correctionSubmissionSchema.safeParse({ ...validCamel, turnstileToken: undefined }).success).toBe(false);
+        expect(correctionSubmissionSchema.safeParse({ ...validCamel, note: 'a'.repeat(1001) }).success).toBe(false);
+      });
+
+      it('validates correctionResponseSchema', () => {
+        const validResponse = {
+          success: true,
+          id: 'corr_123',
+          status: 'pending',
+          message: 'Correction submitted',
+        };
+        expect(correctionResponseSchema.safeParse(validResponse).success).toBe(true);
+        const parsed = parseCorrectionResponse(validResponse);
+        expect(parsed.id).toBe('corr_123');
+        expect(safeParseCorrectionResponse(validResponse).success).toBe(true);
+
+        expect(correctionResponseSchema.safeParse({ ...validResponse, status: 'approved' }).success).toBe(false);
+        expect(correctionResponseSchema.safeParse({ ...validResponse, id: '' }).success).toBe(false);
       });
     });
   });

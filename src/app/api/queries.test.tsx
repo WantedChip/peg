@@ -7,6 +7,7 @@ import {
   fetchVenueIndex,
   fetchZoneDetail,
   fetchDryDays,
+  submitCorrection,
   ApiError,
   getMockMetaResponse,
 } from './client';
@@ -21,6 +22,7 @@ import {
   useVenueIndex,
   useZoneDetail,
   useDryDays,
+  useSubmitCorrection,
   INDEX_STALE_TIME,
   ZONE_STALE_TIME,
   DRY_DAYS_STALE_TIME,
@@ -441,5 +443,79 @@ describe('TanStack Query caching, deduplication, and hooks', () => {
 
     expect(html).toContain('data-testid="dry-days-count"');
     expect(html).toContain(String(mockDryDays.dryDays.length));
+  });
+
+  describe('submitCorrection and useSubmitCorrection', () => {
+    it('submits correction to /api/corrections and returns parsed response', async () => {
+      const mockResult = {
+        success: true,
+        id: 'corr_xyz',
+        status: 'pending' as const,
+        message: 'Correction submitted',
+      };
+
+      globalThis.fetch = vi.fn().mockResolvedValueOnce({
+        ok: true,
+        status: 201,
+        statusText: 'Created',
+        json: async () => mockResult,
+      });
+
+      const res = await submitCorrection({
+        venueId: 'v1',
+        field: 'price',
+        proposedValue: '₹300',
+        turnstileToken: 'token123',
+      });
+
+      expect(res).toEqual(mockResult);
+      expect(globalThis.fetch).toHaveBeenCalledWith(
+        '/api/corrections',
+        expect.objectContaining({
+          method: 'POST',
+          headers: expect.objectContaining({
+            'Content-Type': 'application/json; charset=utf-8',
+          }),
+        })
+      );
+    });
+
+    it('throws ApiError with server error message on failure', async () => {
+      globalThis.fetch = vi.fn().mockResolvedValueOnce({
+        ok: false,
+        status: 403,
+        statusText: 'Forbidden',
+        json: async () => ({ error: 'Turnstile verification failed' }),
+      });
+
+      await expect(
+        submitCorrection({
+          venueId: 'v1',
+          field: 'price',
+          proposedValue: '₹300',
+          turnstileToken: 'bad-token',
+        })
+      ).rejects.toThrow('Turnstile verification failed');
+    });
+
+    it('renders useSubmitCorrection hook and exposes mutation status', () => {
+      const TestComponent: React.FC = () => {
+        const mutation = useSubmitCorrection({ client });
+        return (
+          <div>
+            <span data-testid="mutation-status">{mutation.status}</span>
+          </div>
+        );
+      };
+
+      const html = renderToStaticMarkup(
+        <QueryClientProvider client={client}>
+          <TestComponent />
+        </QueryClientProvider>
+      );
+
+      expect(html).toContain('data-testid="mutation-status"');
+      expect(html).toContain('idle');
+    });
   });
 });

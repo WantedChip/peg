@@ -1,0 +1,455 @@
+/**
+ * src/app/ui/CorrectionModal.module.css
+ * Styling for Turnstile-protected community correction modal.
+ */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: var(--app-surface-overlay, rgba(13, 15, 12, 0.85));
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  animation: fadeIn 0.15s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  background-color: var(--app-surface, #171b15);
+  border: 1px solid var(--app-border-strong, #3a4234);
+  border-radius: var(--app-radius-lg, 16px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--app-border, #2a3124);
+  background-color: var(--app-surface-elevated, #22281e);
+  gap: 12px;
+}
+
+.titleArea {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--app-text, #fbfaf4);
+  line-height: 1.3;
+}
+
+.venueBadge {
+  font-size: 13px;
+  color: var(--app-text-muted, #9ea396);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.closeButton {
+  min-width: var(--touch-min, 44px);
+  min-height: var(--touch-min, 44px);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--app-border, #2a3124);
+  border-radius: var(--app-radius-full, 9999px);
+  color: var(--app-text-muted, #9ea396);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.closeButton:hover {
+  background-color: var(--app-chip-hover-bg, #2a3124);
+  color: var(--app-text, #fbfaf4);
+  border-color: var(--app-border-strong, #3a4234);
+}
+
+.closeButton:focus-visible {
+  outline: 2px solid var(--app-border-focus, #d7ff58);
+  outline-offset: 2px;
+}
+
+.closeIcon {
+  width: 18px;
+  height: 18px;
+}
+
+.modalBody {
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-sizing: border-box;
+}
+
+/* Form Groups & Inputs */
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-text, #fbfaf4);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.requiredIndicator {
+  color: var(--coral, #ff7659);
+}
+
+.fieldDescription {
+  margin: 0;
+  font-size: 12px;
+  color: var(--app-text-muted, #9ea396);
+}
+
+/* Field Selector Grid */
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .fieldGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fieldOption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 8px;
+  min-height: var(--touch-min, 44px);
+  background-color: var(--app-surface-subtle, #121510);
+  border: 1px solid var(--app-border, #2a3124);
+  border-radius: var(--app-radius-md, 10px);
+  color: var(--app-text-muted, #9ea396);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  text-align: center;
+  gap: 4px;
+}
+
+.fieldOption:hover {
+  background-color: var(--app-surface-elevated, #22281e);
+  color: var(--app-text, #fbfaf4);
+  border-color: var(--app-border-strong, #3a4234);
+}
+
+.fieldOptionActive {
+  background-color: rgba(215, 255, 88, 0.12);
+  border-color: var(--acid, #d7ff58);
+  color: var(--acid, #d7ff58);
+  font-weight: 700;
+}
+
+.fieldOptionActive:hover {
+  background-color: rgba(215, 255, 88, 0.18);
+  border-color: var(--acid, #d7ff58);
+  color: var(--acid, #d7ff58);
+}
+
+.fieldOptionIcon {
+  font-size: 16px;
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background-color: var(--app-surface-subtle, #121510);
+  border: 1px solid var(--app-border, #2a3124);
+  border-radius: var(--app-radius-md, 10px);
+  color: var(--app-text, #fbfaf4);
+  font-family: var(--sans);
+  font-size: 14px;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--app-border-focus, #d7ff58);
+  background-color: var(--app-surface-elevated, #22281e);
+}
+
+.textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+/* Turnstile challenge container */
+.turnstileSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background-color: var(--app-surface-subtle, #121510);
+  border: 1px dashed var(--app-border, #2a3124);
+  border-radius: var(--app-radius-md, 10px);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.turnstileHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--app-text-muted, #9ea396);
+}
+
+.turnstileWidgetContainer {
+  min-height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.turnstileVerifiedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background-color: rgba(215, 255, 88, 0.15);
+  border: 1px solid var(--acid, #d7ff58);
+  border-radius: var(--app-radius-full, 9999px);
+  color: var(--acid, #d7ff58);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.turnstileSimulatedButton {
+  min-height: var(--touch-min, 44px);
+  padding: 8px 16px;
+  background-color: var(--app-surface-elevated, #22281e);
+  border: 1px solid var(--app-border-strong, #3a4234);
+  border-radius: var(--app-radius-md, 10px);
+  color: var(--app-text, #fbfaf4);
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+}
+
+.turnstileSimulatedButton:hover {
+  border-color: var(--acid, #d7ff58);
+  color: var(--acid, #d7ff58);
+}
+
+/* Error Banner */
+.errorBanner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background-color: rgba(255, 118, 89, 0.12);
+  border: 1px solid var(--coral, #ff7659);
+  border-radius: var(--app-radius-md, 10px);
+  color: var(--coral, #ff7659);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Modal Footer / Actions */
+.modalFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--app-border, #2a3124);
+  background-color: var(--app-surface-elevated, #22281e);
+}
+
+.cancelButton {
+  min-height: var(--touch-min, 44px);
+  padding: 0 16px;
+  background: transparent;
+  border: 1px solid var(--app-border, #2a3124);
+  border-radius: var(--app-radius-md, 10px);
+  color: var(--app-text-muted, #9ea396);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cancelButton:hover {
+  background-color: var(--app-surface-subtle, #121510);
+  color: var(--app-text, #fbfaf4);
+  border-color: var(--app-border-strong, #3a4234);
+}
+
+.submitButton {
+  min-height: var(--touch-min, 44px);
+  padding: 0 20px;
+  background-color: var(--acid, #d7ff58);
+  border: 1px solid var(--acid-dark, #a7d529);
+  border-radius: var(--app-radius-md, 10px);
+  color: #11140f;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+}
+
+.submitButton:hover:not(:disabled) {
+  background-color: #e5ff82;
+  box-shadow: 0 4px 12px rgba(215, 255, 88, 0.3);
+}
+
+.submitButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.submitButton:focus-visible,
+.cancelButton:focus-visible {
+  outline: 2px solid var(--app-border-focus, #d7ff58);
+  outline-offset: 2px;
+}
+
+/* Success Feedback View */
+.successView {
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.successIconContainer {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--app-radius-full, 9999px);
+  background-color: rgba(215, 255, 88, 0.15);
+  border: 2px solid var(--acid, #d7ff58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--acid, #d7ff58);
+}
+
+.successTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--app-text, #fbfaf4);
+}
+
+.successDescription {
+  margin: 0;
+  font-size: 14px;
+  color: var(--app-text-muted, #9ea396);
+  max-width: 400px;
+  line-height: 1.5;
+}
+
+.successMetaCard {
+  padding: 12px 16px;
+  background-color: var(--app-surface-subtle, #121510);
+  border: 1px solid var(--app-border, #2a3124);
+  border-radius: var(--app-radius-md, 10px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  width: 100%;
+  max-width: 360px;
+  box-sizing: border-box;
+}
+
+.successMetaRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.successMetaLabel {
+  color: var(--app-text-muted, #9ea396);
+}
+
+.successMetaValue {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--acid, #d7ff58);
+}
+
+.statusPendingBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  background-color: rgba(215, 255, 88, 0.12);
+  border: 1px solid var(--acid, #d7ff58);
+  border-radius: var(--app-radius-full, 9999px);
+  color: var(--acid, #d7ff58);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.successActions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
