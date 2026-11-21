@@ -1,0 +1,186 @@
+/**
+ * src/app/ui/HappyHourCard.module.css
+ * Styling for PEG Happy Hour Alert & Details Cards.
+ */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+/* Active Happy Hour Alert Card */
+.activeAlertCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: linear-gradient(
+    135deg,
+    rgba(215, 255, 88, 0.16) 0%,
+    rgba(215, 255, 88, 0.05) 100%
+  );
+  border: 1.5px solid var(--acid, #d7ff58);
+  border-radius: var(--app-radius-md, 12px);
+  box-shadow: 0 4px 16px rgba(215, 255, 88, 0.12);
+  color: var(--app-text, #fbfaf4);
+  box-sizing: border-box;
+  animation: pulseGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes pulseGlow {
+  0% {
+    border-color: rgba(215, 255, 88, 0.8);
+    box-shadow: 0 2px 8px rgba(215, 255, 88, 0.1);
+  }
+  100% {
+    border-color: rgba(215, 255, 88, 1);
+    box-shadow: 0 4px 20px rgba(215, 255, 88, 0.25);
+  }
+}
+
+.activeAlertHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.activePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  background-color: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
+  border-radius: var(--app-radius-full, 9999px);
+  font-family: var(--sans, sans-serif);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pulseDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #11140f;
+  animation: dotBlink 1.4s ease-in-out infinite;
+}
+
+@keyframes dotBlink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+}
+
+.remainingText {
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  color: var(--acid, #d7ff58);
+  font-weight: 600;
+}
+
+.activeAlertSummary {
+  font-family: var(--sans, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-text, #fbfaf4);
+  line-height: 1.45;
+}
+
+/* Individual Happy Hour Card */
+.hhCard {
+  padding: 12px 14px;
+  background-color: var(--app-surface-elevated, #22281e);
+  border: 1px solid var(--app-badge-hh-border, rgba(215, 255, 88, 0.3));
+  border-radius: var(--app-radius-md, 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.hhCardActive {
+  border-color: var(--acid, #d7ff58);
+  background-color: rgba(215, 255, 88, 0.08);
+}
+
+.hhHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badgeRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hhBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  background-color: var(--app-badge-hh-bg, rgba(215, 255, 88, 0.12));
+  color: var(--app-badge-hh-text, #d7ff58);
+  border: 1px solid var(--app-badge-hh-border, rgba(215, 255, 88, 0.3));
+  border-radius: var(--app-radius-full, 9999px);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.activeNowBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  background-color: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
+  border-radius: var(--app-radius-full, 9999px);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ruleBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  background-color: rgba(251, 250, 244, 0.08);
+  color: var(--app-text-muted, #9ba092);
+  border-radius: var(--app-radius-sm, 6px);
+  font-size: 10px;
+  font-family: var(--mono, monospace);
+  text-transform: uppercase;
+}
+
+.hhSchedule {
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  color: var(--app-text-muted, #9ba092);
+}
+
+.hhSummary {
+  font-size: 13px;
+  color: var(--app-text, #fbfaf4);
+  line-height: 1.4;
+}
+
+.verifiedRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--app-text-subtle, #6d7265);
+}

@@ -40,6 +40,7 @@ describe('VenueDetail modal component specifications & rendering', () => {
     );
 
     expect(html).toContain('data-testid="venue-price-disclaimer"');
+    expect(html).toContain('Prices are indicative and may vary by venue.');
     expect(html).toContain(
       'Indicative prices from public sources. Confirm with venue before ordering.'
     );
@@ -80,29 +81,46 @@ describe('VenueDetail modal component specifications & rendering', () => {
     expect(html).toContain('₹250');
   });
 
-  it('renders happy hour cards and rule schedules', () => {
+  it('renders happy hour cards and active alert card when inside happy hour window', () => {
     const onClose = vi.fn();
-    const html = renderToStaticMarkup(
-      <VenueDetail venue={sampleVenue} isOpen={true} onClose={onClose} />
+
+    // Monday 17:30 IST (dow 0, minutes 1050) -> Inside Mon-Fri 16:00-20:00 happy hour
+    const activeHhTime = { dow: 0, minutes: 1050 };
+
+    const htmlActive = renderToStaticMarkup(
+      <VenueDetail
+        venue={sampleVenue}
+        isOpen={true}
+        onClose={onClose}
+        referenceDate={activeHhTime as unknown as Date}
+      />
     );
 
-    expect(html).toContain('data-testid="venue-happy-hour-section"');
-    expect(html).toContain('data-testid="venue-happy-hour-card"');
-    expect(html).toContain('Buy 1 Get 1 on all craft draft beers Mon-Fri 16:00-20:00');
+    expect(htmlActive).toContain('data-testid="venue-happy-hour-section"');
+    expect(htmlActive).toContain('data-testid="happy-hour-active-alert"');
+    expect(htmlActive).toContain('⚡ Happy Hour Active');
+    expect(htmlActive).toContain('data-testid="venue-happy-hour-card"');
+    expect(htmlActive).toContain('Buy 1 Get 1 on all craft draft beers Mon-Fri 16:00-20:00');
   });
 
-  it('renders action links with Google Maps handoff, website, and Instagram', () => {
+  it('renders action links with Open in Google Maps, website, Instagram, and Report a correction', () => {
     const onClose = vi.fn();
+    const onReportCorrection = vi.fn();
     const html = renderToStaticMarkup(
-      <VenueDetail venue={sampleVenue} isOpen={true} onClose={onClose} />
+      <VenueDetail
+        venue={sampleVenue}
+        isOpen={true}
+        onClose={onClose}
+        onReportCorrection={onReportCorrection}
+      />
     );
 
     expect(html).toContain('data-testid="venue-detail-actions"');
 
-    // Google Maps link with correct query protocol
+    // Google Maps link with valid search deep-link protocol (DoD)
     expect(html).toContain('data-testid="venue-google-maps-link"');
     expect(html).toContain('https://www.google.com/maps/search/?api=1&amp;query=');
-    expect(html).toContain('Directions on Google Maps');
+    expect(html).toContain('Open in Google Maps');
 
     // Website link
     expect(html).toContain('data-testid="venue-website-link"');
@@ -111,15 +129,22 @@ describe('VenueDetail modal component specifications & rendering', () => {
     // Instagram link
     expect(html).toContain('data-testid="venue-instagram-link"');
     expect(html).toContain(sampleVenue.instagram);
+
+    // Report a correction action button (Step 4)
+    expect(html).toContain('data-testid="venue-report-correction-btn"');
+    expect(html).toContain('Report a correction');
   });
 
-  it('renders verification badge in venue header', () => {
+  it('renders verification badge and provenance agreement in venue header and price table', () => {
     const onClose = vi.fn();
     const html = renderToStaticMarkup(
       <VenueDetail venue={sampleVenue} isOpen={true} onClose={onClose} />
     );
 
     expect(html).toContain('data-testid="venue-detail-verification-badge"');
+    expect(html).toContain('data-testid="price-table-verification-badge"');
+    expect(html).toContain('data-testid="price-table-agreement-status"');
+    expect(html).toContain('Agreement: 2 sources agree');
   });
 
   it('indicates closed status due to dry day on active dry day', () => {

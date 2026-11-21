@@ -29,6 +29,9 @@ import {
   getTimingStatus,
   getVenueTimingStatus,
   getNextOpeningTime,
+  isHappyHourActive,
+  getActiveHappyHours,
+  getHappyHourRemainingMinutes,
   IST_OFFSET_MINUTES,
   IST_OFFSET_MS,
   MINUTES_IN_DAY,
@@ -669,6 +672,111 @@ describe('src/core/timing.ts — Core Venue Timing & IST Rollover Engine', () =>
       expect(getNextOpeningTime(null)).toBeNull();
       expect(getNextOpeningTime([])).toBeNull();
       expect(getNextOpeningTime([[], [], [], [], [], [], []])).toBeNull();
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // 12. Happy Hour Timing Evaluation
+  // -------------------------------------------------------------------------
+  describe('Happy Hour Timing Evaluation', () => {
+    // Weekday happy hour: Mon-Fri (mask 31) 16:00 (960) to 20:00 (1200)
+    const weekdayHh = {
+      id: 'hh_weekday',
+      dowMask: 31,
+      startMin: 960,
+      endMin: 1200,
+      summary: 'Buy 1 Get 1 on all craft beers',
+    };
+
+    // Late night weekend happy hour: Fri-Sat (mask 48 = 16 | 32) 22:00 (1320) to 01:30 (1530)
+    const lateNightHh = {
+      id: 'hh_latenight',
+      dow_mask: 48,
+      start_min: 1320,
+      end_min: 1530,
+      summary: 'Late night 20% off cocktails',
+    };
+
+    it('correctly evaluates active happy hour within normal same-day window', () => {
+      // Monday 17:30 IST (dow 0, minutes 1050) -> inside 960..1200
+      expect(isHappyHourActive(weekdayHh, { dow: 0, minutes: 1050 })).toBe(true);
+
+      // Boundary check: exactly at 16:00 (960) -> active (inclusive start)
+      expect(isHappyHourActive(weekdayHh, { dow: 0, minutes: 960 })).toBe(true);
+
+      // Boundary check: exactly at 20:00 (1200) -> inactive (exclusive end)
+      expect(isHappyHourActive(weekdayHh, { dow: 0, minutes: 1200 })).toBe(false);
+
+      // Before start: 15:59 (959) -> inactive
+      expect(isHappyHourActive(weekdayHh, { dow: 0, minutes: 959 })).toBe(false);
+
+      // Day mismatch: Saturday 17:30 (dow 5) -> inactive
+      expect(isHappyHourActive(weekdayHh, { dow: 5, minutes: 1050 })).toBe(false);
+    });
+
+    it('handles post-midnight rollover happy hours correctly', () => {
+      // Friday 23:00 IST (dow 4, minutes 1380) -> active before midnight
+      expect(isHappyHourActive(lateNightHh, { dow: 4, minutes: 1380 })).toBe(true);
+
+      // Saturday 00:45 AM IST (dow 5, minutes 45) -> active after midnight from Friday's session
+      // prevDow is 4 (Friday), effective minutes = 1485 < 1530
+      expect(isHappyHourActive(lateNightHh, { dow: 5, minutes: 45 })).toBe(true);
+
+      // Saturday 01:30 AM IST (dow 5, minutes 90) -> inactive (end reached)
+      expect(isHappyHourActive(lateNightHh, { dow: 5, minutes: 90 })).toBe(false);
+
+      // Sunday 00:30 AM IST (dow 6, minutes 30) -> active after midnight from Saturday's session
+      expect(isHappyHourActive(lateNightHh, { dow: 6, minutes: 30 })).toBe(true);
+    });
+
+    it('returns false when isDryDay is true', () => {
+      // Active timing but dry day is in effect
+      expect(isHappyHourActive(weekdayHh, { dow: 0, minutes: 1050 }, true)).toBe(false);
+      expect(isHappyHourActive(lateNightHh, { dow: 4, minutes: 1380 }, true)).toBe(false);
+    });
+
+    it('handles null, undefined, or invalid inputs safely without throwing', () => {
+      expect(isHappyHourActive(null)).toBe(false);
+      expect(isHappyHourActive(undefined)).toBe(false);
+      expect(isHappyHourActive({ dowMask: 0, startMin: 500, endMin: 600 })).toBe(false);
+      expect(isHappyHourActive({ dowMask: 127, startMin: 600, endMin: 600 })).toBe(false);
+    });
+
+    it('filters active happy hours with getActiveHappyHours', () => {
+      const allHh = [weekdayHh, lateNightHh];
+
+      // Monday 17:30 IST: weekdayHh is active, lateNightHh is not
+      const activeMon = getActiveHappyHours(allHh, { dow: 0, minutes: 1050 });
+      expect(activeMon).toHaveLength(1);
+      expect(activeMon[0].id).toBe('hh_weekday');
+
+      // Friday 23:30 IST: lateNightHh is active, weekdayHh is not
+      const activeFri = getActiveHappyHours(allHh, { dow: 4, minutes: 1410 });
+      expect(activeFri).toHaveLength(1);
+      expect(activeFri[0].id).toBe('hh_latenight');
+
+      // Sunday 12:00 PM IST: neither is active
+      const activeSun = getActiveHappyHours(allHh, { dow: 6, minutes: 720 });
+      expect(activeSun).toHaveLength(0);
+
+      // On dry day: returns empty array
+      expect(getActiveHappyHours(allHh, { dow: 0, minutes: 1050 }, true)).toHaveLength(0);
+      expect(getActiveHappyHours(null)).toHaveLength(0);
+    });
+
+    it('calculates remaining active minutes correctly with getHappyHourRemainingMinutes', () => {
+      // Monday 17:30 (1050 min): weekdayHh ends at 1200 -> 1200 - 1050 = 150 min
+      expect(getHappyHourRemainingMinutes(weekdayHh, { dow: 0, minutes: 1050 })).toBe(150);
+
+      // Friday 23:00 (1380 min): lateNightHh ends at 1530 -> 1530 - 1380 = 150 min
+      expect(getHappyHourRemainingMinutes(lateNightHh, { dow: 4, minutes: 1380 })).toBe(150);
+
+      // Saturday 00:30 (30 min): lateNightHh ends at 1530 -> 1530 - (30 + 1440) = 60 min
+      expect(getHappyHourRemainingMinutes(lateNightHh, { dow: 5, minutes: 30 })).toBe(60);
+
+      // Inactive: returns null
+      expect(getHappyHourRemainingMinutes(weekdayHh, { dow: 0, minutes: 1300 })).toBeNull();
+      expect(getHappyHourRemainingMinutes(null)).toBeNull();
     });
   });
 });

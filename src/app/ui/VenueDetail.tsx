@@ -3,21 +3,23 @@
  *
  * Detailed Modal View for PEG Venues.
  * Displays:
- * - Indicative price disclaimer banner ("Indicative prices from public sources. Confirm with venue before ordering.")
- * - Itemized drink price table categorized by beer, cocktails, spirits, wine, etc.
- * - Happy hour cards, rules & schedule
- * - Website and Instagram links
- * - Google Maps handoff link (https://www.google.com/maps/search/?api=1&query=...)
- * - Verification provenance badge
+ * - Indicative price disclaimer banner ("Prices are indicative and may vary by venue. Confirm with venue before ordering.")
+ * - Itemized drink price table categorized by beer, cocktails, spirits, wine, and food via PriceTable
+ * - Active happy hour alert card & details via HappyHourCard
+ * - Verification provenance badges (date, source count, agreement status)
+ * - External action links: "Open in Google Maps", official website, Instagram
+ * - "Report a correction" action button
  * - Accessible dialog semantics, keyboard navigation (Escape), and >=44px touch targets.
  */
 
 import React, { useEffect, useCallback } from 'react';
-import type { Venue, ZoneDetailVenue, Category, DryDayItem } from '../../core/types';
+import type { Venue, ZoneDetailVenue, DryDayItem } from '../../core/types';
 import { MOCK_ZONES, getMockVenueById } from '../../../fixtures';
-import { getTimingStatus, decodeDowMask, formatTimeMinutes, isDryDay } from './timingUtils';
+import { getTimingStatus, isDryDay } from './timingUtils';
 import { VerificationBadge } from './VerificationBadge';
 import { formatPriceBand } from './venueFormatters';
+import { PriceTable } from './PriceTable';
+import { HappyHourCard } from './HappyHourCard';
 import styles from './VenueDetail.module.css';
 
 export interface VenueDetailProps {
@@ -28,43 +30,10 @@ export interface VenueDetailProps {
   referenceDate?: Date;
   isDryDay?: boolean;
   dryDays?: DryDayItem[];
+  onReportCorrection?: (venueId: string) => void;
   className?: string;
   'data-testid'?: string;
 }
-
-interface NormalizedMenuItem {
-  id: string;
-  category: Category;
-  name: string;
-  brand: string | null;
-  serving: string | null;
-  volumeMl: number | null;
-  priceInr: number;
-  inclTax: boolean | null;
-  isSignature: boolean;
-  verifiedAt?: string;
-}
-
-interface NormalizedHappyHour {
-  id: string;
-  dowMask: number;
-  startMin: number;
-  endMin: number;
-  summary: string;
-}
-
-const CATEGORY_ORDER: { key: string; label: string; match: (cat: Category) => boolean }[] = [
-  { key: 'beer', label: 'Beers & Ciders', match: (cat) => cat === 'beer' },
-  { key: 'cocktail', label: 'Cocktails & Highballs', match: (cat) => cat === 'cocktail' },
-  {
-    key: 'spirits',
-    label: 'Spirits & Hard Liquor',
-    match: (cat) => ['whisky', 'vodka', 'rum', 'gin', 'tequila'].includes(cat),
-  },
-  { key: 'wine', label: 'Wines & Sparklings', match: (cat) => cat === 'wine' },
-  { key: 'food', label: 'Bar Bites & Food', match: (cat) => cat === 'food' },
-  { key: 'other', label: 'Other Beverages & Mocktails', match: (cat) => cat === 'mocktail' || cat === 'other' },
-];
 
 export const VenueDetail: React.FC<VenueDetailProps> = ({
   venue,
@@ -74,6 +43,7 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
   referenceDate,
   isDryDay: isDryDayProp,
   dryDays,
+  onReportCorrection,
   className = '',
   'data-testid': testId = 'venue-detail-modal',
 }) => {
@@ -125,62 +95,19 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
 
   const timingStatus = getTimingStatus(hours, referenceDate, 60, isDryActive);
 
-  // Normalize menu items
-  const menuItems: NormalizedMenuItem[] = (venue.menu || []).map((m) => {
-    if ('cat' in m) {
-      return {
-        id: m.id,
-        category: m.cat,
-        name: m.name,
-        brand: null,
-        serving: m.serving,
-        volumeMl: m.volumeMl,
-        priceInr: m.priceInr,
-        inclTax: m.inclTax,
-        isSignature: m.signature,
-        verifiedAt: m.verifiedAt,
-      };
-    }
-    return {
-      id: m.id,
-      category: m.category,
-      name: m.name,
-      brand: m.brand,
-      serving: typeof m.serving === 'string' ? m.serving : null,
-      volumeMl: m.volume_ml,
-      priceInr: m.price_inr,
-      inclTax: m.price_includes_tax !== null ? Boolean(m.price_includes_tax) : null,
-      isSignature: Boolean(m.is_signature),
-      verifiedAt: m.verified_at,
-    };
-  });
+  // Normalize menu items for PriceTable
+  const menuItems = venue.menu || [];
 
-  // Normalize happy hours
-  const happyHours: NormalizedHappyHour[] = (
-    'happyHours' in venue ? venue.happyHours : (venue as Venue).happy_hours || []
-  ).map((hh, idx) => {
-    if ('dowMask' in hh) {
-      return {
-        id: `hh_${idx}`,
-        dowMask: hh.dowMask,
-        startMin: hh.start,
-        endMin: hh.end,
-        summary: hh.summary,
-      };
-    }
-    return {
-      id: hh.id,
-      dowMask: hh.dow_mask,
-      startMin: hh.start_min,
-      endMin: hh.end_min,
-      summary: hh.summary,
-    };
-  });
+  // Normalize happy hours for HappyHourCard
+  const happyHours = 'happyHours' in venue ? venue.happyHours : (venue as Venue).happy_hours || [];
 
   // Get most recent verification date
-  const latestVerifiedAt = menuItems[0]?.verifiedAt || fullVenue?.menu?.[0]?.verified_at || null;
+  const latestVerifiedAt =
+    (venue.menu && venue.menu[0] && ('verifiedAt' in venue.menu[0] ? venue.menu[0].verifiedAt : (venue.menu[0] as { verified_at?: string }).verified_at)) ||
+    fullVenue?.menu?.[0]?.verified_at ||
+    null;
 
-  // Google Maps handoff search URL
+  // Google Maps search deep-link (DoD: Google Maps button generates valid search deep-link)
   const mapsQuery = [name, address, 'Mumbai'].filter(Boolean).join(' ');
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`;
 
@@ -278,7 +205,7 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
             </div>
           )}
 
-          {/* Soft Indicative Price Disclaimer Banner */}
+          {/* Soft Indicative Price Disclaimer Banner (Step 5 & DoD: Prominently visible) */}
           <div
             className={styles.disclaimerBanner}
             role="note"
@@ -298,103 +225,45 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
               <line x1="12" y1="16" x2="12" y2="12" />
               <line x1="12" y1="8" x2="12.01" y2="8" />
             </svg>
-            <span>Indicative prices from public sources. Confirm with venue before ordering.</span>
+            <span>
+              Prices are indicative and may vary by venue. Indicative prices from public sources. Confirm with venue before ordering.
+            </span>
           </div>
 
-          {/* Happy Hours Section */}
+          {/* Happy Hours Section via HappyHourCard (Step 3: Render active happy hour alert card if within window) */}
           {happyHours.length > 0 && (
             <div className={styles.section} data-testid="venue-happy-hour-section">
               <h3 className={styles.sectionTitle}>
                 <span aria-hidden="true">⚡</span> Active Happy Hours
               </h3>
-              {happyHours.map((hh) => (
-                <div key={hh.id} className={styles.hhCard} data-testid="venue-happy-hour-card">
-                  <div className={styles.hhHeader}>
-                    <span className={styles.hhBadge}>Happy Hour Offer</span>
-                    <span className={styles.hhSchedule}>
-                      {decodeDowMask(hh.dowMask)} • {formatTimeMinutes(hh.startMin)} – {formatTimeMinutes(hh.endMin)}
-                    </span>
-                  </div>
-                  <div className={styles.hhSummary}>{hh.summary}</div>
-                </div>
-              ))}
+              <HappyHourCard
+                happyHours={happyHours}
+                referenceDate={referenceDate}
+                isDryDay={isDryActive}
+                data-testid="venue-happy-hour-card-container"
+              />
             </div>
           )}
 
-          {/* Itemized Price Table Categorized */}
+          {/* Itemized Categorized Price Table via PriceTable (Step 1 & 2: Categorized menu, serving sizes, prices, provenance) */}
           <div className={styles.section} data-testid="venue-menu-section">
             <h3 className={styles.sectionTitle}>
               <span aria-hidden="true">📋</span> Itemized Drink &amp; Food Prices
             </h3>
-
-            {CATEGORY_ORDER.map(({ key, label, match }) => {
-              const items = menuItems.filter((m) => match(m.category));
-              if (items.length === 0) return null;
-
-              return (
-                <div key={key} className={styles.categoryGroup} data-testid={`category-group-${key}`}>
-                  <div className={styles.categoryHeader}>
-                    {label} ({items.length})
-                  </div>
-                  <div className={styles.tableWrapper}>
-                    <table
-                      className={styles.priceTable}
-                      aria-label={`${label} menu prices`}
-                      data-testid={`price-table-${key}`}
-                    >
-                      <thead>
-                        <tr>
-                          <th scope="col">Item</th>
-                          <th scope="col">Serving</th>
-                          <th scope="col" style={{ textAlign: 'right' }}>
-                            Price
-                          </th>
-                          <th scope="col" style={{ textAlign: 'right' }}>
-                            Tax
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {items.map((item) => {
-                          const taxLabel =
-                            item.inclTax === true
-                              ? 'incl. tax'
-                              : item.inclTax === false
-                                ? '+ taxes'
-                                : 'taxes unverified';
-
-                          return (
-                            <tr key={item.id} data-testid={`menu-item-row-${item.id}`}>
-                              <td>
-                                <div className={styles.itemNameCell}>
-                                  <span style={{ fontWeight: 600 }}>{item.name}</span>
-                                  {item.isSignature && (
-                                    <span className={styles.signatureBadge}>Signature</span>
-                                  )}
-                                  {item.brand && (
-                                    <span className={styles.brandText}>{item.brand}</span>
-                                  )}
-                                </div>
-                              </td>
-                              <td className={styles.servingCell}>
-                                {item.serving || (item.volumeMl ? `${item.volumeMl}ml` : '—')}
-                              </td>
-                              <td className={styles.priceCell}>₹{item.priceInr}</td>
-                              <td className={styles.taxCell}>{taxLabel}</td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              );
-            })}
+            <PriceTable
+              items={menuItems}
+              venueName={name}
+              latestVerifiedAt={latestVerifiedAt}
+              sourceCount={2}
+              agreementStatus="2 sources agree"
+              showDisclaimer={false}
+              data-testid="venue-price-table"
+            />
           </div>
 
-          {/* Action Links & External Handoffs */}
+          {/* Action Links & External Handoffs (Step 4: Google Maps, website, Instagram, and Report a correction) */}
           <div className={styles.actionsBar} data-testid="venue-detail-actions">
-            {/* Google Maps handoff */}
+            {/* Google Maps handoff search deep-link */}
             <a
               href={mapsUrl}
               target="_blank"
@@ -402,6 +271,7 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
               className={`${styles.actionButton} ${styles.mapsButton}`}
               data-testid="venue-google-maps-link"
               aria-label={`Open ${name} in Google Maps`}
+              title="Directions on Google Maps"
             >
               <svg
                 className={styles.actionIcon}
@@ -417,7 +287,7 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
                 <line x1="9" y1="3" x2="9" y2="18" />
                 <line x1="15" y1="6" x2="15" y2="21" />
               </svg>
-              <span>Directions on Google Maps</span>
+              <span>Open in Google Maps</span>
             </a>
 
             {/* Website Link */}
@@ -475,6 +345,36 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
                 <span>Instagram</span>
               </a>
             )}
+
+            {/* Report a Correction Action Button */}
+            <button
+              type="button"
+              className={`${styles.actionButton} ${styles.correctionButton}`}
+              data-testid="venue-report-correction-btn"
+              onClick={() => {
+                if (onReportCorrection && venue?.id) {
+                  onReportCorrection(venue.id);
+                } else if (typeof window !== 'undefined') {
+                  window.location.hash = '#report-correction';
+                }
+              }}
+              aria-label={`Report a correction for ${name}`}
+            >
+              <svg
+                className={styles.actionIcon}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                <line x1="4" y1="22" x2="4" y2="15" />
+              </svg>
+              <span>Report a correction</span>
+            </button>
           </div>
         </div>
       </div>

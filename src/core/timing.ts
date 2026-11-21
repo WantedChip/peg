@@ -509,3 +509,118 @@ export function getNextOpeningTime(
 
   return null;
 }
+
+// ---------------------------------------------------------------------------
+// 7. Happy Hour Timing Evaluation
+// ---------------------------------------------------------------------------
+
+export interface HappyHourTimingLike {
+  id?: string;
+  dow_mask?: number;
+  dowMask?: number;
+  start_min?: number;
+  startMin?: number;
+  start?: number;
+  end_min?: number;
+  endMin?: number;
+  end?: number;
+  summary?: string;
+  rule_type?: string;
+  ruleType?: string;
+  applies_category?: string | null;
+  appliesCategory?: string | null;
+  verified_at?: string | null;
+  verifiedAt?: string | null;
+}
+
+/**
+ * Evaluates whether a happy hour rule is active at the given reference time in IST.
+ * If isDryDay is true, returns false (Rule G1/G8: alcohol venues and offers closed on dry days).
+ */
+export function isHappyHourActive(
+  hh: HappyHourTimingLike | null | undefined,
+  reference: TimeReference = new Date(),
+  isDryDay = false
+): boolean {
+  if (!hh || isDryDay) return false;
+
+  const mask = hh.dowMask ?? hh.dow_mask ?? 0;
+  const start = hh.startMin ?? hh.start_min ?? hh.start ?? 0;
+  let end = hh.endMin ?? hh.end_min ?? hh.end ?? 0;
+
+  if (mask === 0) return false;
+
+  // Handle post-midnight representations where end < start (e.g. start=1320, end=90)
+  if (end < start) {
+    end += MINUTES_IN_DAY;
+  }
+  if (end <= start) return false;
+
+  const { dow, minutes } = getIstNow(reference);
+
+  // Case 1: Same-day window where end <= 1440
+  if (end <= MINUTES_IN_DAY) {
+    const dayMatches = (mask & (1 << dow)) !== 0;
+    return dayMatches && minutes >= start && minutes < end;
+  }
+
+  // Case 2: Post-midnight window where end > 1440
+  // Part A: Current time is on start day before midnight
+  const todayMatches = (mask & (1 << dow)) !== 0;
+  if (todayMatches && minutes >= start) {
+    return true;
+  }
+
+  // Part B: Current time is on next day after midnight
+  const prevDow = ((dow - 1) % 7 + 7) % 7;
+  const yesterdayMatches = (mask & (1 << prevDow)) !== 0;
+  const effectiveMinutes = minutes + MINUTES_IN_DAY;
+  if (yesterdayMatches && effectiveMinutes < end) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * Filters a list of happy hour rules to return only those currently active in IST.
+ */
+export function getActiveHappyHours<T extends HappyHourTimingLike>(
+  happyHours: T[] | null | undefined,
+  reference: TimeReference = new Date(),
+  isDryDay = false
+): T[] {
+  if (!happyHours || !Array.isArray(happyHours) || isDryDay) return [];
+  return happyHours.filter((hh) => isHappyHourActive(hh, reference, isDryDay));
+}
+
+/**
+ * Calculates remaining active minutes for an active happy hour rule.
+ * Returns null if not currently active.
+ */
+export function getHappyHourRemainingMinutes(
+  hh: HappyHourTimingLike | null | undefined,
+  reference: TimeReference = new Date(),
+  isDryDay = false
+): number | null {
+  if (!hh || !isHappyHourActive(hh, reference, isDryDay)) return null;
+
+  const start = hh.startMin ?? hh.start_min ?? hh.start ?? 0;
+  let end = hh.endMin ?? hh.end_min ?? hh.end ?? 0;
+  if (end < start) end += MINUTES_IN_DAY;
+
+  const { minutes } = getIstNow(reference);
+
+  if (end <= MINUTES_IN_DAY) {
+    return Math.max(0, end - minutes);
+  }
+
+  // If before midnight:
+  if (minutes >= start) {
+    return Math.max(0, end - minutes);
+  }
+
+  // If after midnight:
+  return Math.max(0, end - (minutes + MINUTES_IN_DAY));
+}
+

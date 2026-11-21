@@ -374,6 +374,18 @@
   color: var(--ink);
 }
 
+.correctionButton {
+  background-color: var(--app-surface-elevated, #22281e);
+  border-color: var(--app-border, rgba(251, 250, 244, 0.12));
+  color: var(--app-text-muted, #9ba092);
+}
+
+.correctionButton:hover {
+  background-color: var(--app-chip-hover-bg);
+  border-color: var(--app-border-strong);
+  color: var(--app-text);
+}
+
 .actionIcon {
   width: 14px;
   height: 14px;
