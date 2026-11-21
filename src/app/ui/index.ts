@@ -22,5 +22,6 @@ export * from './BottomNav';
 export * from './BottomSheet';
 export * from './SidePanel';
 export * from './DryDayBanner';
+export * from './ExploreFilters';
 export * from './AppShell';
 export * from './AppContainer';

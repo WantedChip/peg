@@ -122,4 +122,18 @@ describe('VenueCard component specifications & rendering', () => {
     expect(html).toContain('data-is-dry-day="true"');
     expect(html).toContain('Dry day: licensed venues closed');
   });
+
+  it('renders distance badge when formattedDistance prop is provided', () => {
+    const html = renderToStaticMarkup(
+      <VenueCard
+        venue={sampleVenue}
+        distanceKm={1.42}
+        formattedDistance="1.4 km"
+      />
+    );
+
+    expect(html).toContain('data-testid="venue-card-distance"');
+    expect(html).toContain('📍 1.4 km');
+    expect(html).toContain('1.4 km from your current coordinates');
+  });
 });

@@ -93,4 +93,60 @@ describe('VenueList scrollable list specifications & rendering', () => {
     expect(html).toContain('Dry day: licensed venues closed');
     expect(html).toContain('data-is-dry-day="true"');
   });
+
+  it('filters by open-now status when initialCriteria contains openNow: true', () => {
+    const tuesdayAfternoon = new Date('2026-11-24T09:30:00.000Z'); // 15:00 IST
+    const html = renderToStaticMarkup(
+      <VenueList
+        referenceDate={tuesdayAfternoon}
+        initialCriteria={{ openNow: true }}
+      />
+    );
+
+    // Open venues should be rendered, closed venues filtered out
+    expect(html).toContain('data-testid="venue-cards-list"');
+    expect(html).not.toContain('data-timing-state="closed"');
+  });
+
+  it('filters by price bands and vibe tags via initialCriteria', () => {
+    const html = renderToStaticMarkup(
+      <VenueList initialCriteria={{ priceBands: [2], tags: ['craft_beer'] }} />
+    );
+
+    expect(html).toContain('data-testid="venue-cards-list"');
+    // Price band 2 venues with craft beer
+    expect(html).toContain('data-testid="venue-card-price-band"');
+    expect(html).toContain('₹₹');
+  });
+
+  it('sorts venues by distance from userCoordinates when initialSort="near_me" and renders distance badges', () => {
+    const bandraCoords = { lat: 19.0544, lng: 72.8402 };
+    const html = renderToStaticMarkup(
+      <VenueList
+        initialSort="near_me"
+        userCoordinates={bandraCoords}
+      />
+    );
+
+    expect(html).toContain('data-testid="venue-cards-list"');
+    expect(html).toContain('data-testid="venue-card-distance"');
+    expect(html).toContain('📍');
+  });
+
+  it('NEVER requests navigator.geolocation automatically during render', () => {
+    const mockGeolocation = {
+      getCurrentPosition: vi.fn(),
+      watchPosition: vi.fn(),
+      clearWatch: vi.fn(),
+    };
+    Object.defineProperty(globalThis.navigator, 'geolocation', {
+      value: mockGeolocation,
+      writable: true,
+      configurable: true,
+    });
+
+    renderToStaticMarkup(<VenueList />);
+
+    expect(mockGeolocation.getCurrentPosition).not.toHaveBeenCalled();
+  });
 });

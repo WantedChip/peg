@@ -15,6 +15,7 @@ import { MOCK_ZONES } from '../../../fixtures';
 import { getTimingStatus, isDryDay } from './timingUtils';
 import { formatPriceBand } from './venueFormatters';
 import { VerificationBadge } from './VerificationBadge';
+import { formatDistance } from '../../core/filter';
 import styles from './VenueCard.module.css';
 
 export interface VenueCardProps {
@@ -25,6 +26,8 @@ export interface VenueCardProps {
   referenceDate?: Date;
   isDryDay?: boolean;
   dryDays?: DryDayItem[];
+  distanceKm?: number;
+  formattedDistance?: string;
   className?: string;
   'data-testid'?: string;
 }
@@ -50,6 +53,8 @@ export const VenueCard: React.FC<VenueCardProps> = ({
   referenceDate,
   isDryDay: isDryDayProp,
   dryDays,
+  distanceKm,
+  formattedDistance,
   className = '',
   'data-testid': testId = 'venue-card',
 }) => {
@@ -77,6 +82,9 @@ export const VenueCard: React.FC<VenueCardProps> = ({
   const displayZone = resolveZoneName(zoneId, customZoneName);
   const priceBandStr = formatPriceBand(priceBand);
   const timingStatus = getTimingStatus(hours, referenceDate, 60, isDryActive);
+  const displayDistance =
+    formattedDistance ||
+    (distanceKm !== undefined ? formatDistance(distanceKm) : null);
 
   // Determine timing badge style
   let timingBadgeClass = styles.badgeUnknown;
@@ -173,6 +181,21 @@ export const VenueCard: React.FC<VenueCardProps> = ({
           <span className={styles.costForTwo} data-testid="venue-card-cost-for-two">
             (₹{costForTwo.toLocaleString('en-IN')} for two)
           </span>
+        )}
+
+        {displayDistance && (
+          <>
+            <span className={styles.dotDivider} aria-hidden="true">
+              •
+            </span>
+            <span
+              className={styles.distanceBadge}
+              data-testid="venue-card-distance"
+              title={`${displayDistance} from your current coordinates`}
+            >
+              📍 {displayDistance}
+            </span>
+          </>
         )}
       </div>
 

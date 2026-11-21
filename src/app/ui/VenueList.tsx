@@ -1,7 +1,9 @@
 /**
  * src/app/ui/VenueList.tsx
  *
- * Scrollable list view of venue cards supporting category filtering and sorting.
+ * Scrollable list view of venue cards supporting multi-attribute filtering,
+ * search, and on-device spatial sorting ("Near me") via Haversine distance calculations.
+ *
  * Renders from typed mock fixtures (fixtures/index.ts).
  * Tapping a venue card opens the detailed modal view (VenueDetail.tsx).
  */
@@ -13,11 +15,26 @@ import { useAppStore } from '../state/store';
 import { VenueCard } from './VenueCard';
 import { VenueDetail } from './VenueDetail';
 import { VenueListSkeleton } from './Skeleton';
-import { getTimingStatus, isDryDay } from './timingUtils';
+import { isDryDay } from './timingUtils';
+import {
+  filterAndSortVenues,
+  attachDistances,
+  type Coordinates,
+  type VenueFilterCriteria,
+  DEFAULT_FILTER_CRITERIA,
+} from '../../core/filter';
+import { ExploreFilters } from './ExploreFilters';
 import styles from './VenueList.module.css';
 
 export type CategoryFilter = 'all' | 'brewery' | 'bar' | 'pub' | 'lounge' | 'happy_hour';
-export type SortOption = 'recommended' | 'price_asc' | 'price_desc' | 'name_asc' | 'open_first';
+export type SortOption =
+  | 'recommended'
+  | 'near_me'
+  | 'distance_asc'
+  | 'price_asc'
+  | 'price_desc'
+  | 'name_asc'
+  | 'open_first';
 
 export interface VenueListProps {
   venues?: Venue[];
@@ -26,21 +43,15 @@ export interface VenueListProps {
   selectedVenueId?: string | null;
   initialCategory?: CategoryFilter;
   initialSort?: SortOption;
+  initialCriteria?: Partial<VenueFilterCriteria>;
+  userCoordinates?: Coordinates | null;
+  onUserCoordinatesChange?: (coords: Coordinates | null) => void;
   referenceDate?: Date;
   isDryDay?: boolean;
   dryDays?: DryDayItem[];
   className?: string;
   'data-testid'?: string;
 }
-
-const CATEGORY_CHIPS: { id: CategoryFilter; label: string }[] = [
-  { id: 'all', label: 'All Venues' },
-  { id: 'happy_hour', label: '⚡ Happy Hour' },
-  { id: 'brewery', label: 'Breweries' },
-  { id: 'bar', label: 'Bars' },
-  { id: 'pub', label: 'Pubs' },
-  { id: 'lounge', label: 'Lounges' },
-];
 
 export const VenueList: React.FC<VenueListProps> = ({
   venues = MOCK_VENUES,
@@ -49,6 +60,9 @@ export const VenueList: React.FC<VenueListProps> = ({
   selectedVenueId: controlledSelectedVenueId,
   initialCategory = 'all',
   initialSort = 'recommended',
+  initialCriteria,
+  userCoordinates: userCoordinatesProp,
+  onUserCoordinatesChange,
   referenceDate,
   isDryDay: isDryDayProp,
   dryDays,
@@ -71,68 +85,83 @@ export const VenueList: React.FC<VenueListProps> = ({
   const setStoreSearch = useAppStore((state) => state.setSearchQuery);
   const setStoreSort = useAppStore((state) => state.setSortBy);
 
-  const [searchQuery, setSearchQuery] = useState<string>(
-    storeSearch || ''
-  );
+  const [searchQuery, setSearchQuery] = useState<string>(storeSearch || '');
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>(
     initialCategory !== 'all' ? initialCategory : ((storeCategory as CategoryFilter) ?? 'all')
   );
   const [sortOption, setSortOption] = useState<SortOption>(
     initialSort !== 'recommended' ? initialSort : ((storeSort as SortOption) ?? 'recommended')
   );
+  const [userCoordinates, setUserCoordinates] = useState<Coordinates | null>(
+    userCoordinatesProp ?? null
+  );
+
+  const [filterCriteria, setFilterCriteria] = useState<VenueFilterCriteria>(() => ({
+    ...DEFAULT_FILTER_CRITERIA,
+    types:
+      initialCategory !== 'all' && initialCategory !== 'happy_hour'
+        ? [initialCategory]
+        : [],
+    hasHappyHour: initialCategory === 'happy_hour',
+    ...initialCriteria,
+  }));
+
   const [internalModalVenue, setInternalModalVenue] = useState<Venue | null>(null);
 
   const effectiveSelectedVenueId =
     controlledSelectedVenueId !== undefined ? controlledSelectedVenueId : storeVenueId;
 
-  // Filter and sort venues
+  // Sync internal userCoordinates with prop changes if controlled
+  React.useEffect(() => {
+    if (userCoordinatesProp !== undefined) {
+      setUserCoordinates(userCoordinatesProp);
+    }
+  }, [userCoordinatesProp]);
+
+  // Combined filter and sort execution over venue list
   const processedVenues = useMemo(() => {
-    return venues
-      .filter((v) => {
-        // 1. Category filter
-        if (activeCategory === 'happy_hour') {
-          if (!v.happy_hours || v.happy_hours.length === 0) return false;
-        } else if (activeCategory !== 'all') {
-          if (v.type !== activeCategory) return false;
-        }
+    const combinedCriteria: VenueFilterCriteria = {
+      ...filterCriteria,
+      searchQuery,
+      now: referenceDate,
+      isDryDay: isDryActive,
+      dryDays,
+    };
 
-        // 2. Search query filter
-        if (searchQuery.trim()) {
-          const q = searchQuery.toLowerCase().trim();
-          const matchName = v.name.toLowerCase().includes(q);
-          const matchZone = v.zone_id.toLowerCase().includes(q);
-          const matchTag = v.tags?.some((t) => t.label.toLowerCase().includes(q));
-          if (!matchName && !matchZone && !matchTag) return false;
-        }
+    if (activeCategory === 'happy_hour') {
+      combinedCriteria.hasHappyHour = true;
+    } else if (activeCategory !== 'all') {
+      combinedCriteria.types = [activeCategory];
+    }
 
-        return true;
-      })
-      .sort((a, b) => {
-        switch (sortOption) {
-          case 'price_asc': {
-            const pbA = a.price_band ?? (a.cost_for_two_inr ? a.cost_for_two_inr / 1000 : 999);
-            const pbB = b.price_band ?? (b.cost_for_two_inr ? b.cost_for_two_inr / 1000 : 999);
-            return pbA - pbB;
-          }
-          case 'price_desc': {
-            const pbA = a.price_band ?? (a.cost_for_two_inr ? a.cost_for_two_inr / 1000 : -1);
-            const pbB = b.price_band ?? (b.cost_for_two_inr ? b.cost_for_two_inr / 1000 : -1);
-            return pbB - pbA;
-          }
-          case 'name_asc':
-            return a.name.localeCompare(b.name);
-          case 'open_first': {
-            const statusA = getTimingStatus(a.hours, referenceDate, 60, isDryActive);
-            const statusB = getTimingStatus(b.hours, referenceDate, 60, isDryActive);
-            const score = (st: string) => (st === 'open' ? 2 : st === 'closing_soon' ? 1 : 0);
-            return score(statusB.state) - score(statusA.state);
-          }
-          case 'recommended':
-          default:
-            return 0;
-        }
-      });
-  }, [venues, activeCategory, searchQuery, sortOption, referenceDate, isDryActive]);
+    const filteredAndSorted = filterAndSortVenues(
+      venues,
+      combinedCriteria,
+      sortOption,
+      {
+        userCoordinates,
+        now: referenceDate,
+        isDryDay: isDryActive,
+        dryDays,
+      }
+    );
+
+    if (userCoordinates && (sortOption === 'near_me' || sortOption === 'distance_asc')) {
+      return attachDistances(filteredAndSorted, userCoordinates);
+    }
+
+    return filteredAndSorted;
+  }, [
+    venues,
+    filterCriteria,
+    searchQuery,
+    activeCategory,
+    sortOption,
+    userCoordinates,
+    referenceDate,
+    isDryActive,
+    dryDays,
+  ]);
 
   if (isLoading) {
     return <VenueListSkeleton className={className} data-testid={`${testId}-skeleton`} />;
@@ -143,9 +172,29 @@ export const VenueList: React.FC<VenueListProps> = ({
     setStoreSearch(value);
   };
 
-  const handleCategoryChange = (category: CategoryFilter) => {
-    setActiveCategory(category);
-    setStoreCategory(category === 'all' ? null : category);
+  const handleCriteriaChange = (newCriteria: VenueFilterCriteria) => {
+    setFilterCriteria(newCriteria);
+
+    if (newCriteria.hasHappyHour) {
+      setActiveCategory('happy_hour');
+      setStoreCategory('happy_hour');
+    } else if (
+      newCriteria.types &&
+      newCriteria.types.length === 1 &&
+      ['brewery', 'bar', 'pub', 'lounge'].includes(newCriteria.types[0])
+    ) {
+      const singleType = newCriteria.types[0] as CategoryFilter;
+      setActiveCategory(singleType);
+      setStoreCategory(singleType);
+    } else if (!newCriteria.types || newCriteria.types.length === 0) {
+      setActiveCategory('all');
+      setStoreCategory(null);
+    }
+  };
+
+  const handleLocationChange = (coords: Coordinates | null) => {
+    setUserCoordinates(coords);
+    onUserCoordinatesChange?.(coords);
   };
 
   const handleSortChange = (sort: SortOption) => {
@@ -165,7 +214,7 @@ export const VenueList: React.FC<VenueListProps> = ({
 
   return (
     <div className={`${styles.container} ${className}`.trim()} data-testid={testId}>
-      {/* Controls: Search, Filter Chips & Sorting */}
+      {/* Controls: Search, Explore Filter Chips Bar & Sorting */}
       <div className={styles.controlsHeader}>
         {/* Search Input */}
         <div className={styles.searchRow}>
@@ -193,29 +242,29 @@ export const VenueList: React.FC<VenueListProps> = ({
           />
         </div>
 
-        {/* Category Filter Chips */}
-        <div
-          className={styles.filterRow}
-          role="group"
-          aria-label="Category filters"
-          data-testid="venue-category-filters"
-        >
-          {CATEGORY_CHIPS.map((chip) => {
-            const isActive = activeCategory === chip.id;
-            return (
-              <button
-                key={chip.id}
-                type="button"
-                className={`${styles.chip} ${isActive ? styles.chipActive : ''}`}
-                onClick={() => handleCategoryChange(chip.id)}
-                aria-pressed={isActive}
-                data-testid={`filter-chip-${chip.id}`}
-              >
-                {chip.label}
-              </button>
-            );
-          })}
-        </div>
+        {/* Explore Filters: Horizontal Scrollable Chips and Multi-Filter Modal */}
+        <ExploreFilters
+          criteria={{
+            ...filterCriteria,
+            searchQuery,
+            hasHappyHour: activeCategory === 'happy_hour' || filterCriteria.hasHappyHour,
+            types:
+              activeCategory !== 'all' && activeCategory !== 'happy_hour'
+                ? [activeCategory]
+                : filterCriteria.types,
+          }}
+          onCriteriaChange={handleCriteriaChange}
+          sortBy={sortOption}
+          onSortChange={(s) => handleSortChange(s as SortOption)}
+          userCoordinates={userCoordinates}
+          onLocationChange={handleLocationChange}
+          totalVenuesCount={venues.length}
+          filteredVenuesCount={processedVenues.length}
+          referenceDate={referenceDate}
+          isDryDay={isDryActive}
+          dryDays={dryDays}
+          chipsTestId="venue-category-filters"
+        />
 
         {/* Secondary Info: Count & Sort Select */}
         <div className={styles.sortRow}>
@@ -236,6 +285,7 @@ export const VenueList: React.FC<VenueListProps> = ({
               data-testid="venue-sort-select"
             >
               <option value="recommended">Recommended</option>
+              <option value="near_me">Near Me (Distance)</option>
               <option value="price_asc">Price: Low to High</option>
               <option value="price_desc">Price: High to Low</option>
               <option value="name_asc">Name (A–Z)</option>
@@ -262,6 +312,10 @@ export const VenueList: React.FC<VenueListProps> = ({
               referenceDate={referenceDate}
               isDryDay={isDryActive}
               dryDays={dryDays}
+              distanceKm={'distanceKm' in v ? (v.distanceKm as number) : undefined}
+              formattedDistance={
+                'formattedDistance' in v ? (v.formattedDistance as string) : undefined
+              }
               data-testid={`venue-card-${v.id}`}
             />
           ))

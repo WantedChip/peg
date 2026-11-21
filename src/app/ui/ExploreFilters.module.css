@@ -1,0 +1,407 @@
+/**
+ * src/app/ui/ExploreFilters.module.css
+ *
+ * CSS Module styles for ExploreFilters component:
+ * - Horizontal scrollable filter chips bar
+ * - Active chips with neon acid highlights
+ * - Location status indicators
+ * - Filter modal dialog & responsive overlay
+ * - Touch-friendly touch targets (min 44px)
+ */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+/* ==========================================================================
+   1. HORIZONTAL SCROLLABLE CHIPS ROW
+   ========================================================================== */
+
+.chipsScrollContainer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0 6px 0;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+
+.chipsScrollContainer::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 14px;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--app-chip-text, #e7e4d8);
+  background: var(--app-chip-bg, rgba(251, 250, 244, 0.06));
+  border: 1px solid var(--app-chip-border, rgba(251, 250, 244, 0.14));
+  border-radius: var(--app-radius-full, 9999px);
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.chip:hover {
+  background: var(--app-chip-hover-bg, rgba(251, 250, 244, 0.12));
+  color: var(--app-chip-hover-text, #ffffff);
+  border-color: var(--app-chip-hover-border, rgba(251, 250, 244, 0.28));
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 2px;
+}
+
+.chipActive {
+  background: var(--app-chip-active-bg, var(--acid, #d7ff58));
+  color: var(--app-chip-active-text, var(--ink, #11140f));
+  border-color: var(--app-chip-active-border, var(--acid-dark, #a7d529));
+  font-weight: 600;
+}
+
+.chipActive:hover {
+  background: var(--app-chip-active-bg, var(--acid, #d7ff58));
+  color: var(--app-chip-active-text, var(--ink, #11140f));
+  filter: brightness(1.05);
+}
+
+.chipIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.chipBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  border-radius: 9999px;
+  background: rgba(17, 20, 15, 0.2);
+  color: inherit;
+  line-height: 1;
+}
+
+.chipNearMeActive {
+  background: var(--app-chip-active-bg, var(--acid, #d7ff58));
+  color: var(--app-chip-active-text, var(--ink, #11140f));
+  border-color: var(--app-chip-active-border, var(--acid-dark, #a7d529));
+}
+
+.chipLocating {
+  opacity: 0.8;
+  cursor: wait;
+}
+
+.locatingSpinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.modalTriggerChip {
+  background: var(--app-surface-elevated, #22281e);
+  border-color: var(--app-border-strong, rgba(251, 250, 244, 0.24));
+  font-weight: 600;
+}
+
+.clearChip {
+  color: var(--coral, #ff7659);
+  border-color: rgba(255, 118, 89, 0.3);
+  background: rgba(255, 118, 89, 0.08);
+}
+
+.clearChip:hover {
+  background: rgba(255, 118, 89, 0.16);
+  border-color: var(--coral, #ff7659);
+  color: var(--coral, #ff7659);
+}
+
+/* ==========================================================================
+   2. LOCATION ERROR NOTICE
+   ========================================================================== */
+
+.locationErrorBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-radius: var(--app-radius-sm, 6px);
+  background: rgba(255, 118, 89, 0.12);
+  border: 1px solid rgba(255, 118, 89, 0.25);
+  color: var(--coral, #ff7659);
+  font-size: 0.75rem;
+}
+
+.errorDismissBtn {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 4px;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   3. FILTER MODAL & BACKDROP
+   ========================================================================== */
+
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--app-z-modal, 50);
+  background: var(--app-surface-overlay, rgba(13, 15, 12, 0.85));
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.15s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modalDialog {
+  background: var(--app-surface, #171b15);
+  border: 1px solid var(--app-border-strong, rgba(251, 250, 244, 0.24));
+  border-radius: var(--app-radius-lg, 20px);
+  width: 100%;
+  max-width: 520px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 14px 20px;
+  border-bottom: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.07));
+}
+
+.modalTitleWrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modalTitle {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--app-text, #fbfaf4);
+  letter-spacing: -0.01em;
+}
+
+.modalActiveBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.modalCloseBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--app-text-muted, #9ba092);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+
+.modalCloseBtn:hover {
+  color: var(--app-text, #fbfaf4);
+  background: rgba(251, 250, 244, 0.08);
+}
+
+.modalBody {
+  padding: 16px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.modalSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--app-text-muted, #9ba092);
+}
+
+.buttonGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.togglePill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--app-text, #fbfaf4);
+  background: var(--app-surface-elevated, #22281e);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+}
+
+.togglePill:hover {
+  background: rgba(251, 250, 244, 0.1);
+  border-color: var(--app-border-strong, rgba(251, 250, 244, 0.24));
+}
+
+.togglePillActive {
+  background: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
+  border-color: var(--acid-dark, #a7d529);
+  font-weight: 600;
+}
+
+.togglePillActive:hover {
+  background: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
+  filter: brightness(1.05);
+}
+
+.modalFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.07));
+  background: var(--app-surface-subtle, #121510);
+}
+
+.resetBtn {
+  min-height: 44px;
+  padding: 0 16px;
+  background: transparent;
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+  color: var(--app-text-muted, #9ba092);
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.resetBtn:hover {
+  color: var(--coral, #ff7659);
+  border-color: var(--coral, #ff7659);
+}
+
+.applyBtn {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 20px;
+  background: var(--acid, #d7ff58);
+  border: 1px solid var(--acid-dark, #a7d529);
+  border-radius: var(--app-radius-md, 12px);
+  color: var(--ink, #11140f);
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.1s;
+}
+
+.applyBtn:hover {
+  filter: brightness(1.05);
+}
+
+.applyBtn:active {
+  transform: scale(0.99);
+}
