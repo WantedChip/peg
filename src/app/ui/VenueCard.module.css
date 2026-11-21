@@ -92,6 +92,12 @@
   border-color: var(--app-badge-closed-border);
 }
 
+.badgeDryDay {
+  background-color: var(--app-badge-closing-bg, rgba(255, 184, 77, 0.18));
+  color: var(--app-badge-closing-text, #ffb84d);
+  border-color: var(--app-badge-closing-border, rgba(255, 184, 77, 0.35));
+}
+
 .badgeUnknown {
   background-color: var(--app-surface-subtle);
   color: var(--app-text-muted);

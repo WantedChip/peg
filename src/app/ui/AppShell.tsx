@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { Venue } from '../../core/types';
+import type { Venue, DryDayItem } from '../../core/types';
 import { useAppStore } from '../state/store';
 import { MapView } from '../map/MapView';
 import { BottomSheet } from './BottomSheet';
@@ -9,6 +9,7 @@ import { NAV_TABS, type NavTab } from './navTypes';
 import { type SheetSnap } from './snapCalculations';
 import { useMediaQuery } from './useMediaQuery';
 import { VenueList } from './VenueList';
+import { DryDayBanner } from './DryDayBanner';
 import { ThemeToggle } from './ThemeToggle';
 import { ErrorBoundary } from './ErrorBoundary';
 import styles from './AppShell.module.css';
@@ -28,6 +29,8 @@ export interface AppShellProps {
   renderContent?: (tab: NavTab) => React.ReactNode;
   onSelectVenue?: (venue: Venue) => void;
   selectedVenueId?: string | null;
+  dryDays?: DryDayItem[];
+  referenceDate?: Date;
   className?: string;
   'data-testid'?: string;
 }
@@ -39,11 +42,14 @@ const DefaultTabContent: React.FC<{
   tab: NavTab;
   onSelectVenue?: (venue: Venue) => void;
   selectedVenueId?: string | null;
-}> = ({ tab, onSelectVenue, selectedVenueId }) => {
+  dryDays?: DryDayItem[];
+  referenceDate?: Date;
+}> = ({ tab, onSelectVenue, selectedVenueId, dryDays, referenceDate }) => {
   switch (tab) {
     case 'explore':
       return (
         <div className={styles.tabContent} data-testid="tab-content-explore">
+          <DryDayBanner dryDays={dryDays} now={referenceDate} data-testid="dry-day-banner" />
           <div className={styles.tabHeader}>
             <div className={styles.tabBadgeRow}>
               <span className={`${styles.pillBadge} ${styles.acidBadge}`}>16 ZONES LIVE</span>
@@ -55,7 +61,12 @@ const DefaultTabContent: React.FC<{
               Region zones.
             </p>
           </div>
-          <VenueList onSelectVenue={onSelectVenue} selectedVenueId={selectedVenueId} />
+          <VenueList
+            onSelectVenue={onSelectVenue}
+            selectedVenueId={selectedVenueId}
+            referenceDate={referenceDate}
+            dryDays={dryDays}
+          />
         </div>
       );
     case 'budget':
@@ -130,6 +141,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   onSheetSnapChange,
   onSelectVenue,
   selectedVenueId,
+  dryDays,
+  referenceDate,
   renderContent,
   className = '',
   'data-testid': testId = 'app-shell',
@@ -190,6 +203,8 @@ export const AppShell: React.FC<AppShellProps> = ({
       tab={activeTab}
       onSelectVenue={handleSelectVenue}
       selectedVenueId={effectiveSelectedVenueId}
+      dryDays={dryDays}
+      referenceDate={referenceDate}
     />
   );
 

@@ -6,3 +6,4 @@
  */
 
 export * from '../../core/timing';
+export * from '../../core/dryDays';

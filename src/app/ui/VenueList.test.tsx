@@ -85,4 +85,12 @@ describe('VenueList scrollable list specifications & rendering', () => {
     expect(html).toContain('data-testid="skeleton-cards-list"');
     expect(html).not.toContain('data-testid="venue-cards-list"');
   });
+
+  it('renders venues with dry day closed status when referenceDate is an active dry day', () => {
+    const republicDay = new Date('2026-01-26T09:30:00.000Z');
+    const html = renderToStaticMarkup(<VenueList referenceDate={republicDay} />);
+
+    expect(html).toContain('Dry day: licensed venues closed');
+    expect(html).toContain('data-is-dry-day="true"');
+  });
 });

@@ -10,9 +10,9 @@
  */
 
 import React from 'react';
-import type { Venue, IndexVenue } from '../../core/types';
+import type { Venue, IndexVenue, DryDayItem } from '../../core/types';
 import { MOCK_ZONES } from '../../../fixtures';
-import { getTimingStatus } from './timingUtils';
+import { getTimingStatus, isDryDay } from './timingUtils';
 import { formatPriceBand } from './venueFormatters';
 import { VerificationBadge } from './VerificationBadge';
 import styles from './VenueCard.module.css';
@@ -23,6 +23,8 @@ export interface VenueCardProps {
   onClick?: () => void;
   isSelected?: boolean;
   referenceDate?: Date;
+  isDryDay?: boolean;
+  dryDays?: DryDayItem[];
   className?: string;
   'data-testid'?: string;
 }
@@ -46,6 +48,8 @@ export const VenueCard: React.FC<VenueCardProps> = ({
   onClick,
   isSelected = false,
   referenceDate,
+  isDryDay: isDryDayProp,
+  dryDays,
   className = '',
   'data-testid': testId = 'venue-card',
 }) => {
@@ -64,13 +68,21 @@ export const VenueCard: React.FC<VenueCardProps> = ({
     ? venue.vd
     : venue.menu?.[0]?.verified_at || venue.happy_hours?.[0]?.verified_at || null;
 
+  // Determine dry-day status (explicit prop takes precedence over date check)
+  const isDryActive =
+    isDryDayProp !== undefined
+      ? isDryDayProp
+      : isDryDay(referenceDate ?? new Date(), dryDays);
+
   const displayZone = resolveZoneName(zoneId, customZoneName);
   const priceBandStr = formatPriceBand(priceBand);
-  const timingStatus = getTimingStatus(hours, referenceDate);
+  const timingStatus = getTimingStatus(hours, referenceDate, 60, isDryActive);
 
   // Determine timing badge style
   let timingBadgeClass = styles.badgeUnknown;
-  if (timingStatus.state === 'open') {
+  if (timingStatus.isDryDay) {
+    timingBadgeClass = styles.badgeDryDay;
+  } else if (timingStatus.state === 'open') {
     timingBadgeClass = styles.badgeOpen;
   } else if (timingStatus.state === 'closing_soon') {
     timingBadgeClass = styles.badgeClosing;
@@ -106,6 +118,7 @@ export const VenueCard: React.FC<VenueCardProps> = ({
       data-venue-id={venueId}
       data-zone-id={zoneId}
       data-timing-state={timingStatus.state}
+      data-is-dry-day={timingStatus.isDryDay ? 'true' : undefined}
       aria-label={cardAriaLabel}
       aria-pressed={isSelected}
     >

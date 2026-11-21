@@ -121,4 +121,15 @@ describe('VenueDetail modal component specifications & rendering', () => {
 
     expect(html).toContain('data-testid="venue-detail-verification-badge"');
   });
+
+  it('indicates closed status due to dry day on active dry day', () => {
+    const onClose = vi.fn();
+    const dryDayDate = new Date('2026-01-26T09:30:00.000Z');
+    const html = renderToStaticMarkup(
+      <VenueDetail venue={sampleVenue} isOpen={true} onClose={onClose} referenceDate={dryDayDate} />
+    );
+
+    expect(html).toContain('data-testid="venue-detail-timing"');
+    expect(html).toContain('Dry day: licensed venues closed');
+  });
 });

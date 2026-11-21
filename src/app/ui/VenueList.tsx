@@ -7,13 +7,13 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import type { Venue } from '../../core/types';
+import type { Venue, DryDayItem } from '../../core/types';
 import { MOCK_VENUES } from '../../../fixtures';
 import { useAppStore } from '../state/store';
 import { VenueCard } from './VenueCard';
 import { VenueDetail } from './VenueDetail';
 import { VenueListSkeleton } from './Skeleton';
-import { getTimingStatus } from './timingUtils';
+import { getTimingStatus, isDryDay } from './timingUtils';
 import styles from './VenueList.module.css';
 
 export type CategoryFilter = 'all' | 'brewery' | 'bar' | 'pub' | 'lounge' | 'happy_hour';
@@ -27,6 +27,8 @@ export interface VenueListProps {
   initialCategory?: CategoryFilter;
   initialSort?: SortOption;
   referenceDate?: Date;
+  isDryDay?: boolean;
+  dryDays?: DryDayItem[];
   className?: string;
   'data-testid'?: string;
 }
@@ -48,9 +50,17 @@ export const VenueList: React.FC<VenueListProps> = ({
   initialCategory = 'all',
   initialSort = 'recommended',
   referenceDate,
+  isDryDay: isDryDayProp,
+  dryDays,
   className = '',
   'data-testid': testId = 'venue-list',
 }) => {
+  // Determine active dry-day state
+  const isDryActive =
+    isDryDayProp !== undefined
+      ? isDryDayProp
+      : isDryDay(referenceDate ?? new Date(), dryDays);
+
   // Connect to Zustand store for selection and search synchronization
   const storeVenueId = useAppStore((state) => state.selectedVenueId);
   const storeCategory = useAppStore((state) => state.selectedCategory);
@@ -112,8 +122,8 @@ export const VenueList: React.FC<VenueListProps> = ({
           case 'name_asc':
             return a.name.localeCompare(b.name);
           case 'open_first': {
-            const statusA = getTimingStatus(a.hours, referenceDate);
-            const statusB = getTimingStatus(b.hours, referenceDate);
+            const statusA = getTimingStatus(a.hours, referenceDate, 60, isDryActive);
+            const statusB = getTimingStatus(b.hours, referenceDate, 60, isDryActive);
             const score = (st: string) => (st === 'open' ? 2 : st === 'closing_soon' ? 1 : 0);
             return score(statusB.state) - score(statusA.state);
           }
@@ -122,7 +132,7 @@ export const VenueList: React.FC<VenueListProps> = ({
             return 0;
         }
       });
-  }, [venues, activeCategory, searchQuery, sortOption, referenceDate]);
+  }, [venues, activeCategory, searchQuery, sortOption, referenceDate, isDryActive]);
 
   if (isLoading) {
     return <VenueListSkeleton className={className} data-testid={`${testId}-skeleton`} />;
@@ -250,6 +260,8 @@ export const VenueList: React.FC<VenueListProps> = ({
               isSelected={effectiveSelectedVenueId === v.id || internalModalVenue?.id === v.id}
               onClick={() => handleVenueClick(v)}
               referenceDate={referenceDate}
+              isDryDay={isDryActive}
+              dryDays={dryDays}
               data-testid={`venue-card-${v.id}`}
             />
           ))
@@ -269,6 +281,8 @@ export const VenueList: React.FC<VenueListProps> = ({
         isOpen={Boolean(internalModalVenue)}
         onClose={handleCloseModal}
         referenceDate={referenceDate}
+        isDryDay={isDryActive}
+        dryDays={dryDays}
       />
     </div>
   );

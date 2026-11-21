@@ -96,6 +96,17 @@ describe('AppShell responsive coordinator specifications & rendering', () => {
     const htmlWithoutMap = renderToStaticMarkup(<AppShell showMap={false} />);
     expect(htmlWithoutMap).not.toContain('data-testid="map-attribution"');
   });
+
+  it('displays dry day warning banner on active dry day in explore view', () => {
+    const republicDay = new Date('2026-01-26T06:30:00.000Z');
+    const html = renderToStaticMarkup(<AppShell referenceDate={republicDay} />);
+
+    expect(html).toContain('data-testid="dry-day-banner"');
+    expect(html).toContain('data-banner-type="active"');
+    expect(html).toContain('Dry Day in Effect — Licensed Venues Closed');
+    expect(html).toContain('Republic Day (National Holiday)');
+    expect(html).toContain('Dry day: licensed venues closed');
+  });
 });
 
 describe('AppShell CSS styling and responsive layout rules', () => {

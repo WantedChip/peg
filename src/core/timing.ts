@@ -12,6 +12,7 @@
  */
 
 import type { VenueHoursBlock } from './types';
+export type { VenueHoursBlock };
 
 // ---------------------------------------------------------------------------
 // 1. Constants & Types
@@ -49,13 +50,14 @@ export type TimingStatusType = 'open' | 'closing_soon' | 'closed' | 'unknown';
 export interface TimingStatusResult {
   status: TimingStatusType; // 'open' | 'closing_soon' | 'closed' | 'unknown'
   state: TimingStatusType; // Backwards-compatible alias for existing UI callers
-  label: string; // 'Open' | 'Closed' | 'Closes in X min' | 'Hours unverified'
+  label: string; // 'Open' | 'Closed' | 'Closes in X min' | 'Hours unverified' | 'Dry day: licensed venues closed'
   isOpen: boolean; // true for 'open' & 'closing_soon'; false for 'closed' & 'unknown'
   isClosingSoon: boolean; // true if 'closing_soon'
   closesInMin?: number; // Remaining minutes until close if open or closing soon
   closingTime?: number | null; // Close minutes on current reference timeline (e.g. 1530 or 90)
   closingTimeFormatted?: string | null; // e.g. '01:30 AM'
   todayHoursLabel?: string; // Formatted schedule string for today (e.g. '12:00 PM – 12:00 AM')
+  isDryDay?: boolean; // true if closed due to government-mandated dry day
 }
 
 export interface NextOpeningTime {
@@ -288,11 +290,15 @@ function findActiveShift(
  *
  * Excludes unknown or null hours by returning false, ensuring they are excluded
  * from open-now search filters.
+ *
+ * If isDryDay is true, licensed venues are legally closed, returning false.
  */
 export function isVenueOpen(
   hours: VenueHoursInput,
-  now: TimeReference = new Date()
+  now: TimeReference = new Date(),
+  isDryDay: boolean = false
 ): boolean {
+  if (isDryDay) return false;
   const schedule = normalizeHours(hours);
   if (!schedule) return false;
 
@@ -357,17 +363,49 @@ export function isClosingSoon(
 
 /**
  * Evaluates the full timing status of a venue given its hours schedule and reference time.
+ *
+ * If isDryDay is true, overrides status to 'closed' and label to 'Dry day: licensed venues closed'.
+ *
  * Returns:
  * - status: 'unknown' for null, undefined, or empty schedules.
  * - status: 'open' if currently open with > thresholdMin remaining.
  * - status: 'closing_soon' if currently open with <= thresholdMin remaining.
- * - status: 'closed' if outside operating shifts.
+ * - status: 'closed' if outside operating shifts or active dry day.
  */
 export function getTimingStatus(
   hours: VenueHoursInput,
   now: TimeReference = new Date(),
-  thresholdMin: number = 60
+  thresholdMinOrOptions: number | { thresholdMin?: number; isDryDay?: boolean } = 60,
+  isDryDayParam?: boolean
 ): TimingStatusResult {
+  let thresholdMin = 60;
+  let isDryDay = false;
+
+  if (typeof thresholdMinOrOptions === 'number') {
+    thresholdMin = thresholdMinOrOptions;
+    isDryDay = Boolean(isDryDayParam);
+  } else if (thresholdMinOrOptions && typeof thresholdMinOrOptions === 'object') {
+    thresholdMin = thresholdMinOrOptions.thresholdMin ?? 60;
+    isDryDay = Boolean(thresholdMinOrOptions.isDryDay);
+  }
+
+  const todayHoursLabel = formatTodayHours(hours, now);
+
+  if (isDryDay) {
+    return {
+      status: 'closed',
+      state: 'closed',
+      label: 'Dry day: licensed venues closed',
+      isOpen: false,
+      isClosingSoon: false,
+      closesInMin: undefined,
+      closingTime: null,
+      closingTimeFormatted: null,
+      todayHoursLabel,
+      isDryDay: true,
+    };
+  }
+
   const schedule = normalizeHours(hours);
   if (!schedule) {
     return {
@@ -379,11 +417,11 @@ export function getTimingStatus(
       closesInMin: undefined,
       closingTime: null,
       closingTimeFormatted: null,
+      todayHoursLabel,
     };
   }
 
   const { dow, minutes } = getIstNow(now);
-  const todayHoursLabel = formatTodayHours(hours, now);
   const activeShift = findActiveShift(schedule, dow, minutes);
 
   if (activeShift) {

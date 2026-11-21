@@ -13,9 +13,9 @@
  */
 
 import React, { useEffect, useCallback } from 'react';
-import type { Venue, ZoneDetailVenue, Category } from '../../core/types';
+import type { Venue, ZoneDetailVenue, Category, DryDayItem } from '../../core/types';
 import { MOCK_ZONES, getMockVenueById } from '../../../fixtures';
-import { getTimingStatus, decodeDowMask, formatTimeMinutes } from './timingUtils';
+import { getTimingStatus, decodeDowMask, formatTimeMinutes, isDryDay } from './timingUtils';
 import { VerificationBadge } from './VerificationBadge';
 import { formatPriceBand } from './venueFormatters';
 import styles from './VenueDetail.module.css';
@@ -26,6 +26,8 @@ export interface VenueDetailProps {
   onClose: () => void;
   zoneName?: string;
   referenceDate?: Date;
+  isDryDay?: boolean;
+  dryDays?: DryDayItem[];
   className?: string;
   'data-testid'?: string;
 }
@@ -70,6 +72,8 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
   onClose,
   zoneName: customZoneName,
   referenceDate,
+  isDryDay: isDryDayProp,
+  dryDays,
   className = '',
   'data-testid': testId = 'venue-detail-modal',
 }) => {
@@ -113,8 +117,13 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
   const matchedZone = MOCK_ZONES.find((z) => z.id === zoneId);
   const displayZone = customZoneName || matchedZone?.name || zoneId;
 
-  // Timing status
-  const timingStatus = getTimingStatus(hours, referenceDate);
+  // Timing status with dry-day awareness
+  const isDryActive =
+    isDryDayProp !== undefined
+      ? isDryDayProp
+      : isDryDay(referenceDate ?? new Date(), dryDays);
+
+  const timingStatus = getTimingStatus(hours, referenceDate, 60, isDryActive);
 
   // Normalize menu items
   const menuItems: NormalizedMenuItem[] = (venue.menu || []).map((m) => {

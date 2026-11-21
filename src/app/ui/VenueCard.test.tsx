@@ -97,4 +97,29 @@ describe('VenueCard component specifications & rendering', () => {
     expect(html).toContain('tabindex="0"');
     expect(html).toContain('aria-label=');
   });
+
+  it('overrides venue open status to display dry day closure on active dry day', () => {
+    // 2026-01-26 15:00 IST (normally open, but it is Republic Day)
+    const dryDayDate = new Date('2026-01-26T09:30:00.000Z');
+    const html = renderToStaticMarkup(
+      <VenueCard venue={sampleVenue} referenceDate={dryDayDate} />
+    );
+
+    expect(html).toContain('data-timing-state="closed"');
+    expect(html).toContain('data-is-dry-day="true"');
+    expect(html).toContain('Dry day: licensed venues closed');
+    expect(html).toContain('aria-label=');
+    expect(html).toContain('Dry day: licensed venues closed');
+  });
+
+  it('honors explicit isDryDay={true} override prop directly', () => {
+    const regularDate = new Date('2026-11-20T09:30:00.000Z'); // Normally open Friday
+    const html = renderToStaticMarkup(
+      <VenueCard venue={sampleVenue} referenceDate={regularDate} isDryDay={true} />
+    );
+
+    expect(html).toContain('data-timing-state="closed"');
+    expect(html).toContain('data-is-dry-day="true"');
+    expect(html).toContain('Dry day: licensed venues closed');
+  });
 });
