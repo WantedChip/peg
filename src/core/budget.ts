@@ -148,6 +148,10 @@ export interface BudgetPlanOptions {
   isDryDay?: boolean;
   dryDays?: DryDayItem[];
   allowMocktails?: boolean;
+  includedCategories?: (Category | string)[];
+  excludedCategories?: (Category | string)[];
+  preferredCategories?: (Category | string)[];
+  preferredCategoryBonus?: number;
 }
 
 export interface VenueBudgetPlan {
@@ -240,12 +244,24 @@ export function isPriceVerified(item: unknown): boolean {
 }
 
 /**
+ * Category filtering options for drink candidate extraction.
+ */
+export interface DrinkCategoryFilterOptions {
+  includedCategories?: (Category | string)[];
+  excludedCategories?: (Category | string)[];
+  preferredCategories?: (Category | string)[];
+  preferredCategoryBonus?: number;
+}
+
+/**
  * Determines whether a venue is eligible for budget planning.
  * Strictly excludes venues that do not have at least one verified drink price.
+ * If category filters are provided, checks for at least one verified drink matching the filters.
  */
 export function isVenueEligibleForBudget(
   venue: unknown,
-  allowMocktails = true
+  allowMocktails = true,
+  categoryOptions?: DrinkCategoryFilterOptions
 ): boolean {
   if (!venue || typeof venue !== 'object') return false;
   const v = venue as Record<string, unknown>;
@@ -255,12 +271,24 @@ export function isVenueEligibleForBudget(
     return false;
   }
 
+  const includedSet =
+    categoryOptions?.includedCategories && categoryOptions.includedCategories.length > 0
+      ? new Set(categoryOptions.includedCategories.map((c) => String(c).toLowerCase().trim()))
+      : null;
+
+  const excludedSet =
+    categoryOptions?.excludedCategories && categoryOptions.excludedCategories.length > 0
+      ? new Set(categoryOptions.excludedCategories.map((c) => String(c).toLowerCase().trim()))
+      : null;
+
   return menu.some((item) => {
     if (!item || typeof item !== 'object') return false;
     const it = item as Record<string, unknown>;
-    const cat = String(it.category ?? it.cat ?? '');
+    const cat = String(it.category ?? it.cat ?? '').toLowerCase().trim();
     if (!isDrinkCategory(cat)) return false;
     if (!allowMocktails && cat === 'mocktail') return false;
+    if (excludedSet && excludedSet.has(cat)) return false;
+    if (includedSet && !includedSet.has(cat)) return false;
     return isPriceVerified(it);
   });
 }
@@ -272,7 +300,8 @@ export function getVerifiedDrinkItems(
   venue: unknown,
   taxProfile: TaxProfile = 'standalone',
   serviceChargePercent = 0,
-  allowMocktails = true
+  allowMocktails = true,
+  categoryOptions?: DrinkCategoryFilterOptions
 ): CandidateDrinkItem[] {
   if (!venue || typeof venue !== 'object') return [];
   const v = venue as Record<string, unknown>;
@@ -286,15 +315,39 @@ export function getVerifiedDrinkItems(
     taxProfile ??
     'standalone';
 
+  const includedSet =
+    categoryOptions?.includedCategories && categoryOptions.includedCategories.length > 0
+      ? new Set(categoryOptions.includedCategories.map((c) => String(c).toLowerCase().trim()))
+      : null;
+
+  const excludedSet =
+    categoryOptions?.excludedCategories && categoryOptions.excludedCategories.length > 0
+      ? new Set(categoryOptions.excludedCategories.map((c) => String(c).toLowerCase().trim()))
+      : null;
+
+  const preferredSet =
+    categoryOptions?.preferredCategories && categoryOptions.preferredCategories.length > 0
+      ? new Set(categoryOptions.preferredCategories.map((c) => String(c).toLowerCase().trim()))
+      : null;
+
+  const preferredBonus = categoryOptions?.preferredCategoryBonus ?? 0.5;
+
   const candidates: CandidateDrinkItem[] = [];
 
   for (const item of menu) {
     if (!item || typeof item !== 'object') continue;
     const it = item as Record<string, unknown>;
 
-    const cat = String(it.category ?? it.cat ?? '');
+    const cat = String(it.category ?? it.cat ?? '').toLowerCase().trim();
     if (!isDrinkCategory(cat)) continue;
     if (!allowMocktails && cat === 'mocktail') continue;
+
+    // Strict category exclusion check (DoD 2)
+    if (excludedSet && excludedSet.has(cat)) continue;
+
+    // Category inclusion check
+    if (includedSet && !includedSet.has(cat)) continue;
+
     if (!isPriceVerified(it)) continue;
 
     const basePriceInr = Number(it.price_inr ?? it.priceInr);
@@ -302,6 +355,7 @@ export function getVerifiedDrinkItems(
     const name = String(it.name ?? 'Drink');
     const serving = it.serving ? String(it.serving) : null;
     const isSignature = Boolean(it.is_signature ?? it.signature);
+    const isPreferred = preferredSet ? preferredSet.has(cat) : false;
 
     const priceResult: EffectivePriceResult = calculateEffectivePrice(
       basePriceInr,
@@ -314,7 +368,9 @@ export function getVerifiedDrinkItems(
     );
 
     const unitUtility =
-      BASE_DRINK_UTILITY + (isSignature ? SIGNATURE_DRINK_BONUS : 0.0);
+      BASE_DRINK_UTILITY +
+      (isSignature ? SIGNATURE_DRINK_BONUS : 0.0) +
+      (isPreferred ? preferredBonus : 0.0);
 
     candidates.push({
       item: it as unknown as MenuItem,
@@ -596,11 +652,12 @@ export function optimizeDrinkBasket(
   // 2. Binary Decomposition of Bounded Items into 0-1 Knapsack Chunks
   interface Chunk {
     scaledWeight: number;
-    utility: number;
+    scaledUtility: number;
     count: number;
     itemIndex: number;
   }
 
+  const UTILITY_SCALE = 10;
   const chunks: Chunk[] = [];
 
   for (let idx = 0; idx < validItems.length; idx++) {
@@ -614,7 +671,7 @@ export function optimizeDrinkBasket(
       const takeUnits = Math.min(power, remainingUnits);
       chunks.push({
         scaledWeight: scaledUnitPrice * takeUnits,
-        utility: Number((it.unitUtility * takeUnits).toFixed(4)),
+        scaledUtility: Math.round(it.unitUtility * takeUnits * UTILITY_SCALE),
         count: takeUnits,
         itemIndex: idx,
       });
@@ -629,7 +686,6 @@ export function optimizeDrinkBasket(
   // 3. Dynamic Programming Array & Choice Matrix using integer scaled utility
   // Scaling utility by 10 (1.0 -> 10, 1.2 -> 12) allows pure 32-bit integer arithmetic
   // without floating point overhead or precision comparisons.
-  const UTILITY_SCALE = 10;
   const dp = new Int32Array(dpSize);
   const keep = new Uint8Array(numChunks * dpSize);
 
@@ -637,7 +693,7 @@ export function optimizeDrinkBasket(
   for (let i = 0; i < numChunks; i++) {
     const chunk = chunks[i];
     const w = chunk.scaledWeight;
-    const u = Math.round(chunk.utility * UTILITY_SCALE);
+    const u = chunk.scaledUtility;
     const offset = i * dpSize;
 
     reachableWeight = Math.min(scaledCapacity, reachableWeight + w);
@@ -862,7 +918,14 @@ export function createVenueBudgetPlan(
   const v = venue as Record<string, unknown>;
 
   const allowMocktails = options.allowMocktails ?? true;
-  if (!isVenueEligibleForBudget(v, allowMocktails)) {
+  const categoryOptions: DrinkCategoryFilterOptions = {
+    includedCategories: options.includedCategories,
+    excludedCategories: options.excludedCategories,
+    preferredCategories: options.preferredCategories,
+    preferredCategoryBonus: options.preferredCategoryBonus,
+  };
+
+  if (!isVenueEligibleForBudget(v, allowMocktails, categoryOptions)) {
     return null;
   }
 
@@ -891,7 +954,8 @@ export function createVenueBudgetPlan(
     v,
     taxProfile,
     serviceChargePercent,
-    allowMocktails
+    allowMocktails,
+    categoryOptions
   );
 
   if (candidates.length === 0) {
