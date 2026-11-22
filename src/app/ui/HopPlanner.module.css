@@ -1,0 +1,377 @@
+/**
+ * src/app/ui/HopPlanner.module.css
+ * Styling for HopPlanner screen.
+ * Strictly CSS Modules with design tokens. Zero Tailwind CSS.
+ */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pillBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--app-radius-full, 9999px);
+  font-family: var(--mono, monospace);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  background-color: var(--app-surface-elevated, #22281e);
+  color: var(--app-text-muted, #9ba092);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+}
+
+.acidBadge {
+  background-color: rgba(215, 255, 88, 0.15);
+  color: var(--acid, #d7ff58);
+  border-color: rgba(215, 255, 88, 0.35);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--display, Impact, sans-serif);
+  font-size: clamp(22px, 3.5vw, 28px);
+  color: var(--app-text, #fbfaf4);
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+
+.description {
+  margin: 0;
+  font-family: var(--sans, sans-serif);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--app-text-muted, #9ba092);
+}
+
+/* Presets & Roll Generator Section */
+.presetsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background-color: var(--app-surface, #171b15);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+}
+
+.sectionTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--app-text-muted, #9ba092);
+}
+
+.rollRandomButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-min, 44px);
+  padding: 8px 14px;
+  background-color: var(--app-surface-elevated, #22281e);
+  border: 1px solid var(--acid, #d7ff58);
+  border-radius: var(--app-radius-sm, 6px);
+  font-family: var(--sans, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--acid, #d7ff58);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.rollRandomButton:hover {
+  background-color: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
+}
+
+.presetSelect {
+  width: 100%;
+  min-height: var(--touch-min, 44px);
+  padding: 10px 14px;
+  background-color: var(--app-surface-subtle, #121510);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-sm, 6px);
+  font-family: var(--sans, sans-serif);
+  font-size: 13px;
+  color: var(--app-text, #fbfaf4);
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ba092' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+}
+
+.presetSelect:focus {
+  outline: none;
+  border-color: var(--acid, #d7ff58);
+}
+
+.presetDescription {
+  margin: 0;
+  font-family: var(--sans, sans-serif);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--app-text-muted, #9ba092);
+}
+
+/* Stop Picker & Toolbar */
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  background-color: var(--app-surface-elevated, #22281e);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+}
+
+.venuePickerRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.venueSelect {
+  flex: 1;
+  min-height: var(--touch-min, 44px);
+  padding: 8px 12px;
+  background-color: var(--app-surface-subtle, #121510);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-sm, 6px);
+  font-family: var(--sans, sans-serif);
+  font-size: 13px;
+  color: var(--app-text, #fbfaf4);
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ba092' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px;
+}
+
+.venueSelect:focus {
+  outline: none;
+  border-color: var(--acid, #d7ff58);
+}
+
+.addButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-min, 44px);
+  padding: 8px 14px;
+  background-color: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
+  border: none;
+  border-radius: var(--app-radius-sm, 6px);
+  font-family: var(--sans, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.15s ease;
+}
+
+.addButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.toolbarActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.07));
+}
+
+.actionButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-min, 44px);
+  padding: 8px 12px;
+  background-color: var(--app-surface-subtle, #121510);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-sm, 6px);
+  font-family: var(--sans, sans-serif);
+  font-size: 12px;
+  color: var(--app-text, #fbfaf4);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.actionButton:hover:not(:disabled) {
+  border-color: var(--acid, #d7ff58);
+}
+
+.actionButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.clearButton {
+  color: var(--coral, #ff7659);
+}
+
+.clearButton:hover:not(:disabled) {
+  background-color: rgba(255, 118, 89, 0.12);
+  border-color: var(--coral, #ff7659);
+}
+
+/* Navigation & Google Maps Action Card */
+.mapsActionCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--app-surface-elevated, #22281e) 0%, var(--app-card-bg, #1c2119) 100%);
+  border: 1px solid var(--acid, #d7ff58);
+  border-radius: var(--app-radius-md, 12px);
+}
+
+.mapsCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mapsCardTitle {
+  margin: 0;
+  font-family: var(--display, Impact, sans-serif);
+  font-size: 18px;
+  letter-spacing: 0.03em;
+  color: var(--app-text, #fbfaf4);
+}
+
+.openMapsButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--touch-min, 44px);
+  padding: 12px 20px;
+  background-color: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
+  border: none;
+  border-radius: var(--app-radius-sm, 6px);
+  font-family: var(--sans, sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.openMapsButton:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(215, 255, 88, 0.3);
+}
+
+.openMapsButtonDisabled {
+  opacity: 0.45;
+  pointer-events: none;
+  cursor: not-allowed;
+  background-color: var(--app-surface-subtle, #121510);
+  color: var(--app-text-muted, #9ba092);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+}
+
+.mapsHint {
+  margin: 0;
+  font-family: var(--sans, sans-serif);
+  font-size: 12px;
+  color: var(--app-text-muted, #9ba092);
+  line-height: 1.4;
+}
+
+/* Ride-Home Handoff Section */
+.rideHomeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background-color: var(--app-surface, #171b15);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+}
+
+.rideHomeHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rideHomeTitle {
+  margin: 0;
+  font-family: var(--sans, sans-serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--app-text, #fbfaf4);
+}
+
+.rideHomeSubtitle {
+  margin: 0;
+  font-family: var(--sans, sans-serif);
+  font-size: 12px;
+  color: var(--app-text-muted, #9ba092);
+}
+
+.rideHomeButtonGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rideHomeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--touch-min, 44px);
+  padding: 8px 14px;
+  background-color: var(--app-surface-elevated, #22281e);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.15));
+  border-radius: var(--app-radius-sm, 6px);
+  font-family: var(--sans, sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--app-text, #fbfaf4);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.rideHomeButton:hover {
+  background-color: var(--app-surface-subtle, #121510);
+  border-color: var(--acid, #d7ff58);
+}

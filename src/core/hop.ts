@@ -179,6 +179,7 @@ export interface HopRouteOptions {
   isDryDay?: boolean;
   fixedStartVenueId?: string;
   fixedEndVenueId?: string;
+  preserveOrder?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -604,8 +605,8 @@ export function solveHopRoute(
     };
   }
 
-  // 2. Generate all N! permutations
-  let permutations = generatePermutations(venues);
+  // 2. Generate all N! permutations (or preserve fixed user order)
+  let permutations = options.preserveOrder ? [venues] : generatePermutations(venues);
 
   // Filter pinned starts/ends if requested
   if (fixedStartVenueId) {

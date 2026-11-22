@@ -54,6 +54,9 @@ describe('AppShell responsive coordinator specifications & rendering', () => {
     // 3. Hop
     const htmlHop = renderToStaticMarkup(<AppShell activeTab="hop" />);
     expect(htmlHop).toContain('data-testid="tab-content-hop"');
+    expect(htmlHop).toContain('data-testid="hop-planner"');
+    expect(htmlHop).toContain('data-testid="presets-section"');
+    expect(htmlHop).toContain('data-testid="maps-action-card"');
     expect(htmlHop).toContain('Hop Route Planner');
     expect(htmlHop).toContain('ROUTE SOLVER');
 

@@ -19,7 +19,12 @@ import {
   TOAST_AUTO_DISMISS_MS,
 } from './constants';
 import { useMapResizeObserver } from './useMapResizeObserver';
-import { setupCoverageLayers } from './layers';
+import {
+  setupCoverageLayers,
+  setupHopRouteLayers,
+  type HopStopLocation,
+  type HopRouteLayersController,
+} from './layers';
 import type { ZoneMatchResult } from './mask';
 import { useAppStore } from '../state/store';
 import styles from './MapView.module.css';
@@ -40,6 +45,9 @@ export interface MapViewProps {
   onMapError?: (error: Error) => void;
   onOutsideZoneClick?: (coords: [number, number]) => void;
   onZoneClick?: (zone: ZoneMatchResult) => void;
+  hopStops?: HopStopLocation[];
+  showHopRoute?: boolean;
+  onStopClick?: (stopIndex: number, venueId?: string) => void;
   children?: React.ReactNode;
   'data-testid'?: string;
 }
@@ -76,6 +84,9 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       onMapError,
       onOutsideZoneClick,
       onZoneClick,
+      hopStops,
+      showHopRoute = true,
+      onStopClick,
       children,
       'data-testid': testId = 'map-view',
     },
@@ -84,6 +95,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     const containerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<Map | null>(null);
     const cleanupLayersRef = useRef<(() => void) | null>(null);
+    const hopLayersRef = useRef<HopRouteLayersController | null>(null);
     const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const setActiveZoneId = useAppStore((state) => state.setActiveZoneId);
@@ -184,6 +196,12 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
             });
           }
 
+          if (showHopRoute && hopStops && hopStops.length > 0 && mapInstance) {
+            hopLayersRef.current = setupHopRouteLayers(mapInstance, hopStops, {
+              onStopClick,
+            });
+          }
+
           if (mapInstance) {
             onMapReady?.(mapInstance);
           }
@@ -205,6 +223,10 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       }
 
       return () => {
+        if (hopLayersRef.current) {
+          hopLayersRef.current.cleanup();
+          hopLayersRef.current = null;
+        }
         if (cleanupLayersRef.current) {
           cleanupLayersRef.current();
           cleanupLayersRef.current = null;
@@ -223,6 +245,9 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       maxBounds,
       interactive,
       showCoverageLayers,
+      showHopRoute,
+      hopStops,
+      onStopClick,
       onMapReady,
       onMapError,
       onOutsideZoneClick,
@@ -231,6 +256,24 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       hideToast,
       setActiveZoneId,
     ]);
+
+    // Dynamically update hop route lines and pins when hopStops change
+    useEffect(() => {
+      const map = mapRef.current;
+      if (!map) return;
+
+      if (showHopRoute && hopStops && hopStops.length > 0) {
+        if (hopLayersRef.current) {
+          hopLayersRef.current.updateStops(hopStops);
+        } else {
+          hopLayersRef.current = setupHopRouteLayers(map, hopStops, {
+            onStopClick,
+          });
+        }
+      } else if (hopLayersRef.current) {
+        hopLayersRef.current.updateStops([]);
+      }
+    }, [hopStops, showHopRoute, onStopClick]);
 
     return (
       <div

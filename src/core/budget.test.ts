@@ -820,11 +820,11 @@ describe('Bounded Knapsack Drink Optimization Engine (v0.5.1)', () => {
       });
 
       for (const budget of largeBudgets) {
-        // Run with best-of-10 to protect against OS scheduler preemption spikes during parallel test runs
+        // Run with best-of-25 to protect against OS scheduler preemption spikes during parallel test runs
         let bestExecMs = Infinity;
         let lastResult: DrinkBasketOptimizationResult | null = null;
 
-        for (let attempt = 0; attempt < 10; attempt++) {
+        for (let attempt = 0; attempt < 25; attempt++) {
           const res = optimizeDrinkBasket({
             items: testMenu,
             allocatedDrinkBudgetInr: budget,

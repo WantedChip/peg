@@ -10,9 +10,11 @@ import { type SheetSnap } from './snapCalculations';
 import { useMediaQuery } from './useMediaQuery';
 import { VenueList } from './VenueList';
 import { BudgetPlanner } from './BudgetPlanner';
+import { HopPlanner } from './HopPlanner';
 import { DryDayBanner } from './DryDayBanner';
 import { ThemeToggle } from './ThemeToggle';
 import { ErrorBoundary } from './ErrorBoundary';
+import { MOCK_VENUES } from '../../../fixtures';
 import styles from './AppShell.module.css';
 
 export interface AppShellProps {
@@ -32,6 +34,7 @@ export interface AppShellProps {
   selectedVenueId?: string | null;
   dryDays?: DryDayItem[];
   referenceDate?: Date;
+  venues?: Venue[];
   className?: string;
   'data-testid'?: string;
 }
@@ -45,7 +48,8 @@ const DefaultTabContent: React.FC<{
   selectedVenueId?: string | null;
   dryDays?: DryDayItem[];
   referenceDate?: Date;
-}> = ({ tab, onSelectVenue, selectedVenueId, dryDays, referenceDate }) => {
+  venues?: Venue[];
+}> = ({ tab, onSelectVenue, selectedVenueId, dryDays, referenceDate, venues = MOCK_VENUES }) => {
   switch (tab) {
     case 'explore':
       return (
@@ -95,17 +99,12 @@ const DefaultTabContent: React.FC<{
     case 'hop':
       return (
         <div className={styles.tabContent} data-testid="tab-content-hop">
-          <div className={styles.tabHeader}>
-            <div className={styles.tabBadgeRow}>
-              <span className={`${styles.pillBadge} ${styles.acidBadge}`}>ROUTE SOLVER</span>
-              <span className={styles.pillBadge}>TRAVEL MATRIX</span>
-            </div>
-            <h3 className={styles.tabTitle}>Hop Route Planner</h3>
-            <p className={styles.tabDescription}>
-              Multi-stop pub crawl optimization, walking/transit travel estimations, and last-call
-              ride handoffs.
-            </p>
-          </div>
+          <HopPlanner
+            venues={venues}
+            dryDays={dryDays}
+            referenceDate={referenceDate}
+            onSelectVenue={onSelectVenue}
+          />
         </div>
       );
     case 'split':
@@ -150,6 +149,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   selectedVenueId,
   dryDays,
   referenceDate,
+  venues = MOCK_VENUES,
   renderContent,
   className = '',
   'data-testid': testId = 'app-shell',
@@ -158,6 +158,14 @@ export const AppShell: React.FC<AppShellProps> = ({
   const setStoreActiveTab = useAppStore((state) => state.setActiveTab);
   const storeSelectedVenueId = useAppStore((state) => state.selectedVenueId);
   const setStoreSelectedVenueId = useAppStore((state) => state.setSelectedVenueId);
+  const hopVenueIds = useAppStore((state) => state.hopVenueIds);
+
+  const hopStops = React.useMemo(() => {
+    return hopVenueIds
+      .map((id) => venues.find((v) => v.id === id))
+      .filter((v): v is Venue => Boolean(v))
+      .map((v) => ({ lat: v.lat, lng: v.lng, name: v.name, id: v.id }));
+  }, [hopVenueIds, venues]);
 
   const [internalTab, setInternalTab] = useState<NavTab>(defaultTab);
   const activeTab = controlledTab ?? (storeActiveTab || internalTab);
@@ -212,6 +220,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       selectedVenueId={effectiveSelectedVenueId}
       dryDays={dryDays}
       referenceDate={referenceDate}
+      venues={venues}
     />
   );
 
@@ -262,7 +271,17 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Main Map View Area */}
       <div className={styles.mapArea} data-testid="app-map-area">
-        {showMap && <MapView />}
+        {showMap && (
+          <MapView
+            hopStops={activeTab === 'hop' || hopStops.length > 0 ? hopStops : undefined}
+            onStopClick={(_idx, venueId) => {
+              if (venueId) {
+                const venue = venues.find((v) => v.id === venueId);
+                if (venue) handleSelectVenue(venue);
+              }
+            }}
+          />
+        )}
       </div>
 
       {/* Mobile Floating Theme Toggle (<640px) */}

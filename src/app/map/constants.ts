@@ -70,6 +70,32 @@ export const ZONE_LABEL_COLOR = '#fbfaf4';
 export const COMING_SOON_COLOR = '#9ba092';
 
 /**
+ * Hop Route & Stops GeoJSON source IDs
+ */
+export const HOP_ROUTE_SOURCE_ID = 'hop-route-source';
+export const HOP_STOPS_SOURCE_ID = 'hop-stops-source';
+
+/**
+ * Hop Route & Stops MapLibre layer IDs
+ */
+export const HOP_ROUTE_CASING_LAYER_ID = 'hop-route-casing';
+export const HOP_ROUTE_LINE_LAYER_ID = 'hop-route-line';
+export const HOP_STOPS_CIRCLE_LAYER_ID = 'hop-stops-circle';
+export const HOP_STOPS_LABEL_LAYER_ID = 'hop-stops-label';
+
+/**
+ * Hop Route styling constants
+ */
+export const HOP_ROUTE_COLOR = '#d7ff58';
+export const HOP_ROUTE_CASING_COLOR = '#0d0f0c';
+export const HOP_ROUTE_LINE_WIDTH = 3.5;
+export const HOP_ROUTE_CASING_WIDTH = 7;
+export const HOP_STOP_CIRCLE_RADIUS = 14;
+export const HOP_STOP_CIRCLE_COLOR = '#d7ff58';
+export const HOP_STOP_STROKE_COLOR = '#0d0f0c';
+export const HOP_STOP_LABEL_COLOR = '#0d0f0c';
+
+/**
  * Toast notification constants
  */
 export const OUTSIDE_ZONE_TOAST_MESSAGE =

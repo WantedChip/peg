@@ -1,0 +1,406 @@
+/**
+ * src/app/ui/HopTimeline.module.css
+ * Styling for HopTimeline itinerary view.
+ * Strictly CSS Modules with design tokens. Zero Tailwind CSS.
+ */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.timelineHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  background-color: var(--app-surface-elevated, #22281e);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+}
+
+.modeToggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modeLabel {
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--app-text-muted, #9ba092);
+}
+
+.modeButtonGroup {
+  display: inline-flex;
+  background-color: var(--app-surface-subtle, #121510);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-sm, 6px);
+  padding: 2px;
+  gap: 2px;
+}
+
+.modeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--touch-min, 44px);
+  padding: 8px 14px;
+  font-family: var(--sans, sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--app-text-muted, #9ba092);
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.modeButtonActive {
+  background-color: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
+  font-weight: 600;
+}
+
+.statsBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.07));
+  font-family: var(--mono, monospace);
+  font-size: 12px;
+  color: var(--app-text, #fbfaf4);
+}
+
+.statItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.statIcon {
+  color: var(--acid, #d7ff58);
+}
+
+.errorBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  background-color: rgba(255, 118, 89, 0.12);
+  border: 1px solid var(--coral, #ff7659);
+  border-radius: var(--app-radius-sm, 6px);
+  color: #ff9d87;
+  font-family: var(--sans, sans-serif);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Timeline vertical flow */
+.timelineList {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timelineItem {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.stopCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background-color: var(--app-card-bg, #1c2119);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+  transition: border-color 0.15s ease;
+}
+
+.stopCardViolation {
+  border-color: var(--coral, #ff7659);
+}
+
+.stopCardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stopTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.stopBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  border-radius: 50%;
+  background-color: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
+  font-family: var(--display, Impact, sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.venueButton {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--sans, sans-serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--app-text, #fbfaf4);
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.venueButton:hover {
+  text-decoration-color: var(--acid, #d7ff58);
+}
+
+.stopControls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.controlButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-min, 44px);
+  min-height: var(--touch-min, 44px);
+  background-color: var(--app-surface-subtle, #121510);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-sm, 6px);
+  color: var(--app-text, #fbfaf4);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.controlButton:hover:not(:disabled) {
+  background-color: var(--app-surface-elevated, #22281e);
+  border-color: var(--acid, #d7ff58);
+}
+
+.controlButton:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.removeButton {
+  color: var(--coral, #ff7659);
+}
+
+.removeButton:hover:not(:disabled) {
+  background-color: rgba(255, 118, 89, 0.15);
+  border-color: var(--coral, #ff7659);
+}
+
+/* Timing row: ETA, dwell, departure */
+.timingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  background-color: var(--app-surface-subtle, #121510);
+  border-radius: var(--app-radius-sm, 6px);
+  font-family: var(--mono, monospace);
+  font-size: 12px;
+}
+
+.timingBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.timingLabel {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--app-text-muted, #9ba092);
+}
+
+.timingValue {
+  color: var(--app-text, #fbfaf4);
+  font-weight: 600;
+}
+
+.dwellStepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dwellButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  background-color: var(--app-surface-elevated, #22281e);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: 4px;
+  color: var(--app-text, #fbfaf4);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dwellButton:hover:not(:disabled) {
+  border-color: var(--acid, #d7ff58);
+}
+
+.dwellButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Status alerts & badges inside stop card */
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.happyHourBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  background-color: rgba(215, 255, 88, 0.15);
+  border: 1px solid var(--acid, #d7ff58);
+  border-radius: 4px;
+  color: var(--acid, #d7ff58);
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.happyHourSummary {
+  margin: 0;
+  font-family: var(--sans, sans-serif);
+  font-size: 12px;
+  color: var(--app-text-muted, #9ba092);
+}
+
+.violationAlert {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background-color: rgba(255, 118, 89, 0.12);
+  border: 1px solid var(--coral, #ff7659);
+  border-radius: 4px;
+  color: #ff9d87;
+  font-family: var(--sans, sans-serif);
+  font-size: 12px;
+}
+
+/* Travel leg between stops */
+.travelLeg {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0 10px 12px;
+  position: relative;
+}
+
+.travelConnectorLine {
+  width: 2px;
+  height: 100%;
+  position: absolute;
+  left: 12px;
+  top: 0;
+  bottom: 0;
+  background-color: var(--app-border, rgba(251, 250, 244, 0.15));
+}
+
+.travelPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 16px;
+  padding: 4px 10px;
+  background-color: var(--app-surface-elevated, #22281e);
+  border: 1px dashed var(--app-border, rgba(251, 250, 244, 0.2));
+  border-radius: var(--app-radius-full, 9999px);
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  color: var(--app-text-muted, #9ba092);
+}
+
+.travelPillIcon {
+  font-size: 12px;
+}
+
+/* Empty state */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 32px 16px;
+  background-color: var(--app-surface, #171b15);
+  border: 1px dashed var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+}
+
+.emptyIcon {
+  font-size: 28px;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-family: var(--display, Impact, sans-serif);
+  font-size: 18px;
+  color: var(--app-text, #fbfaf4);
+  letter-spacing: 0.04em;
+}
+
+.emptyText {
+  margin: 0;
+  max-width: 320px;
+  font-family: var(--sans, sans-serif);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--app-text-muted, #9ba092);
+}

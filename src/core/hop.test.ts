@@ -511,6 +511,23 @@ describe('src/core/hop.ts', () => {
       expect(result.stops[1].venue.id).toBe('doolally-bandra');
     });
 
+    it('evaluates exact user sequence when preserveOrder option is enabled', () => {
+      const venues = [BANDRA_DAILY, BANDRA_TAPROOM, BANDRA_WOODSIDE];
+
+      const result = solveHopRoute(venues, {
+        startTime: { dow: 5, minutes: 1080 }, // 18:00
+        mode: 'walk',
+        dwellMinutes: 60,
+        preserveOrder: true,
+      });
+
+      expect(result.isValid).toBe(true);
+      expect(result.evaluatedPermutationsCount).toBe(1);
+      expect(result.stops[0].venue.id).toBe('the-daily-bandra');
+      expect(result.stops[1].venue.id).toBe('doolally-bandra');
+      expect(result.stops[2].venue.id).toBe('woodside-bandra');
+    });
+
     it('returns diagnostic explaining which venue closes too early when no permutation fits', () => {
       // Start time 19:30 (1170)
       // Early bird closes at 20:00 (1200)

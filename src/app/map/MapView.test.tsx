@@ -34,6 +34,15 @@ import {
   findZoneAtPoint,
   isPointInLiveCoverage,
   COMING_SOON_LOCATIONS,
+  HOP_ROUTE_SOURCE_ID,
+  HOP_STOPS_SOURCE_ID,
+  HOP_ROUTE_CASING_LAYER_ID,
+  HOP_ROUTE_LINE_LAYER_ID,
+  HOP_STOPS_CIRCLE_LAYER_ID,
+  HOP_STOPS_LABEL_LAYER_ID,
+  createHopRouteGeoJson,
+  createHopStopsGeoJson,
+  setupHopRouteLayers,
 } from './index';
 import { AppContainer } from '../ui/AppContainer';
 
@@ -403,5 +412,128 @@ describe('AppContainer integration with MapView', () => {
     expect(html).toContain('data-testid="map-view"');
     expect(html).toContain('data-testid="explore-sheet"');
     expect(html).toContain('Explore Sheet Content');
+  });
+});
+
+describe('Hop route dynamic GeoJSON layers and marker generator', () => {
+  const sampleStops = [
+    { lat: 19.055, lng: 72.83, name: 'Doolally Taproom', id: 'doolally-bandra' },
+    { lat: 19.06, lng: 72.835, name: 'The Daily', id: 'the-daily-bandra' },
+    { lat: 19.065, lng: 72.84, name: 'Woodside Inn', id: 'woodside-bandra' },
+  ];
+
+  it('createHopRouteGeoJson generates a LineString feature connecting consecutive stops', () => {
+    const geojson = createHopRouteGeoJson(sampleStops);
+    expect(geojson.type).toBe('FeatureCollection');
+    expect(geojson.features).toHaveLength(1);
+
+    const feature = geojson.features[0];
+    expect(feature.geometry.type).toBe('LineString');
+    if (feature.geometry.type === 'LineString') {
+      expect(feature.geometry.coordinates).toEqual([
+        [72.83, 19.055],
+        [72.835, 19.06],
+        [72.84, 19.065],
+      ]);
+    }
+    expect(feature.properties?.stopCount).toBe(3);
+  });
+
+  it('createHopRouteGeoJson returns empty features for fewer than 2 stops', () => {
+    const emptyRoute = createHopRouteGeoJson([]);
+    expect(emptyRoute.features).toHaveLength(0);
+
+    const singleStopRoute = createHopRouteGeoJson([sampleStops[0]]);
+    expect(singleStopRoute.features).toHaveLength(0);
+  });
+
+  it('createHopStopsGeoJson generates numbered Point features for each stop', () => {
+    const geojson = createHopStopsGeoJson(sampleStops);
+    expect(geojson.type).toBe('FeatureCollection');
+    expect(geojson.features).toHaveLength(3);
+
+    const f1 = geojson.features[0];
+    expect(f1.geometry.type).toBe('Point');
+    if (f1.geometry.type === 'Point') {
+      expect(f1.geometry.coordinates).toEqual([72.83, 19.055]);
+    }
+    expect(f1.properties?.stopNumber).toBe(1);
+    expect(f1.properties?.name).toBe('Doolally Taproom');
+    expect(f1.properties?.venueId).toBe('doolally-bandra');
+    expect(f1.properties?.isFirst).toBe(true);
+    expect(f1.properties?.isLast).toBe(false);
+
+    const f3 = geojson.features[2];
+    expect(f3.properties?.stopNumber).toBe(3);
+    expect(f3.properties?.isFirst).toBe(false);
+    expect(f3.properties?.isLast).toBe(true);
+  });
+
+  it('setupHopRouteLayers registers route line, casing, stop circle and stop label layers', () => {
+    const sources: Record<string, unknown> = {};
+    const layers: Record<string, { id: string; type: string; [key: string]: unknown }> = {};
+    const listeners: Record<string, ((...args: unknown[]) => void)[]> = {};
+
+    const mockCanvas = { style: { cursor: '' } };
+    const mockMap = {
+      getSource: vi.fn((id: string) => sources[id]),
+      addSource: vi.fn((id: string, source: unknown) => {
+        sources[id] = { ...(source as object), setData: vi.fn() };
+      }),
+      getLayer: vi.fn((id: string) => layers[id]),
+      addLayer: vi.fn((layer: { id: string; type: string; [key: string]: unknown }) => {
+        layers[layer.id] = layer;
+      }),
+      on: vi.fn((event: string, ...args: unknown[]) => {
+        const handler = (args.length === 2 ? args[1] : args[0]) as (...args: unknown[]) => void;
+        if (!listeners[event]) listeners[event] = [];
+        listeners[event].push(handler);
+      }),
+      off: vi.fn(),
+      removeLayer: vi.fn((id: string) => {
+        delete layers[id];
+      }),
+      removeSource: vi.fn((id: string) => {
+        delete sources[id];
+      }),
+      fitBounds: vi.fn(),
+      getCanvas: vi.fn(() => mockCanvas),
+    };
+
+    const onStopClick = vi.fn();
+    const controller = setupHopRouteLayers(mockMap as never, sampleStops, { onStopClick });
+
+    expect(mockMap.addSource).toHaveBeenCalledWith(
+      HOP_ROUTE_SOURCE_ID,
+      expect.objectContaining({ type: 'geojson' })
+    );
+    expect(mockMap.addSource).toHaveBeenCalledWith(
+      HOP_STOPS_SOURCE_ID,
+      expect.objectContaining({ type: 'geojson' })
+    );
+
+    expect(layers[HOP_ROUTE_CASING_LAYER_ID]).toBeDefined();
+    expect(layers[HOP_ROUTE_LINE_LAYER_ID]).toBeDefined();
+    expect(layers[HOP_STOPS_CIRCLE_LAYER_ID]).toBeDefined();
+    expect(layers[HOP_STOPS_LABEL_LAYER_ID]).toBeDefined();
+
+    // Verify updateStops updates GeoJSON
+    const updatedStops = [sampleStops[0], sampleStops[1]];
+    controller.updateStops(updatedStops);
+    const routeSource = sources[HOP_ROUTE_SOURCE_ID] as { setData: ReturnType<typeof vi.fn> };
+    expect(routeSource.setData).toHaveBeenCalled();
+
+    // Verify fitBounds
+    controller.fitBounds();
+    expect(mockMap.fitBounds).toHaveBeenCalled();
+
+    // Verify cleanup
+    controller.cleanup();
+    expect(mockMap.removeLayer).toHaveBeenCalledWith(HOP_STOPS_LABEL_LAYER_ID);
+    expect(mockMap.removeLayer).toHaveBeenCalledWith(HOP_STOPS_CIRCLE_LAYER_ID);
+    expect(mockMap.removeLayer).toHaveBeenCalledWith(HOP_ROUTE_LINE_LAYER_ID);
+    expect(mockMap.removeLayer).toHaveBeenCalledWith(HOP_ROUTE_CASING_LAYER_ID);
+    expect(mockMap.removeSource).toHaveBeenCalledWith(HOP_STOPS_SOURCE_ID);
+    expect(mockMap.removeSource).toHaveBeenCalledWith(HOP_ROUTE_SOURCE_ID);
   });
 });

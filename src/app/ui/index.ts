@@ -33,5 +33,7 @@ export * from './budgetFormatters';
 export * from './BudgetControls';
 export * from './ReceiptView';
 export * from './BudgetPlanner';
+export * from './HopTimeline';
+export * from './HopPlanner';
 export * from './AppShell';
 export * from './AppContainer';
