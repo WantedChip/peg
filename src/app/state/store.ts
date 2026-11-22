@@ -13,6 +13,11 @@
 
 import { create } from 'zustand';
 import type { NavTab } from '../ui/navTypes';
+import {
+  type HopPreset,
+  getHopPresetById,
+} from '../../core/hopPresets';
+import type { TravelMode } from '../../core/hop';
 
 export interface AppState {
   // Selection and navigation state
@@ -25,6 +30,12 @@ export interface AppState {
   selectedCategory: string | null;
   sortBy: string;
 
+  // Hop planner state
+  hopVenueIds: string[];
+  selectedHopPresetId: string | null;
+  hopTravelMode: TravelMode;
+  hopDwellMinutes: number;
+
   // Actions
   setSelectedVenueId: (id: string | null) => void;
   setActiveZoneId: (zoneId: string | null) => void;
@@ -35,6 +46,16 @@ export interface AppState {
   resetFilters: () => void;
   resetSelection: () => void;
   resetAll: () => void;
+
+  // Hop planner actions
+  setHopVenueIds: (venueIds: string[]) => void;
+  addHopVenueId: (venueId: string) => void;
+  removeHopVenueId: (venueId: string) => void;
+  clearHopVenues: () => void;
+  setSelectedHopPresetId: (presetId: string | null) => void;
+  setHopTravelMode: (mode: TravelMode) => void;
+  setHopDwellMinutes: (minutes: number) => void;
+  loadHopPreset: (presetOrId: HopPreset | string) => void;
 }
 
 export const initialAppState = {
@@ -44,6 +65,10 @@ export const initialAppState = {
   searchQuery: '',
   selectedCategory: null as string | null,
   sortBy: 'recommended',
+  hopVenueIds: [] as string[],
+  selectedHopPresetId: null as string | null,
+  hopTravelMode: 'walk' as TravelMode,
+  hopDwellMinutes: 60,
 };
 
 export const useAppStore = create<AppState>()((set) => ({
@@ -73,6 +98,44 @@ export const useAppStore = create<AppState>()((set) => ({
     set({
       ...initialAppState,
     }),
+
+  setHopVenueIds: (venueIds) => set({ hopVenueIds: [...venueIds] }),
+
+  addHopVenueId: (venueId) =>
+    set((state) => {
+      if (state.hopVenueIds.includes(venueId)) return state;
+      return { hopVenueIds: [...state.hopVenueIds, venueId] };
+    }),
+
+  removeHopVenueId: (venueId) =>
+    set((state) => ({
+      hopVenueIds: state.hopVenueIds.filter((id) => id !== venueId),
+    })),
+
+  clearHopVenues: () => set({ hopVenueIds: [], selectedHopPresetId: null }),
+
+  setSelectedHopPresetId: (presetId) => set({ selectedHopPresetId: presetId }),
+
+  setHopTravelMode: (mode) => set({ hopTravelMode: mode }),
+
+  setHopDwellMinutes: (minutes) => set({ hopDwellMinutes: minutes }),
+
+  loadHopPreset: (presetOrId) => {
+    const preset =
+      typeof presetOrId === 'string'
+        ? getHopPresetById(presetOrId)
+        : presetOrId;
+    if (!preset) return;
+
+    set({
+      hopVenueIds: [...preset.venueIds],
+      selectedHopPresetId: preset.id,
+      activeZoneId: preset.zoneId,
+      activeTab: 'hop',
+      hopTravelMode: preset.recommendedMode,
+      hopDwellMinutes: preset.defaultDwellMinutes,
+    });
+  },
 }));
 
 export default useAppStore;

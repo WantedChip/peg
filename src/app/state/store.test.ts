@@ -170,4 +170,72 @@ describe('Zustand AppState Store', () => {
     // Call count should not increase after unsubscribe
     expect(callCount).toBe(2);
   });
+
+  describe('Hop planner state and preset loading', () => {
+    it('initializes with default hop planner state', () => {
+      const state = useAppStore.getState();
+      expect(state.hopVenueIds).toEqual([]);
+      expect(state.selectedHopPresetId).toBeNull();
+      expect(state.hopTravelMode).toBe('walk');
+      expect(state.hopDwellMinutes).toBe(60);
+    });
+
+    it('manages hopVenueIds via setHopVenueIds, addHopVenueId, removeHopVenueId, clearHopVenues', () => {
+      const store = useAppStore.getState();
+
+      store.setHopVenueIds(['v1', 'v2']);
+      expect(useAppStore.getState().hopVenueIds).toEqual(['v1', 'v2']);
+
+      store.addHopVenueId('v3');
+      expect(useAppStore.getState().hopVenueIds).toEqual(['v1', 'v2', 'v3']);
+
+      // Duplicate addition should be ignored
+      store.addHopVenueId('v2');
+      expect(useAppStore.getState().hopVenueIds).toEqual(['v1', 'v2', 'v3']);
+
+      store.removeHopVenueId('v2');
+      expect(useAppStore.getState().hopVenueIds).toEqual(['v1', 'v3']);
+
+      store.clearHopVenues();
+      expect(useAppStore.getState().hopVenueIds).toEqual([]);
+    });
+
+    it('updates hop travel mode and dwell minutes', () => {
+      const store = useAppStore.getState();
+
+      store.setHopTravelMode('cab');
+      expect(useAppStore.getState().hopTravelMode).toBe('cab');
+
+      store.setHopDwellMinutes(90);
+      expect(useAppStore.getState().hopDwellMinutes).toBe(90);
+    });
+
+    it('loads a curated preset cleanly into planner state by preset ID', () => {
+      const store = useAppStore.getState();
+
+      store.loadHopPreset('bandra_craft_sunset');
+
+      const state = useAppStore.getState();
+      expect(state.selectedHopPresetId).toBe('bandra_craft_sunset');
+      expect(state.activeZoneId).toBe('bandra');
+      expect(state.activeTab).toBe('hop');
+      expect(state.hopVenueIds).toEqual([
+        'mock_v_bandra_craft_taproom',
+        'mock_v_bandra_rooftop_lounge',
+        'mock_v_bandra_irish_pub',
+      ]);
+      expect(state.hopTravelMode).toBe('walk');
+      expect(state.hopDwellMinutes).toBe(60);
+    });
+
+    it('ignores invalid preset IDs when loading preset into state', () => {
+      const store = useAppStore.getState();
+      store.setHopVenueIds(['existing_v1']);
+
+      store.loadHopPreset('non_existent_preset_xyz');
+
+      // State should not be overwritten by non-existent preset
+      expect(useAppStore.getState().hopVenueIds).toEqual(['existing_v1']);
+    });
+  });
 });

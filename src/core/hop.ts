@@ -75,7 +75,6 @@ export interface TravelEstimate {
 export type HopHappyHourInput = HappyHourTimingLike & {
   rule?: unknown;
   rule_json?: string;
-  [key: string]: unknown;
 };
 
 export interface HopVenueInput {
@@ -89,7 +88,24 @@ export interface HopVenueInput {
   happy_hours?: HopHappyHourInput[];
   happyHours?: HopHappyHourInput[];
   hh?: boolean;
-  [key: string]: unknown;
+  type?: string;
+  t?: string;
+  tags?: unknown;
+  tg?: string[];
+  address?: string | null;
+  website?: string | null;
+  instagram?: string | null;
+  price_band?: number | null;
+  cost_for_two_inr?: number | null;
+  tax_profile?: string;
+  status?: string;
+  menu?: unknown;
+  created_at?: string;
+  updated_at?: string;
+  osm_type?: string | null;
+  osm_id?: number | null;
+  zone_id?: string;
+  z?: string;
 }
 
 export interface HopStopTravel {
