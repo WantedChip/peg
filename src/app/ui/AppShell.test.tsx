@@ -65,6 +65,7 @@ describe('AppShell responsive coordinator specifications & rendering', () => {
     expect(htmlSplit).toContain('data-testid="tab-content-split"');
     expect(htmlSplit).toContain('Fair-Share Splitter');
     expect(htmlSplit).toContain('BILL SPLITTER');
+    expect(htmlSplit).toContain('data-testid="bill-splitter"');
   });
 
   it('renders custom children within both side panel and bottom sheet', () => {

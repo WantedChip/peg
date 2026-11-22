@@ -1,0 +1,485 @@
+/**
+ * src/app/ui/SplitSummary.module.css
+ *
+ * Styles for SplitSummary comparative breakdown and clipboard share.
+ * Strictly CSS Modules with design tokens from tokens.css and theme.css.
+ */
+
+.summaryCard {
+  background-color: var(--app-card-bg, #1c2119);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--app-text, #fbfaf4);
+  font-family: var(--sans);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.badgeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.modeBadge {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 4px 8px;
+  border-radius: var(--app-radius-full, 9999px);
+  background: var(--app-chip-bg, rgba(251, 250, 244, 0.06));
+  color: var(--app-chip-text, #e7e4d8);
+  border: 1px solid var(--app-chip-border, rgba(251, 250, 244, 0.14));
+}
+
+.balancedBadge {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 4px 8px;
+  border-radius: var(--app-radius-full, 9999px);
+  background: var(--app-badge-verified-bg, rgba(215, 255, 88, 0.15));
+  color: var(--app-badge-verified-text, #d7ff58);
+  border: 1px solid var(--app-badge-verified-border, rgba(215, 255, 88, 0.35));
+}
+
+.unbalancedBadge {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: var(--app-radius-full, 9999px);
+  background: var(--app-error-bg, rgba(255, 118, 89, 0.14));
+  color: var(--app-error-text, #ff8b73);
+  border: 1px solid var(--app-error-border, rgba(255, 118, 89, 0.35));
+}
+
+.copyBtn {
+  min-height: var(--touch-min, 44px);
+  min-width: var(--touch-min, 44px);
+  padding: 0 16px;
+  background-color: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
+  border: 1px solid var(--acid-dark, #a7d529);
+  border-radius: var(--app-radius-md, 12px);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+  user-select: none;
+}
+
+.copyBtn:hover {
+  background-color: var(--acid-dark, #a7d529);
+}
+
+.copyBtn:active {
+  transform: scale(0.98);
+}
+
+.copyBtnCopied {
+  background-color: var(--mint, #dce7cf);
+  color: var(--ink, #11140f);
+  border-color: var(--mint, #dce7cf);
+}
+
+.totalSection {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.totalLabel {
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--app-text-muted, #9ba092);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.totalFigureRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.grandTotal {
+  font-family: var(--display, Impact, sans-serif);
+  font-size: 32px;
+  line-height: 1;
+  color: var(--app-text, #fbfaf4);
+  letter-spacing: 0.02em;
+}
+
+.participantsCount {
+  font-size: 14px;
+  color: var(--app-text-muted, #9ba092);
+  font-family: var(--sans);
+}
+
+.statsRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--app-surface-subtle, #121510);
+  border-radius: var(--app-radius-sm, 6px);
+  border: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.07));
+}
+
+.statItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.statLabel {
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--app-text-subtle, #6d7265);
+}
+
+.statValue {
+  font-size: 13px;
+  font-family: var(--mono);
+  font-weight: 600;
+  color: var(--app-text, #fbfaf4);
+}
+
+/* --------------------------------------------------------------------------
+   Chart Section & Comparative Stacked Bar Visualization
+   -------------------------------------------------------------------------- */
+
+.chartSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.07));
+  padding-top: 14px;
+}
+
+.chartHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chartTitle {
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--mono);
+  color: var(--app-text, #fbfaf4);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin: 0;
+}
+
+.legendRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--app-text-muted, #9ba092);
+}
+
+.legendDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+.legendFood {
+  background-color: var(--blue, #a8b8ed);
+}
+
+.legendAlcohol {
+  background-color: var(--coral, #ff7659);
+}
+
+.legendTax {
+  background-color: var(--acid, #d7ff58);
+}
+
+.legendService {
+  background-color: var(--mint, #dce7cf);
+}
+
+.participantList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.participantRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--app-surface-subtle, #121510);
+  border: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.07));
+  border-radius: var(--app-radius-sm, 6px);
+  padding: 10px 12px;
+}
+
+.participantMetaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nameGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.participantName {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--app-text, #fbfaf4);
+}
+
+.remainderBadge {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: var(--app-radius-full, 9999px);
+  background: rgba(215, 255, 88, 0.12);
+  color: var(--acid, #d7ff58);
+  border: 1px solid rgba(215, 255, 88, 0.3);
+}
+
+.nonDrinkerBadge {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: var(--app-radius-full, 9999px);
+  background: rgba(168, 184, 237, 0.15);
+  color: var(--blue, #a8b8ed);
+  border: 1px solid rgba(168, 184, 237, 0.35);
+}
+
+.participantShare {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--acid, #d7ff58);
+}
+
+.barTrackWrapper {
+  width: 100%;
+  background: rgba(251, 250, 244, 0.04);
+  border-radius: 4px;
+  overflow: hidden;
+  height: 18px;
+  position: relative;
+}
+
+.stackedBarTrack {
+  height: 100%;
+  display: flex;
+  border-radius: 4px;
+  overflow: hidden;
+  transition: width 0.25s ease;
+}
+
+.barSegmentFood {
+  background-color: var(--blue, #a8b8ed);
+  height: 100%;
+  transition: width 0.2s ease;
+}
+
+.barSegmentAlcohol {
+  background-color: var(--coral, #ff7659);
+  height: 100%;
+  transition: width 0.2s ease;
+}
+
+.barSegmentTax {
+  background-color: var(--acid, #d7ff58);
+  height: 100%;
+  transition: width 0.2s ease;
+}
+
+.barSegmentService {
+  background-color: var(--mint, #dce7cf);
+  height: 100%;
+  transition: width 0.2s ease;
+}
+
+.breakdownDetails {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--app-text-muted, #9ba092);
+  flex-wrap: wrap;
+}
+
+.detailChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.assignedItemsList {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--app-border-subtle, rgba(251, 250, 244, 0.07));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.assignedItemText {
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--app-text-subtle, #6d7265);
+}
+
+.upiRow {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.upiPayLink {
+  min-height: var(--touch-min, 44px);
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--app-chip-bg, rgba(251, 250, 244, 0.06));
+  color: var(--acid, #d7ff58);
+  border: 1px solid var(--app-chip-border, rgba(251, 250, 244, 0.14));
+  border-radius: var(--app-radius-sm, 6px);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.upiPayLink:hover {
+  background-color: var(--app-chip-hover-bg, rgba(251, 250, 244, 0.12));
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   Stop Split Mode Card Styles
+   -------------------------------------------------------------------------- */
+
+.stopStopsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stopCard {
+  background: var(--app-surface-subtle, #121510);
+  border: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.07));
+  border-radius: var(--app-radius-sm, 6px);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stopCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stopCardName {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--app-text, #fbfaf4);
+}
+
+.stopCardAllocation {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--acid, #d7ff58);
+}
+
+.stopCardMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--app-text-muted, #9ba092);
+  flex-wrap: wrap;
+}
+
+.spilloverBadge {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: var(--app-radius-full, 9999px);
+  background: rgba(255, 118, 89, 0.15);
+  color: var(--coral, #ff7659);
+  border: 1px solid rgba(255, 118, 89, 0.35);
+}
+
+.rideHomeCard {
+  background: rgba(215, 255, 88, 0.06);
+  border: 1px dashed rgba(215, 255, 88, 0.3);
+  border-radius: var(--app-radius-sm, 6px);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--app-text, #fbfaf4);
+}
+
+.rideHomeAmount {
+  font-weight: 700;
+  color: var(--acid, #d7ff58);
+}

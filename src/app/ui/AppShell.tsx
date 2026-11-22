@@ -11,6 +11,7 @@ import { useMediaQuery } from './useMediaQuery';
 import { VenueList } from './VenueList';
 import { BudgetPlanner } from './BudgetPlanner';
 import { HopPlanner } from './HopPlanner';
+import { BillSplitter } from './BillSplitter';
 import { DryDayBanner } from './DryDayBanner';
 import { ThemeToggle } from './ThemeToggle';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -121,6 +122,11 @@ const DefaultTabContent: React.FC<{
               instant share links.
             </p>
           </div>
+          <BillSplitter
+            venues={venues}
+            dryDays={dryDays}
+            referenceDate={referenceDate}
+          />
         </div>
       );
   }
