@@ -18,9 +18,10 @@
  * - G12: Replaceable UI presentation architecture.
  */
 
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import type { Venue, DryDayItem } from '../../core/types';
 import { MOCK_VENUES } from '../../../fixtures';
+import { useAppStore } from '../state/store';
 import {
   planBudgetWithPresets,
   PRESET_PREFERENCES,
@@ -30,8 +31,10 @@ import {
   type PresetBudgetPlanOptions,
 } from '../../core/budgetPresets';
 import type { VenueBudgetPlan } from '../../core/budget';
+import type { SharedBudgetPlan } from '../../core/shareLink';
 import { BudgetControls } from './BudgetControls';
 import { ReceiptView } from './ReceiptView';
+import { ShareModal } from './ShareModal';
 import { formatInr } from './budgetFormatters';
 import styles from './BudgetPlanner.module.css';
 
@@ -66,15 +69,24 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
   className = '',
   'data-testid': testId = 'budget-planner',
 }) => {
+  const sharedBudgetOptions = useAppStore((state) => state.sharedBudgetOptions);
+  const activeZoneId = useAppStore((state) => state.activeZoneId);
+
   // 1. User Budget & Group State
-  const [amountInr, setAmountInr] = useState<number>(initialAmountInr);
+  const [amountInr, setAmountInr] = useState<number>(
+    sharedBudgetOptions?.totalBudgetInr ?? initialAmountInr
+  );
   const [mode, setMode] = useState<'total' | 'perPerson'>(
     initialMode === 'perPerson' ? 'perPerson' : 'total'
   );
-  const [people, setPeople] = useState<number>(initialPeople);
-  const [foodReservePct, setFoodReservePct] = useState<number>(initialFoodReservePct);
+  const [people, setPeople] = useState<number>(
+    sharedBudgetOptions?.people ?? initialPeople
+  );
+  const [foodReservePct, setFoodReservePct] = useState<number>(
+    sharedBudgetOptions?.foodReservePct ?? initialFoodReservePct
+  );
   const [serviceChargePercent, setServiceChargePercent] = useState<number>(
-    initialServiceChargePercent
+    sharedBudgetOptions?.serviceChargePercent ?? initialServiceChargePercent
   );
   const [selectedPresetId, setSelectedPresetId] = useState<PresetTierId | undefined>(
     undefined
@@ -84,8 +96,24 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
   );
   const [includeOpeningSoon, setIncludeOpeningSoon] = useState<boolean>(true);
   const [selectedVenueId, setSelectedVenueId] = useState<string | null>(
-    initialSelectedVenueId
+    sharedBudgetOptions?.venueId ?? initialSelectedVenueId
   );
+  const [isShareModalOpen, setIsShareModalOpen] = useState<boolean>(false);
+
+  // Sync state if shared budget options change in store
+  useEffect(() => {
+    if (sharedBudgetOptions) {
+      if (sharedBudgetOptions.totalBudgetInr) setAmountInr(sharedBudgetOptions.totalBudgetInr);
+      if (sharedBudgetOptions.people) setPeople(sharedBudgetOptions.people);
+      if (sharedBudgetOptions.foodReservePct !== undefined) {
+        setFoodReservePct(sharedBudgetOptions.foodReservePct);
+      }
+      if (sharedBudgetOptions.serviceChargePercent !== undefined) {
+        setServiceChargePercent(sharedBudgetOptions.serviceChargePercent);
+      }
+      if (sharedBudgetOptions.venueId) setSelectedVenueId(sharedBudgetOptions.venueId);
+    }
+  }, [sharedBudgetOptions]);
 
   // 2. Derive Category Preferences from Profile ID
   const preferences = useMemo(() => {
@@ -158,6 +186,20 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
     if (!activePlan) return null;
     return venues.find((v) => v.id === activePlan.venueId) ?? null;
   }, [activePlan, venues]);
+
+  // Derive SharedBudgetPlan for ShareModal
+  const currentBudgetPlan: SharedBudgetPlan | null = useMemo(() => {
+    if (!activePlan) return null;
+    return {
+      type: 'budget',
+      venueId: activePlan.venueId,
+      zoneId: activeZoneId ?? undefined,
+      totalBudgetInr: activePlan.totalBudgetInr,
+      people,
+      foodReservePct,
+      serviceChargePercent,
+    };
+  }, [activePlan, activeZoneId, people, foodReservePct, serviceChargePercent]);
 
   // Handle preset selection
   const handlePresetSelect = useCallback((tier: BudgetPresetTier) => {
@@ -290,9 +332,19 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
           plan={activePlan}
           resolvedBudget={resolvedBudget}
           venue={activeVenue}
+          onSharePlan={() => setIsShareModalOpen(true)}
           data-testid="planner-receipt-view"
         />
       )}
+
+      {/* Share Budget Plan Modal */}
+      <ShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        plan={currentBudgetPlan}
+        title="Share Budget Plan"
+        data-testid="budget-share-modal"
+      />
     </div>
   );
 };

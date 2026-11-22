@@ -36,6 +36,8 @@ export interface AppShellProps {
   dryDays?: DryDayItem[];
   referenceDate?: Date;
   venues?: Venue[];
+  planNotification?: string | null;
+  onDismissNotification?: () => void;
   className?: string;
   'data-testid'?: string;
 }
@@ -156,6 +158,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   dryDays,
   referenceDate,
   venues = MOCK_VENUES,
+  planNotification,
+  onDismissNotification,
   renderContent,
   className = '',
   'data-testid': testId = 'app-shell',
@@ -165,6 +169,15 @@ export const AppShell: React.FC<AppShellProps> = ({
   const storeSelectedVenueId = useAppStore((state) => state.selectedVenueId);
   const setStoreSelectedVenueId = useAppStore((state) => state.setSelectedVenueId);
   const hopVenueIds = useAppStore((state) => state.hopVenueIds);
+  const storePlanNotification = useAppStore((state) => state.planLoadNotification);
+  const clearPlanNotification = useAppStore((state) => state.clearPlanNotification);
+
+  const effectiveNotification =
+    planNotification !== undefined ? planNotification : storePlanNotification;
+  const handleDismissNotification = () => {
+    clearPlanNotification();
+    onDismissNotification?.();
+  };
 
   const hopStops = React.useMemo(() => {
     return hopVenueIds
@@ -304,6 +317,28 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Mobile Bottom Navigation (<640px) */}
       <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
+
+      {/* Plan Hydration Notification Toast */}
+      {effectiveNotification && (
+        <div
+          className={styles.planNotificationBanner}
+          role="status"
+          aria-live="polite"
+          data-testid="plan-load-notification"
+        >
+          <span className={styles.planNotificationText}>
+            ✓ {effectiveNotification}
+          </span>
+          <button
+            type="button"
+            className={styles.planNotificationClose}
+            onClick={handleDismissNotification}
+            aria-label="Dismiss notification"
+          >
+            ✕
+          </button>
+        </div>
+      )}
     </div>
   );
 };

@@ -38,5 +38,6 @@ export * from './HopPlanner';
 export * from './splitFormatters';
 export * from './SplitSummary';
 export * from './BillSplitter';
+export * from './ShareModal';
 export * from './AppShell';
 export * from './AppContainer';

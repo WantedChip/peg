@@ -8,6 +8,12 @@ import Terms from './pages/Terms';
 import Legal from './pages/Legal';
 import NotFound from './pages/NotFound';
 import { AppContainer } from './app/ui/AppContainer';
+import { syncPlanFromHash } from './app/hooks/usePlanHashSync';
+
+// Detect and synchronize #plan= hash parameter into state on initial browser execution
+if (typeof window !== 'undefined') {
+  syncPlanFromHash(undefined, { clearHashOnInvalid: true });
+}
 
 export const App: React.FC = () => {
   return (

@@ -111,6 +111,17 @@ describe('AppShell responsive coordinator specifications & rendering', () => {
     expect(html).toContain('Republic Day (National Holiday)');
     expect(html).toContain('Dry day: licensed venues closed');
   });
+
+  it('renders plan load notification toast when plan notification is present', () => {
+    const htmlWithProp = renderToStaticMarkup(
+      <AppShell planNotification="Loaded 3-stop pub crawl itinerary" />
+    );
+    expect(htmlWithProp).toContain('data-testid="plan-load-notification"');
+    expect(htmlWithProp).toContain('Loaded 3-stop pub crawl itinerary');
+
+    const htmlWithoutProp = renderToStaticMarkup(<AppShell planNotification={null} />);
+    expect(htmlWithoutProp).not.toContain('data-testid="plan-load-notification"');
+  });
 });
 
 describe('AppShell CSS styling and responsive layout rules', () => {

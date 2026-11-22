@@ -37,6 +37,7 @@ export interface SplitSummaryProps {
   payeeName?: string;
   venueName?: string;
   onCopySuccess?: (text: string) => void;
+  onSharePlan?: () => void;
   className?: string;
   'data-testid'?: string;
 }
@@ -49,6 +50,7 @@ export const SplitSummary: React.FC<SplitSummaryProps> = ({
   payeeName,
   venueName,
   onCopySuccess,
+  onSharePlan,
   className = '',
   'data-testid': testId = 'split-summary',
 }) => {
@@ -153,15 +155,28 @@ export const SplitSummary: React.FC<SplitSummaryProps> = ({
               </span>
             )}
           </div>
-          <button
-            type="button"
-            className={`${styles.copyBtn} ${isCopied ? styles.copyBtnCopied : ''}`.trim()}
-            onClick={handleCopyBreakdown}
-            aria-label="Copy crawl budget plan"
-            data-testid="copy-breakdown-btn"
-          >
-            {isCopied ? '✓ Copied!' : '📋 Copy Plan'}
-          </button>
+          <div className={styles.buttonGroup}>
+            {onSharePlan && (
+              <button
+                type="button"
+                className={styles.shareBtn}
+                onClick={onSharePlan}
+                aria-label="Share pub crawl budget plan link"
+                data-testid="share-stop-plan-btn"
+              >
+                <span aria-hidden="true">🔗</span> Share Link
+              </button>
+            )}
+            <button
+              type="button"
+              className={`${styles.copyBtn} ${isCopied ? styles.copyBtnCopied : ''}`.trim()}
+              onClick={handleCopyBreakdown}
+              aria-label="Copy crawl budget plan"
+              data-testid="copy-breakdown-btn"
+            >
+              {isCopied ? '✓ Copied!' : '📋 Copy Plan'}
+            </button>
+          </div>
         </div>
 
         <div className={styles.totalSection}>
@@ -278,15 +293,28 @@ export const SplitSummary: React.FC<SplitSummaryProps> = ({
             </span>
           )}
         </div>
-        <button
-          type="button"
-          className={`${styles.copyBtn} ${isCopied ? styles.copyBtnCopied : ''}`.trim()}
-          onClick={handleCopyBreakdown}
-          aria-label="Copy bill split breakdown to clipboard"
-          data-testid="copy-breakdown-btn"
-        >
-          {isCopied ? '✓ Copied!' : '📋 Copy Breakdown'}
-        </button>
+        <div className={styles.buttonGroup}>
+          {onSharePlan && (
+            <button
+              type="button"
+              className={styles.shareBtn}
+              onClick={onSharePlan}
+              aria-label="Share bill split breakdown link"
+              data-testid="share-split-link-btn"
+            >
+              <span aria-hidden="true">🔗</span> Share Link
+            </button>
+          )}
+          <button
+            type="button"
+            className={`${styles.copyBtn} ${isCopied ? styles.copyBtnCopied : ''}`.trim()}
+            onClick={handleCopyBreakdown}
+            aria-label="Copy bill split breakdown to clipboard"
+            data-testid="copy-breakdown-btn"
+          >
+            {isCopied ? '✓ Copied!' : '📋 Copy Breakdown'}
+          </button>
+        </div>
       </div>
 
       {/* 2. Grand Total Figure */}

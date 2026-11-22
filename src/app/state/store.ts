@@ -18,6 +18,11 @@ import {
   getHopPresetById,
 } from '../../core/hopPresets';
 import type { TravelMode } from '../../core/hop';
+import type {
+  SharedPlan,
+  SharedBudgetPlan,
+  SharedSplitPlan,
+} from '../../core/shareLink';
 
 export interface AppState {
   // Selection and navigation state
@@ -35,6 +40,12 @@ export interface AppState {
   selectedHopPresetId: string | null;
   hopTravelMode: TravelMode;
   hopDwellMinutes: number;
+
+  // Shared plan state (v0.7.3)
+  sharedBudgetOptions: SharedBudgetPlan | null;
+  sharedSplitOptions: SharedSplitPlan | null;
+  lastLoadedPlan: SharedPlan | null;
+  planLoadNotification: string | null;
 
   // Actions
   setSelectedVenueId: (id: string | null) => void;
@@ -56,6 +67,10 @@ export interface AppState {
   setHopTravelMode: (mode: TravelMode) => void;
   setHopDwellMinutes: (minutes: number) => void;
   loadHopPreset: (presetOrId: HopPreset | string) => void;
+
+  // Shared plan actions (v0.7.3)
+  loadSharedPlan: (plan: SharedPlan) => boolean;
+  clearPlanNotification: () => void;
 }
 
 export const initialAppState = {
@@ -69,6 +84,10 @@ export const initialAppState = {
   selectedHopPresetId: null as string | null,
   hopTravelMode: 'walk' as TravelMode,
   hopDwellMinutes: 60,
+  sharedBudgetOptions: null as SharedBudgetPlan | null,
+  sharedSplitOptions: null as SharedSplitPlan | null,
+  lastLoadedPlan: null as SharedPlan | null,
+  planLoadNotification: null as string | null,
 };
 
 export const useAppStore = create<AppState>()((set) => ({
@@ -136,6 +155,50 @@ export const useAppStore = create<AppState>()((set) => ({
       hopDwellMinutes: preset.defaultDwellMinutes,
     });
   },
+
+  loadSharedPlan: (plan: SharedPlan): boolean => {
+    if (!plan || !plan.type) return false;
+
+    if (plan.type === 'hop') {
+      set({
+        activeTab: 'hop',
+        hopVenueIds: [...plan.venueIds],
+        activeZoneId: plan.zoneId ?? null,
+        hopTravelMode: plan.travelMode ?? 'walk',
+        hopDwellMinutes: plan.dwellMinutes ?? 60,
+        selectedHopPresetId: plan.presetId ?? null,
+        lastLoadedPlan: plan,
+        planLoadNotification: `Loaded ${plan.venueIds.length}-stop pub crawl itinerary`,
+      });
+      return true;
+    }
+
+    if (plan.type === 'budget') {
+      set({
+        activeTab: 'budget',
+        selectedVenueId: plan.venueId ?? null,
+        activeZoneId: plan.zoneId ?? null,
+        sharedBudgetOptions: { ...plan },
+        lastLoadedPlan: plan,
+        planLoadNotification: `Loaded ₹${plan.totalBudgetInr} budget knapsack plan`,
+      });
+      return true;
+    }
+
+    if (plan.type === 'split') {
+      set({
+        activeTab: 'split',
+        sharedSplitOptions: { ...plan },
+        lastLoadedPlan: plan,
+        planLoadNotification: 'Loaded fair-share bill split plan',
+      });
+      return true;
+    }
+
+    return false;
+  },
+
+  clearPlanNotification: () => set({ planLoadNotification: null }),
 }));
 
 export default useAppStore;

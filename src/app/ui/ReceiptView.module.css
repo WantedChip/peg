@@ -354,6 +354,31 @@
   display: flex;
   gap: 10px;
   margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.sharePlanBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  min-height: var(--touch-min, 44px);
+  background: rgba(251, 250, 244, 0.08);
+  color: var(--app-text, #fbfaf4);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.14));
+  border-radius: var(--app-radius-md, 12px);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+  white-space: nowrap;
+}
+
+.sharePlanBtn:hover {
+  background: rgba(251, 250, 244, 0.14);
+  border-color: var(--app-border-strong, rgba(251, 250, 244, 0.28));
 }
 
 .copyPlanBtn {

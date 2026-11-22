@@ -1,0 +1,294 @@
+/**
+ * src/app/ui/ShareModal.module.css
+ *
+ * Design system tokens and styles for the Share Link & QR Code modal.
+ * Uses tokens from src/styles/tokens.css and src/app/ui/theme.css.
+ */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--app-z-modal, 50);
+  background: rgba(13, 15, 12, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+  animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.dialog {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  background: var(--app-surface, #171b15);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-lg, 20px);
+  padding: 24px;
+  color: var(--app-text, #fbfaf4);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  outline: none;
+  animation: scaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.96) translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.titleArea {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--app-text, #fbfaf4);
+}
+
+.badgeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pillBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: var(--app-chip-bg, rgba(251, 250, 244, 0.06));
+  color: var(--app-chip-text, #e7e4d8);
+  border: 1px solid var(--app-chip-border, rgba(251, 250, 244, 0.14));
+}
+
+.acidBadge {
+  background: rgba(215, 255, 88, 0.12);
+  color: var(--acid, #d7ff58);
+  border-color: rgba(215, 255, 88, 0.3);
+}
+
+.closeButton {
+  min-width: var(--touch-min, 44px);
+  min-height: var(--touch-min, 44px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: 50%;
+  color: var(--app-text-muted, #9ba092);
+  font-size: 1.125rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.closeButton:hover,
+.closeButton:focus-visible {
+  color: var(--app-text, #fbfaf4);
+  border-color: var(--app-border-strong, rgba(251, 250, 244, 0.24));
+  background: rgba(251, 250, 244, 0.06);
+  outline: none;
+}
+
+/* Link Box */
+.linkSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.linkLabel {
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--app-text-muted, #9ba092);
+  letter-spacing: 0.01em;
+}
+
+.urlInputGroup {
+  display: flex;
+  gap: 8px;
+}
+
+.urlInput {
+  flex: 1;
+  min-height: var(--touch-min, 44px);
+  padding: 0 12px;
+  background: var(--app-surface-subtle, #121510);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+  color: var(--app-text, #fbfaf4);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  outline: none;
+  cursor: text;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: all;
+  transition: border-color 0.15s ease;
+}
+
+.urlInput:focus {
+  border-color: var(--acid, #d7ff58);
+}
+
+.copyButton {
+  min-height: var(--touch-min, 44px);
+  min-width: 104px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--app-radius-md, 12px);
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
+  border: 1px solid var(--acid-dark, #a7d529);
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.copyButton:hover:not(:disabled) {
+  background: #e3ff7a;
+  transform: translateY(-1px);
+}
+
+.copyButton:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.copyButtonCopied {
+  background: #34c759;
+  border-color: #2da84a;
+  color: #ffffff;
+}
+
+/* Actions Row */
+.actionsRow {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.nativeShareButton {
+  width: 100%;
+  min-height: var(--touch-min, 44px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  background: rgba(251, 250, 244, 0.08);
+  color: var(--app-text, #fbfaf4);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.nativeShareButton:hover {
+  background: rgba(251, 250, 244, 0.14);
+  border-color: var(--app-border-strong, rgba(251, 250, 244, 0.24));
+}
+
+/* QR Code Section */
+.qrSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 16px;
+  background: var(--app-surface-subtle, #121510);
+  border: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.07));
+  border-radius: var(--app-radius-md, 12px);
+}
+
+.qrWrapper {
+  display: inline-flex;
+  padding: 12px;
+  background: #ffffff;
+  border-radius: var(--app-radius-md, 12px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  margin-bottom: 12px;
+}
+
+.qrWrapper svg {
+  display: block;
+}
+
+.qrCaption {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  color: var(--app-text-muted, #9ba092);
+}
+
+.privacyNote {
+  margin: 8px 0 0;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  color: var(--app-text-subtle, #6d7265);
+}
+
+/* Screen reader utility */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

@@ -238,4 +238,81 @@ describe('Zustand AppState Store', () => {
       expect(useAppStore.getState().hopVenueIds).toEqual(['existing_v1']);
     });
   });
+
+  describe('Shared plan state loading (v0.7.3)', () => {
+    it('loads a hop plan into store and sets activeTab to hop', () => {
+      const store = useAppStore.getState();
+
+      const success = store.loadSharedPlan({
+        type: 'hop',
+        venueIds: ['v_subko', 'v_effingut'],
+        zoneId: 'bandra-west',
+        travelMode: 'cab',
+        dwellMinutes: 75,
+      });
+
+      expect(success).toBe(true);
+      const state = useAppStore.getState();
+      expect(state.activeTab).toBe('hop');
+      expect(state.hopVenueIds).toEqual(['v_subko', 'v_effingut']);
+      expect(state.activeZoneId).toBe('bandra-west');
+      expect(state.hopTravelMode).toBe('cab');
+      expect(state.hopDwellMinutes).toBe(75);
+      expect(state.planLoadNotification).toContain('Loaded 2-stop pub crawl itinerary');
+    });
+
+    it('loads a budget plan into store and sets activeTab to budget', () => {
+      const store = useAppStore.getState();
+
+      const success = store.loadSharedPlan({
+        type: 'budget',
+        venueId: 'v_toit',
+        zoneId: 'lower-parel',
+        totalBudgetInr: 4000,
+        people: 4,
+      });
+
+      expect(success).toBe(true);
+      const state = useAppStore.getState();
+      expect(state.activeTab).toBe('budget');
+      expect(state.selectedVenueId).toBe('v_toit');
+      expect(state.activeZoneId).toBe('lower-parel');
+      expect(state.sharedBudgetOptions?.totalBudgetInr).toBe(4000);
+      expect(state.planLoadNotification).toContain('Loaded ₹4000 budget knapsack plan');
+    });
+
+    it('loads a split plan into store and sets activeTab to split', () => {
+      const store = useAppStore.getState();
+
+      const success = store.loadSharedPlan({
+        type: 'split',
+        splitMode: 'itemized',
+        totalBillInr: 3500,
+        peopleCount: 3,
+      });
+
+      expect(success).toBe(true);
+      const state = useAppStore.getState();
+      expect(state.activeTab).toBe('split');
+      expect(state.sharedSplitOptions?.splitMode).toBe('itemized');
+      expect(state.planLoadNotification).toContain('Loaded fair-share bill split plan');
+    });
+
+    it('returns false for invalid plan', () => {
+      const store = useAppStore.getState();
+      // @ts-expect-error Testing invalid runtime input
+      expect(store.loadSharedPlan(null)).toBe(false);
+      // @ts-expect-error Testing invalid runtime input
+      expect(store.loadSharedPlan({})).toBe(false);
+    });
+
+    it('clears plan notification via clearPlanNotification', () => {
+      const store = useAppStore.getState();
+      store.loadSharedPlan({ type: 'hop', venueIds: ['v1'] });
+      expect(useAppStore.getState().planLoadNotification).not.toBeNull();
+
+      store.clearPlanNotification();
+      expect(useAppStore.getState().planLoadNotification).toBeNull();
+    });
+  });
 });

@@ -27,6 +27,39 @@
   flex-wrap: wrap;
 }
 
+.buttonGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shareBtn {
+  min-height: var(--touch-min, 44px);
+  min-width: var(--touch-min, 44px);
+  padding: 0 14px;
+  background-color: rgba(251, 250, 244, 0.08);
+  color: var(--app-text, #fbfaf4);
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.14));
+  border-radius: var(--app-radius-md, 12px);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.shareBtn:hover {
+  background-color: rgba(251, 250, 244, 0.14);
+  border-color: var(--app-border-strong, rgba(251, 250, 244, 0.28));
+}
+
 .badgeRow {
   display: flex;
   align-items: center;

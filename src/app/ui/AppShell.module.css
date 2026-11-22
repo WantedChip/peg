@@ -139,6 +139,60 @@
   display: none;
 }
 
+/* Plan Hydration Notification Toast */
+.planNotificationBanner {
+  position: fixed;
+  top: calc(var(--safe-area-top, 0px) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--app-z-toast, 100);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--app-surface-elevated, #22281e);
+  color: var(--acid, #d7ff58);
+  border: 1px solid var(--app-border-strong, rgba(215, 255, 88, 0.4));
+  border-radius: var(--app-radius-full, 9999px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  animation: slideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideDown {
+  from {
+    transform: translate(-50%, -12px);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+
+.planNotificationText {
+  white-space: nowrap;
+}
+
+.planNotificationClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--app-text-muted, #9ba092);
+  cursor: pointer;
+  padding: 2px 4px;
+  font-size: 0.875rem;
+  transition: color 0.15s ease;
+}
+
+.planNotificationClose:hover {
+  color: var(--app-text, #fbfaf4);
+}
+
 /* Mobile Layout Overrides (<640px) */
 @media (max-width: 639.98px) {
   .appShell {

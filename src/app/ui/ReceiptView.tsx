@@ -37,6 +37,7 @@ export interface ReceiptViewProps {
   resolvedBudget: ResolvedBudgetParameters;
   venue?: Venue | null;
   onCopySuccess?: () => void;
+  onSharePlan?: () => void;
   className?: string;
   'data-testid'?: string;
 }
@@ -46,6 +47,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({
   resolvedBudget,
   venue,
   onCopySuccess,
+  onSharePlan,
   className = '',
   'data-testid': testId = 'receipt-view',
 }) => {
@@ -337,8 +339,20 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({
         </div>
       )}
 
-      {/* 6. Copy Plan Button (DoD 3) */}
+      {/* 6. Action Buttons: Share Link & Copy Plan */}
       <footer className={styles.actionsRow}>
+        {onSharePlan && (
+          <button
+            type="button"
+            onClick={onSharePlan}
+            className={styles.sharePlanBtn}
+            data-testid="share-plan-link-btn"
+            aria-label="Share budget plan link and QR code"
+          >
+            <span aria-hidden="true">🔗</span>
+            <span>Share Link</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={handleCopyPlan}

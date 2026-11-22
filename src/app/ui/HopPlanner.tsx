@@ -41,7 +41,9 @@ import {
   buildGoogleMapsDirUrl,
   buildRideHomeHint,
 } from '../../core/mapsUrl';
+import { type SharedHopPlan } from '../../core/shareLink';
 import { HopTimeline } from './HopTimeline';
+import { ShareModal } from './ShareModal';
 import styles from './HopPlanner.module.css';
 
 export interface HopPlannerProps {
@@ -95,11 +97,24 @@ export const HopPlanner: React.FC<HopPlannerProps> = ({
   const [localDwellMinutes, setLocalDwellMinutes] = useState<number | null>(
     initialDwellMinutes ?? null
   );
+  const [isShareModalOpen, setIsShareModalOpen] = useState<boolean>(false);
 
   const hopVenueIds = localVenueIds ?? storeVenueIds;
   const selectedPresetId = localPresetId ?? storePresetId;
   const travelMode = localTravelMode ?? storeTravelMode;
   const dwellMinutes = localDwellMinutes ?? storeDwellMinutes;
+
+  const currentHopPlan: SharedHopPlan = useMemo(
+    () => ({
+      type: 'hop',
+      venueIds: [...hopVenueIds],
+      zoneId: activeZoneId ?? undefined,
+      travelMode,
+      dwellMinutes,
+      presetId: selectedPresetId ?? undefined,
+    }),
+    [hopVenueIds, activeZoneId, travelMode, dwellMinutes, selectedPresetId]
+  );
 
   const setHopVenueIds = useCallback(
     (ids: string[]) => {
@@ -512,6 +527,17 @@ export const HopPlanner: React.FC<HopPlannerProps> = ({
 
           <button
             type="button"
+            className={styles.actionButton}
+            onClick={() => setIsShareModalOpen(true)}
+            disabled={hopVenueIds.length === 0}
+            aria-label="Share crawl itinerary link"
+            data-testid="share-crawl-btn"
+          >
+            <span aria-hidden="true">🔗</span> Share Crawl
+          </button>
+
+          <button
+            type="button"
             className={`${styles.actionButton} ${styles.clearButton}`}
             onClick={handleClearCrawl}
             disabled={hopVenueIds.length === 0}
@@ -621,6 +647,15 @@ export const HopPlanner: React.FC<HopPlannerProps> = ({
           </div>
         </div>
       )}
+
+      {/* Share Crawl Modal */}
+      <ShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        plan={currentHopPlan}
+        title="Share Pub Crawl"
+        data-testid="hop-share-modal"
+      />
     </div>
   );
 };

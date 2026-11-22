@@ -19,9 +19,10 @@
  * - G12: Replaceable UI presentation architecture.
  */
 
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import type { Venue, DryDayItem, TaxProfile } from '../../core/types';
 import { MOCK_VENUES } from '../../../fixtures';
+import { useAppStore } from '../state/store';
 import {
   splitBillEqual,
   splitBillItemized,
@@ -35,7 +36,9 @@ import {
   type StopVenueLike,
 } from '../../core/stopSplit';
 import { isAlcoholCategory } from '../../core/tax';
+import type { SharedSplitPlan } from '../../core/shareLink';
 import { SplitSummary } from './SplitSummary';
+import { ShareModal } from './ShareModal';
 import { formatInr } from './budgetFormatters';
 import styles from './BillSplitter.module.css';
 
@@ -112,24 +115,55 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
   className = '',
   'data-testid': testId = 'bill-splitter',
 }) => {
+  const sharedSplitOptions = useAppStore((state) => state.sharedSplitOptions);
+
   // 1. Navigation Tab State
-  const [activeTab, setActiveTab] = useState<SplitterTab>(initialTab);
+  const [activeTab, setActiveTab] = useState<SplitterTab>(
+    sharedSplitOptions?.splitMode ?? initialTab
+  );
 
   // 2. Shared Participant State
-  const [participants, setParticipants] = useState<string[]>(initialParticipants);
+  const [participants, setParticipants] = useState<string[]>(
+    sharedSplitOptions?.participantNames ?? initialParticipants
+  );
   const [newParticipantName, setNewParticipantName] = useState<string>('');
-  const [payeeUpiId, setPayeeUpiId] = useState<string>(initialPayeeUpiId);
+  const [payeeUpiId, setPayeeUpiId] = useState<string>(
+    sharedSplitOptions?.payeeUpiId ?? initialPayeeUpiId
+  );
   const [payeeName] = useState<string>(initialPayeeName);
 
   // 3. Equal Split State
-  const [equalTotalBillInr, setEqualTotalBillInr] = useState<number>(initialTotalBillInr);
-  const [equalTaxProfile, setEqualTaxProfile] = useState<TaxProfile>('standalone');
-  const [equalServiceChargePct, setEqualServiceChargePct] = useState<number>(0);
+  const [equalTotalBillInr, setEqualTotalBillInr] = useState<number>(
+    sharedSplitOptions?.totalBillInr ?? initialTotalBillInr
+  );
+  const [equalTaxProfile, setEqualTaxProfile] = useState<TaxProfile>(
+    sharedSplitOptions?.taxProfile ?? 'standalone'
+  );
+  const [equalServiceChargePct, setEqualServiceChargePct] = useState<number>(
+    sharedSplitOptions?.serviceChargePercent ?? 0
+  );
 
   // 4. Itemized Split State
-  const [items, setItems] = useState<BillItem[]>(SAMPLE_ITEMS);
-  const [itemizedTaxProfile, setItemizedTaxProfile] = useState<TaxProfile>('standalone');
-  const [itemizedServiceChargePct, setItemizedServiceChargePct] = useState<number>(0);
+  const [items, setItems] = useState<BillItem[]>(() => {
+    if (sharedSplitOptions?.items && sharedSplitOptions.items.length > 0) {
+      return sharedSplitOptions.items.map((it, idx) => ({
+        id: `item-shared-${idx}`,
+        name: it.name,
+        priceInr: it.priceInr,
+        quantity: it.quantity,
+        category: it.category ?? 'beer',
+        assignedTo: it.assignedTo ?? [],
+        isShared: it.isShared ?? true,
+      }));
+    }
+    return SAMPLE_ITEMS;
+  });
+  const [itemizedTaxProfile, setItemizedTaxProfile] = useState<TaxProfile>(
+    sharedSplitOptions?.taxProfile ?? 'standalone'
+  );
+  const [itemizedServiceChargePct, setItemizedServiceChargePct] = useState<number>(
+    sharedSplitOptions?.serviceChargePercent ?? 0
+  );
   const [printedBillOverride, setPrintedBillOverride] = useState<string>('');
 
   // Item Form State
@@ -141,16 +175,62 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
   const [newItemIsShared, setNewItemIsShared] = useState<boolean>(true);
 
   // 5. Stop Split State
-  const [crawlBudgetInr, setCrawlBudgetInr] = useState<number>(6000);
-  const [crawlPeople, setCrawlPeople] = useState<number>(3);
+  const [crawlBudgetInr, setCrawlBudgetInr] = useState<number>(
+    sharedSplitOptions?.crawlBudgetInr ?? 6000
+  );
+  const [crawlPeople, setCrawlPeople] = useState<number>(
+    sharedSplitOptions?.peopleCount ?? 3
+  );
   const [crawlCategory, setCrawlCategory] = useState<string>('all');
   const [crawlFoodReservePct, setCrawlFoodReservePct] = useState<number>(0);
   const [selectedStopVenueIds, setSelectedStopVenueIds] = useState<string[]>(() => {
+    if (sharedSplitOptions?.stopVenueIds && sharedSplitOptions.stopVenueIds.length > 0) {
+      return [...sharedSplitOptions.stopVenueIds];
+    }
     return venues.slice(0, 3).map((v) => v.id);
   });
   const [candidateStopVenueId, setCandidateStopVenueId] = useState<string>(
     venues[0]?.id ?? ''
   );
+  const [isShareModalOpen, setIsShareModalOpen] = useState<boolean>(false);
+
+  // Sync state if shared split options update in store
+  useEffect(() => {
+    if (sharedSplitOptions) {
+      if (sharedSplitOptions.splitMode) setActiveTab(sharedSplitOptions.splitMode);
+      if (sharedSplitOptions.participantNames) setParticipants([...sharedSplitOptions.participantNames]);
+      if (sharedSplitOptions.totalBillInr) setEqualTotalBillInr(sharedSplitOptions.totalBillInr);
+      if (sharedSplitOptions.crawlBudgetInr) setCrawlBudgetInr(sharedSplitOptions.crawlBudgetInr);
+      if (sharedSplitOptions.peopleCount) setCrawlPeople(sharedSplitOptions.peopleCount);
+      if (sharedSplitOptions.taxProfile) {
+        setEqualTaxProfile(sharedSplitOptions.taxProfile);
+        setItemizedTaxProfile(sharedSplitOptions.taxProfile);
+      }
+      if (sharedSplitOptions.serviceChargePercent !== undefined) {
+        setEqualServiceChargePct(sharedSplitOptions.serviceChargePercent);
+        setItemizedServiceChargePct(sharedSplitOptions.serviceChargePercent);
+      }
+      if (sharedSplitOptions.payeeUpiId !== undefined) {
+        setPayeeUpiId(sharedSplitOptions.payeeUpiId ?? '');
+      }
+      if (sharedSplitOptions.items && sharedSplitOptions.items.length > 0) {
+        setItems(
+          sharedSplitOptions.items.map((it, idx) => ({
+            id: `item-shared-${idx}`,
+            name: it.name,
+            priceInr: it.priceInr,
+            quantity: it.quantity,
+            category: it.category ?? 'beer',
+            assignedTo: it.assignedTo ?? [],
+            isShared: it.isShared ?? true,
+          }))
+        );
+      }
+      if (sharedSplitOptions.stopVenueIds && sharedSplitOptions.stopVenueIds.length > 0) {
+        setSelectedStopVenueIds([...sharedSplitOptions.stopVenueIds]);
+      }
+    }
+  }, [sharedSplitOptions]);
 
   // -------------------------------------------------------------------------
   // Participant Actions
@@ -350,6 +430,64 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
     venues,
     dryDays,
     referenceDate,
+  ]);
+
+  const currentSplitPlan: SharedSplitPlan = useMemo(() => {
+    if (activeTab === 'itemized') {
+      return {
+        type: 'split',
+        splitMode: 'itemized',
+        totalBillInr: itemizedSplitResult.totalBillInr,
+        peopleCount: participants.length,
+        participantNames: [...participants],
+        taxProfile: itemizedTaxProfile,
+        serviceChargePercent: itemizedServiceChargePct,
+        payeeUpiId: payeeUpiId.trim() || undefined,
+        items: items.map((it) => ({
+          name: it.name,
+          priceInr: it.priceInr,
+          quantity: it.quantity ?? 1,
+          category: it.category,
+          assignedTo: it.assignedTo,
+          isShared: it.isShared,
+        })),
+      };
+    }
+
+    if (activeTab === 'stop') {
+      return {
+        type: 'split',
+        splitMode: 'stop',
+        crawlBudgetInr,
+        peopleCount: crawlPeople,
+        stopVenueIds: [...selectedStopVenueIds],
+      };
+    }
+
+    return {
+      type: 'split',
+      splitMode: 'equal',
+      totalBillInr: equalTotalBillInr,
+      peopleCount: participants.length,
+      participantNames: [...participants],
+      taxProfile: equalTaxProfile,
+      serviceChargePercent: equalServiceChargePct,
+      payeeUpiId: payeeUpiId.trim() || undefined,
+    };
+  }, [
+    activeTab,
+    equalTotalBillInr,
+    itemizedSplitResult.totalBillInr,
+    participants,
+    equalTaxProfile,
+    equalServiceChargePct,
+    itemizedTaxProfile,
+    itemizedServiceChargePct,
+    payeeUpiId,
+    items,
+    crawlBudgetInr,
+    crawlPeople,
+    selectedStopVenueIds,
   ]);
 
   return (
@@ -595,6 +733,7 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
             result={equalSplitResult}
             payeeUpiId={payeeUpiId}
             payeeName={payeeName}
+            onSharePlan={() => setIsShareModalOpen(true)}
             data-testid="equal-split-summary"
           />
         </div>
@@ -911,6 +1050,7 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
             result={itemizedSplitResult}
             payeeUpiId={payeeUpiId}
             payeeName={payeeName}
+            onSharePlan={() => setIsShareModalOpen(true)}
             data-testid="itemized-split-summary"
           />
         </div>
@@ -1092,10 +1232,20 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
           <SplitSummary
             stopResult={stopSplitResult}
             peopleCount={crawlPeople}
+            onSharePlan={() => setIsShareModalOpen(true)}
             data-testid="stop-split-summary"
           />
         </div>
       )}
+
+      {/* Share Split Plan Modal */}
+      <ShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        plan={currentSplitPlan}
+        title="Share Bill Split"
+        data-testid="split-share-modal"
+      />
     </div>
   );
 };
