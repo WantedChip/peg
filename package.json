@@ -13,7 +13,9 @@
     "worker:dev": "wrangler dev",
     "db:migrate:local": "wrangler d1 migrations apply peg --local",
     "db:seed:local": "npm run db:migrate:local && node scripts/runner.js vite-node --script scripts/seed-local-d1.ts --execute",
-    "pipeline:seed": "node scripts/runner.js vite-node --script pipeline/seed.ts --execute"
+    "pipeline:seed": "node scripts/runner.js vite-node --script pipeline/seed.ts --execute",
+    "pipeline:extract": "node scripts/runner.js vite-node --script pipeline/extract.ts --execute",
+    "pipeline:verify": "node scripts/runner.js vite-node --script pipeline/verify.ts --execute"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",
