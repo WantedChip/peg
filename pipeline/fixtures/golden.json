@@ -1,0 +1,1870 @@
+[
+  {
+    "id": "mock_v_bandra_craft_taproom",
+    "name": "Mock Bandra Craft Taproom (Test)",
+    "zone_id": "bandra",
+    "osm_type": "node",
+    "osm_id": 990001,
+    "address": "Plot 101, Mock Hill Road, Bandra West, Mumbai 400050",
+    "tax_profile": "standalone",
+    "cost_for_two_inr": 1600,
+    "verified_at": "2026-11-20T12:00:00.000Z",
+    "verified_by": "soham",
+    "evidence": {
+      "kind": "bill_photo",
+      "ref": "dataset/raw/bills/2026-11_bandra_bandra_craft_taproom_bill.jpg",
+      "snippet": "Hand-verified bill: 5% GST food, 10% VAT alcohol. Calibrated tax profile: standalone.",
+      "captured_at": "2026-11-20T12:00:00.000Z",
+      "source_type": "venue_official"
+    },
+    "hours": [
+      {
+        "dow": 0,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_craft_taproom",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 0 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 1,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_craft_taproom",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 1 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 2,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_craft_taproom",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 2 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 3,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_craft_taproom",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 3 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 4,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_craft_taproom",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 4 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 5,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_craft_taproom",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 5 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 6,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_craft_taproom",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 6 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ],
+    "menu": [
+      {
+        "name": "Mock Bandra Blonde Ale Pint",
+        "category": "beer",
+        "brand": "Mock Brew Co",
+        "serving": "pint",
+        "volume_ml": 473,
+        "price_inr": 350,
+        "price_includes_tax": false,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_craft_taproom_menu.jpg",
+          "snippet": "Printed menu line: Mock Bandra Blonde Ale Pint (pint 473ml) - Rs. 350",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Malabar Stout Pint",
+        "category": "beer",
+        "brand": "Mock Brew Co",
+        "serving": "pint",
+        "volume_ml": 473,
+        "price_inr": 380,
+        "price_includes_tax": false,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_craft_taproom_menu.jpg",
+          "snippet": "Printed menu line: Mock Malabar Stout Pint (pint 473ml) - Rs. 380",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Single Malt 12YO Peg",
+        "category": "whisky",
+        "brand": "Mock Malt",
+        "serving": "peg30",
+        "volume_ml": 30,
+        "price_inr": 550,
+        "price_includes_tax": false,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_craft_taproom_menu.jpg",
+          "snippet": "Printed menu line: Mock Single Malt 12YO Peg (peg30 30ml) - Rs. 550",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Smoked Kokum Highball",
+        "category": "cocktail",
+        "brand": null,
+        "serving": "glass",
+        "volume_ml": 250,
+        "price_inr": 450,
+        "price_includes_tax": false,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_craft_taproom_menu.jpg",
+          "snippet": "Printed menu line: Mock Smoked Kokum Highball (glass 250ml) - Rs. 450",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Truffle Fries",
+        "category": "food",
+        "brand": null,
+        "serving": "item",
+        "volume_ml": null,
+        "price_inr": 250,
+        "price_includes_tax": false,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_craft_taproom_menu.jpg",
+          "snippet": "Printed menu line: Mock Truffle Fries (item ) - Rs. 250",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ]
+  },
+  {
+    "id": "mock_v_bandra_dive_corner",
+    "name": "Mock Bandra Dive Corner (Test)",
+    "zone_id": "bandra",
+    "osm_type": "node",
+    "osm_id": 990002,
+    "address": "Shop 4, Mock Bandra Bazar Road, Bandra West, Mumbai 400050",
+    "tax_profile": "standalone",
+    "cost_for_two_inr": 800,
+    "verified_at": "2026-11-20T12:00:00.000Z",
+    "verified_by": "soham",
+    "evidence": {
+      "kind": "bill_photo",
+      "ref": "dataset/raw/bills/2026-11_bandra_bandra_dive_corner_bill.jpg",
+      "snippet": "Hand-verified bill: 5% GST food, 10% VAT alcohol. Calibrated tax profile: standalone.",
+      "captured_at": "2026-11-20T12:00:00.000Z",
+      "source_type": "venue_official"
+    },
+    "hours": [
+      {
+        "dow": 0,
+        "open_min": 660,
+        "close_min": 1440,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_dive_corner",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 0 660-1440",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 1,
+        "open_min": 660,
+        "close_min": 1440,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_dive_corner",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 1 660-1440",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 2,
+        "open_min": 660,
+        "close_min": 1440,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_dive_corner",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 2 660-1440",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 3,
+        "open_min": 660,
+        "close_min": 1440,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_dive_corner",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 3 660-1440",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 4,
+        "open_min": 660,
+        "close_min": 1440,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_dive_corner",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 4 660-1440",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 5,
+        "open_min": 660,
+        "close_min": 1440,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_dive_corner",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 5 660-1440",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 6,
+        "open_min": 660,
+        "close_min": 1440,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_dive_corner",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 6 660-1440",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ],
+    "menu": [
+      {
+        "name": "Mock King Lager Pint",
+        "category": "beer",
+        "brand": "Mock King",
+        "serving": "pint",
+        "volume_ml": 330,
+        "price_inr": 150,
+        "price_includes_tax": true,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_dive_corner_menu.jpg",
+          "snippet": "Printed menu line: Mock King Lager Pint (pint 330ml) - Rs. 150",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Old Dark Rum Peg 60ml",
+        "category": "rum",
+        "brand": "Mock Monk",
+        "serving": "peg60",
+        "volume_ml": 60,
+        "price_inr": 180,
+        "price_includes_tax": true,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_dive_corner_menu.jpg",
+          "snippet": "Printed menu line: Mock Old Dark Rum Peg 60ml (peg60 60ml) - Rs. 180",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock White Vodka Peg 30ml",
+        "category": "vodka",
+        "brand": "Mock Magic",
+        "serving": "peg30",
+        "volume_ml": 30,
+        "price_inr": 120,
+        "price_includes_tax": true,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_dive_corner_menu.jpg",
+          "snippet": "Printed menu line: Mock White Vodka Peg 30ml (peg30 30ml) - Rs. 120",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Masala Peanuts",
+        "category": "food",
+        "brand": null,
+        "serving": "item",
+        "volume_ml": null,
+        "price_inr": 140,
+        "price_includes_tax": true,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_dive_corner_menu.jpg",
+          "snippet": "Printed menu line: Mock Masala Peanuts (item ) - Rs. 140",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ]
+  },
+  {
+    "id": "mock_v_bandra_rooftop_lounge",
+    "name": "Mock Bandra Sky Lounge (Test)",
+    "zone_id": "bandra",
+    "osm_type": "node",
+    "osm_id": 990003,
+    "address": "8th Floor, Mock Pali Arcade, Bandra West, Mumbai 400050",
+    "tax_profile": "standalone",
+    "cost_for_two_inr": 2800,
+    "verified_at": "2026-11-20T12:00:00.000Z",
+    "verified_by": "soham",
+    "evidence": {
+      "kind": "bill_photo",
+      "ref": "dataset/raw/bills/2026-11_bandra_bandra_rooftop_lounge_bill.jpg",
+      "snippet": "Hand-verified bill: 5% GST food, 10% VAT alcohol. Calibrated tax profile: standalone.",
+      "captured_at": "2026-11-20T12:00:00.000Z",
+      "source_type": "venue_official"
+    },
+    "hours": [
+      {
+        "dow": 0,
+        "open_min": 1020,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_rooftop_lounge",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 0 1020-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 1,
+        "open_min": 1020,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_rooftop_lounge",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 1 1020-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 2,
+        "open_min": 1020,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_rooftop_lounge",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 2 1020-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 3,
+        "open_min": 1020,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_rooftop_lounge",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 3 1020-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 4,
+        "open_min": 1020,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_rooftop_lounge",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 4 1020-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 5,
+        "open_min": 1020,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_rooftop_lounge",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 5 1020-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 6,
+        "open_min": 1020,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_rooftop_lounge",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 6 1020-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ],
+    "menu": [
+      {
+        "name": "Mock Sunset Kokum Gin Fizz",
+        "category": "cocktail",
+        "brand": null,
+        "serving": "glass",
+        "volume_ml": 220,
+        "price_inr": 550,
+        "price_includes_tax": false,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_rooftop_lounge_menu.jpg",
+          "snippet": "Printed menu line: Mock Sunset Kokum Gin Fizz (glass 220ml) - Rs. 550",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Bombay Botanical Gin Peg 60ml",
+        "category": "gin",
+        "brand": "Mock Sapphire",
+        "serving": "peg60",
+        "volume_ml": 60,
+        "price_inr": 480,
+        "price_includes_tax": false,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_rooftop_lounge_menu.jpg",
+          "snippet": "Printed menu line: Mock Bombay Botanical Gin Peg 60ml (peg60 60ml) - Rs. 480",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Nashik Valley Shiraz Glass",
+        "category": "wine",
+        "brand": "Mock Sula",
+        "serving": "glass",
+        "volume_ml": 150,
+        "price_inr": 450,
+        "price_includes_tax": false,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_rooftop_lounge_menu.jpg",
+          "snippet": "Printed menu line: Mock Nashik Valley Shiraz Glass (glass 150ml) - Rs. 450",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Single Malt 15YO Peg 30ml",
+        "category": "whisky",
+        "brand": "Mock Glen",
+        "serving": "peg30",
+        "volume_ml": 30,
+        "price_inr": 650,
+        "price_includes_tax": false,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_rooftop_lounge_menu.jpg",
+          "snippet": "Printed menu line: Mock Single Malt 15YO Peg 30ml (peg30 30ml) - Rs. 650",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ]
+  },
+  {
+    "id": "mock_v_bandra_speakeasy_cellar",
+    "name": "Mock Bandra Cellar Speakeasy (Test)",
+    "zone_id": "bandra",
+    "osm_type": "node",
+    "osm_id": 990004,
+    "address": "Behind Mock Bakery, Chapel Road, Bandra West, Mumbai 400050",
+    "tax_profile": "standalone",
+    "cost_for_two_inr": 3800,
+    "verified_at": "2026-11-20T12:00:00.000Z",
+    "verified_by": "soham",
+    "evidence": {
+      "kind": "bill_photo",
+      "ref": "dataset/raw/bills/2026-11_bandra_bandra_speakeasy_cellar_bill.jpg",
+      "snippet": "Hand-verified bill: 5% GST food, 10% VAT alcohol. Calibrated tax profile: standalone.",
+      "captured_at": "2026-11-20T12:00:00.000Z",
+      "source_type": "venue_official"
+    },
+    "hours": [
+      {
+        "dow": 1,
+        "open_min": 1140,
+        "close_min": 1560,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_speakeasy_cellar",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 1 1140-1560",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 2,
+        "open_min": 1140,
+        "close_min": 1560,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_speakeasy_cellar",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 2 1140-1560",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 3,
+        "open_min": 1140,
+        "close_min": 1560,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_speakeasy_cellar",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 3 1140-1560",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 4,
+        "open_min": 1140,
+        "close_min": 1560,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_speakeasy_cellar",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 4 1140-1560",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 5,
+        "open_min": 1140,
+        "close_min": 1560,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_speakeasy_cellar",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 5 1140-1560",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 6,
+        "open_min": 1140,
+        "close_min": 1560,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_speakeasy_cellar",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 6 1140-1560",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ],
+    "menu": [
+      {
+        "name": "Mock Smoked Oak Old Fashioned",
+        "category": "cocktail",
+        "brand": null,
+        "serving": "glass",
+        "volume_ml": 180,
+        "price_inr": 850,
+        "price_includes_tax": false,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_speakeasy_cellar_menu.jpg",
+          "snippet": "Printed menu line: Mock Smoked Oak Old Fashioned (glass 180ml) - Rs. 850",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Japanese Pure Malt Peg 60ml",
+        "category": "whisky",
+        "brand": "Mock Nikka",
+        "serving": "peg60",
+        "volume_ml": 60,
+        "price_inr": 950,
+        "price_includes_tax": false,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_speakeasy_cellar_menu.jpg",
+          "snippet": "Printed menu line: Mock Japanese Pure Malt Peg 60ml (peg60 60ml) - Rs. 950",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Reposado Agave Shot",
+        "category": "tequila",
+        "brand": "Mock Patron",
+        "serving": "peg30",
+        "volume_ml": 30,
+        "price_inr": 1200,
+        "price_includes_tax": false,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_speakeasy_cellar_menu.jpg",
+          "snippet": "Printed menu line: Mock Reposado Agave Shot (peg30 30ml) - Rs. 1200",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ]
+  },
+  {
+    "id": "mock_v_bandra_irish_pub",
+    "name": "Mock Bandra Shamrock Pub (Test)",
+    "zone_id": "bandra",
+    "osm_type": "node",
+    "osm_id": 990005,
+    "address": "Mock Perry Cross Road, Bandra West, Mumbai 400050",
+    "tax_profile": "standalone",
+    "cost_for_two_inr": 1800,
+    "verified_at": "2026-11-20T12:00:00.000Z",
+    "verified_by": "soham",
+    "evidence": {
+      "kind": "bill_photo",
+      "ref": "dataset/raw/bills/2026-11_bandra_bandra_irish_pub_bill.jpg",
+      "snippet": "Hand-verified bill: 5% GST food, 10% VAT alcohol. Calibrated tax profile: standalone.",
+      "captured_at": "2026-11-20T12:00:00.000Z",
+      "source_type": "venue_official"
+    },
+    "hours": [
+      {
+        "dow": 0,
+        "open_min": 720,
+        "close_min": 1500,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_irish_pub",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 0 720-1500",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 1,
+        "open_min": 720,
+        "close_min": 1500,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_irish_pub",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 1 720-1500",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 2,
+        "open_min": 720,
+        "close_min": 1500,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_irish_pub",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 2 720-1500",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 3,
+        "open_min": 720,
+        "close_min": 1500,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_irish_pub",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 3 720-1500",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 4,
+        "open_min": 720,
+        "close_min": 1500,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_irish_pub",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 4 720-1500",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 5,
+        "open_min": 720,
+        "close_min": 1500,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_irish_pub",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 5 720-1500",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 6,
+        "open_min": 720,
+        "close_min": 1500,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_irish_pub",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 6 720-1500",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ],
+    "menu": [
+      {
+        "name": "Mock Emerald Stout Pint",
+        "category": "beer",
+        "brand": "Mock Irish Brew",
+        "serving": "pint",
+        "volume_ml": 500,
+        "price_inr": 380,
+        "price_includes_tax": false,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_irish_pub_menu.jpg",
+          "snippet": "Printed menu line: Mock Emerald Stout Pint (pint 500ml) - Rs. 380",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Irish Triple Distilled Peg 60ml",
+        "category": "whisky",
+        "brand": "Mock Jameson",
+        "serving": "peg60",
+        "volume_ml": 60,
+        "price_inr": 450,
+        "price_includes_tax": false,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_irish_pub_menu.jpg",
+          "snippet": "Printed menu line: Mock Irish Triple Distilled Peg 60ml (peg60 60ml) - Rs. 450",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Fish & Chips",
+        "category": "food",
+        "brand": null,
+        "serving": "item",
+        "volume_ml": null,
+        "price_inr": 380,
+        "price_includes_tax": false,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_irish_pub_menu.jpg",
+          "snippet": "Printed menu line: Mock Fish & Chips (item ) - Rs. 380",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ]
+  },
+  {
+    "id": "mock_v_bandra_neon_club",
+    "name": "Mock Bandra Neon Nightclub (Test)",
+    "zone_id": "bandra",
+    "osm_type": "node",
+    "osm_id": 990006,
+    "address": "Mock Linking Road Complex, Bandra West, Mumbai 400050",
+    "tax_profile": "standalone",
+    "cost_for_two_inr": 3200,
+    "verified_at": "2026-11-20T12:00:00.000Z",
+    "verified_by": "soham",
+    "evidence": {
+      "kind": "bill_photo",
+      "ref": "dataset/raw/bills/2026-11_bandra_bandra_neon_club_bill.jpg",
+      "snippet": "Hand-verified bill: 5% GST food, 10% VAT alcohol. Calibrated tax profile: standalone.",
+      "captured_at": "2026-11-20T12:00:00.000Z",
+      "source_type": "venue_official"
+    },
+    "hours": [
+      {
+        "dow": 3,
+        "open_min": 1260,
+        "close_min": 1680,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_neon_club",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 3 1260-1680",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 4,
+        "open_min": 1260,
+        "close_min": 1680,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_neon_club",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 4 1260-1680",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 5,
+        "open_min": 1260,
+        "close_min": 1680,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_bandra_neon_club",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 5 1260-1680",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ],
+    "menu": [
+      {
+        "name": "Mock Electric Neon Vodka Red Bull",
+        "category": "cocktail",
+        "brand": null,
+        "serving": "glass",
+        "volume_ml": 250,
+        "price_inr": 650,
+        "price_includes_tax": false,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_neon_club_menu.jpg",
+          "snippet": "Printed menu line: Mock Electric Neon Vodka Red Bull (glass 250ml) - Rs. 650",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Silver Tequila Shot",
+        "category": "tequila",
+        "brand": "Mock Jose",
+        "serving": "peg30",
+        "volume_ml": 30,
+        "price_inr": 450,
+        "price_includes_tax": false,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_neon_club_menu.jpg",
+          "snippet": "Printed menu line: Mock Silver Tequila Shot (peg30 30ml) - Rs. 450",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Energy Wheat Beer Pint",
+        "category": "beer",
+        "brand": "Mock Corona",
+        "serving": "pint",
+        "volume_ml": 330,
+        "price_inr": 400,
+        "price_includes_tax": false,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_bandra_neon_club_menu.jpg",
+          "snippet": "Printed menu line: Mock Energy Wheat Beer Pint (pint 330ml) - Rs. 400",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ]
+  },
+  {
+    "id": "mock_v_lower_parel_social_loft",
+    "name": "Mock Lower Parel Mill Loft (Test)",
+    "zone_id": "lower-parel",
+    "osm_type": "node",
+    "osm_id": 990007,
+    "address": "Unit 3, Mock Mills Compound, Lower Parel, Mumbai 400013",
+    "tax_profile": "standalone",
+    "cost_for_two_inr": 1600,
+    "verified_at": "2026-11-20T12:00:00.000Z",
+    "verified_by": "soham",
+    "evidence": {
+      "kind": "bill_photo",
+      "ref": "dataset/raw/bills/2026-11_lower-parel_lower_parel_social_loft_bill.jpg",
+      "snippet": "Hand-verified bill: 5% GST food, 10% VAT alcohol. Calibrated tax profile: standalone.",
+      "captured_at": "2026-11-20T12:00:00.000Z",
+      "source_type": "venue_official"
+    },
+    "hours": [
+      {
+        "dow": 0,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_social_loft",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 0 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 1,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_social_loft",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 1 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 2,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_social_loft",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 2 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 3,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_social_loft",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 3 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 4,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_social_loft",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 4 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 5,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_social_loft",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 5 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 6,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_social_loft",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 6 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ],
+    "menu": [
+      {
+        "name": "Mock Mill Chimney LIIT",
+        "category": "cocktail",
+        "brand": null,
+        "serving": "jug",
+        "volume_ml": 500,
+        "price_inr": 490,
+        "price_includes_tax": false,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_social_loft_menu.jpg",
+          "snippet": "Printed menu line: Mock Mill Chimney LIIT (jug 500ml) - Rs. 490",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Premium Draught Pint",
+        "category": "beer",
+        "brand": "Mock Bira",
+        "serving": "pint",
+        "volume_ml": 473,
+        "price_inr": 350,
+        "price_includes_tax": false,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_social_loft_menu.jpg",
+          "snippet": "Printed menu line: Mock Premium Draught Pint (pint 473ml) - Rs. 350",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Blended Scotch Peg 60ml",
+        "category": "whisky",
+        "brand": "Mock Walker",
+        "serving": "peg60",
+        "volume_ml": 60,
+        "price_inr": 450,
+        "price_includes_tax": false,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_social_loft_menu.jpg",
+          "snippet": "Printed menu line: Mock Blended Scotch Peg 60ml (peg60 60ml) - Rs. 450",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ]
+  },
+  {
+    "id": "mock_v_lower_parel_craft_brewery",
+    "name": "Mock Lower Parel Fermenters (Test)",
+    "zone_id": "lower-parel",
+    "osm_type": "node",
+    "osm_id": 990008,
+    "address": "Gate 2, Mock Kamala Mill Area, Lower Parel, Mumbai 400013",
+    "tax_profile": "standalone",
+    "cost_for_two_inr": 1900,
+    "verified_at": "2026-11-20T12:00:00.000Z",
+    "verified_by": "soham",
+    "evidence": {
+      "kind": "bill_photo",
+      "ref": "dataset/raw/bills/2026-11_lower-parel_lower_parel_craft_brewery_bill.jpg",
+      "snippet": "Hand-verified bill: 5% GST food, 10% VAT alcohol. Calibrated tax profile: standalone.",
+      "captured_at": "2026-11-20T12:00:00.000Z",
+      "source_type": "venue_official"
+    },
+    "hours": [
+      {
+        "dow": 0,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_craft_brewery",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 0 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 1,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_craft_brewery",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 1 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 2,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_craft_brewery",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 2 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 3,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_craft_brewery",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 3 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 4,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_craft_brewery",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 4 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 5,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_craft_brewery",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 5 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 6,
+        "open_min": 720,
+        "close_min": 1530,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_craft_brewery",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 6 720-1530",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ],
+    "menu": [
+      {
+        "name": "Mock Lower Parel Belgian Witbier",
+        "category": "beer",
+        "brand": "Mock House",
+        "serving": "pint",
+        "volume_ml": 500,
+        "price_inr": 350,
+        "price_includes_tax": false,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_craft_brewery_menu.jpg",
+          "snippet": "Printed menu line: Mock Lower Parel Belgian Witbier (pint 500ml) - Rs. 350",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Mill Double IPA Pint",
+        "category": "beer",
+        "brand": "Mock House",
+        "serving": "pint",
+        "volume_ml": 500,
+        "price_inr": 420,
+        "price_includes_tax": false,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_craft_brewery_menu.jpg",
+          "snippet": "Printed menu line: Mock Mill Double IPA Pint (pint 500ml) - Rs. 420",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Loaded Nachos",
+        "category": "food",
+        "brand": null,
+        "serving": "item",
+        "volume_ml": null,
+        "price_inr": 320,
+        "price_includes_tax": false,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_craft_brewery_menu.jpg",
+          "snippet": "Printed menu line: Mock Loaded Nachos (item ) - Rs. 320",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ]
+  },
+  {
+    "id": "mock_v_lower_parel_hotel_rooftop",
+    "name": "Mock Lower Parel Starlight Lounge (Test)",
+    "zone_id": "lower-parel",
+    "osm_type": "node",
+    "osm_id": 990009,
+    "address": "Level 40, Mock Luxury Tower Hotel, Senapati Bapat Marg, Lower Parel, Mumbai 400013",
+    "tax_profile": "star_hotel",
+    "cost_for_two_inr": 4500,
+    "verified_at": "2026-11-20T12:00:00.000Z",
+    "verified_by": "soham",
+    "evidence": {
+      "kind": "bill_photo",
+      "ref": "dataset/raw/bills/2026-11_lower-parel_lower_parel_hotel_rooftop_bill.jpg",
+      "snippet": "Hand-verified bill: 18% GST food, 20% VAT alcohol. Calibrated tax profile: star_hotel.",
+      "captured_at": "2026-11-20T12:00:00.000Z",
+      "source_type": "venue_official"
+    },
+    "hours": [
+      {
+        "dow": 0,
+        "open_min": 1080,
+        "close_min": 1560,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_hotel_rooftop",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 0 1080-1560",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 1,
+        "open_min": 1080,
+        "close_min": 1560,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_hotel_rooftop",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 1 1080-1560",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 2,
+        "open_min": 1080,
+        "close_min": 1560,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_hotel_rooftop",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 2 1080-1560",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 3,
+        "open_min": 1080,
+        "close_min": 1560,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_hotel_rooftop",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 3 1080-1560",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 4,
+        "open_min": 1080,
+        "close_min": 1560,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_hotel_rooftop",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 4 1080-1560",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 5,
+        "open_min": 1080,
+        "close_min": 1560,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_hotel_rooftop",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 5 1080-1560",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 6,
+        "open_min": 1080,
+        "close_min": 1560,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_hotel_rooftop",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 6 1080-1560",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ],
+    "menu": [
+      {
+        "name": "Mock Gold Leaf Smoked Negroni",
+        "category": "cocktail",
+        "brand": null,
+        "serving": "glass",
+        "volume_ml": 180,
+        "price_inr": 1100,
+        "price_includes_tax": false,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_hotel_rooftop_menu.jpg",
+          "snippet": "Printed menu line: Mock Gold Leaf Smoked Negroni (glass 180ml) - Rs. 1100",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Highland Single Malt 18YO",
+        "category": "whisky",
+        "brand": "Mock Macallan",
+        "serving": "peg60",
+        "volume_ml": 60,
+        "price_inr": 1600,
+        "price_includes_tax": false,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_hotel_rooftop_menu.jpg",
+          "snippet": "Printed menu line: Mock Highland Single Malt 18YO (peg60 60ml) - Rs. 1600",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock French Bordeaux Grand Cru Glass",
+        "category": "wine",
+        "brand": "Mock Chateau",
+        "serving": "glass",
+        "volume_ml": 150,
+        "price_inr": 950,
+        "price_includes_tax": false,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_hotel_rooftop_menu.jpg",
+          "snippet": "Printed menu line: Mock French Bordeaux Grand Cru Glass (glass 150ml) - Rs. 950",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ]
+  },
+  {
+    "id": "mock_v_lower_parel_sports_bar",
+    "name": "Mock Lower Parel Stadium Pub (Test)",
+    "zone_id": "lower-parel",
+    "osm_type": "node",
+    "osm_id": 990010,
+    "address": "Mock Phoenix Mall Annex, Lower Parel, Mumbai 400013",
+    "tax_profile": "standalone",
+    "cost_for_two_inr": 1500,
+    "verified_at": "2026-11-20T12:00:00.000Z",
+    "verified_by": "soham",
+    "evidence": {
+      "kind": "bill_photo",
+      "ref": "dataset/raw/bills/2026-11_lower-parel_lower_parel_sports_bar_bill.jpg",
+      "snippet": "Hand-verified bill: 5% GST food, 10% VAT alcohol. Calibrated tax profile: standalone.",
+      "captured_at": "2026-11-20T12:00:00.000Z",
+      "source_type": "venue_official"
+    },
+    "hours": [
+      {
+        "dow": 0,
+        "open_min": 690,
+        "close_min": 1470,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_sports_bar",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 0 690-1470",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 1,
+        "open_min": 690,
+        "close_min": 1470,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_sports_bar",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 1 690-1470",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 2,
+        "open_min": 690,
+        "close_min": 1470,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_sports_bar",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 2 690-1470",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 3,
+        "open_min": 690,
+        "close_min": 1470,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_sports_bar",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 3 690-1470",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 4,
+        "open_min": 690,
+        "close_min": 1470,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_sports_bar",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 4 690-1470",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 5,
+        "open_min": 690,
+        "close_min": 1470,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_sports_bar",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 5 690-1470",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 6,
+        "open_min": 690,
+        "close_min": 1470,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_sports_bar",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 6 690-1470",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ],
+    "menu": [
+      {
+        "name": "Mock Stadium Pitcher Draught",
+        "category": "beer",
+        "brand": "Mock Tuborg",
+        "serving": "pitcher",
+        "volume_ml": 1500,
+        "price_inr": 850,
+        "price_includes_tax": false,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_sports_bar_menu.jpg",
+          "snippet": "Printed menu line: Mock Stadium Pitcher Draught (pitcher 1500ml) - Rs. 850",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Stadium Draught Mug",
+        "category": "beer",
+        "brand": "Mock Tuborg",
+        "serving": "glass",
+        "volume_ml": 330,
+        "price_inr": 220,
+        "price_includes_tax": false,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_sports_bar_menu.jpg",
+          "snippet": "Printed menu line: Mock Stadium Draught Mug (glass 330ml) - Rs. 220",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Buffalo Wings (8 pcs)",
+        "category": "food",
+        "brand": null,
+        "serving": "item",
+        "volume_ml": null,
+        "price_inr": 350,
+        "price_includes_tax": false,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_sports_bar_menu.jpg",
+          "snippet": "Printed menu line: Mock Buffalo Wings (8 pcs) (item ) - Rs. 350",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ]
+  },
+  {
+    "id": "mock_v_lower_parel_permit_room",
+    "name": "Mock Lower Parel Permit Room (Test)",
+    "zone_id": "lower-parel",
+    "osm_type": "node",
+    "osm_id": 990011,
+    "address": "Opposite Mock Railway Station, Lower Parel West, Mumbai 400013",
+    "tax_profile": "standalone",
+    "cost_for_two_inr": 750,
+    "verified_at": "2026-11-20T12:00:00.000Z",
+    "verified_by": "soham",
+    "evidence": {
+      "kind": "bill_photo",
+      "ref": "dataset/raw/bills/2026-11_lower-parel_lower_parel_permit_room_bill.jpg",
+      "snippet": "Hand-verified bill: 5% GST food, 10% VAT alcohol. Calibrated tax profile: standalone.",
+      "captured_at": "2026-11-20T12:00:00.000Z",
+      "source_type": "venue_official"
+    },
+    "hours": [
+      {
+        "dow": 0,
+        "open_min": 630,
+        "close_min": 1410,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_permit_room",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 0 630-1410",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 1,
+        "open_min": 630,
+        "close_min": 1410,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_permit_room",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 1 630-1410",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 2,
+        "open_min": 630,
+        "close_min": 1410,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_permit_room",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 2 630-1410",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 3,
+        "open_min": 630,
+        "close_min": 1410,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_permit_room",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 3 630-1410",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 4,
+        "open_min": 630,
+        "close_min": 1410,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_permit_room",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 4 630-1410",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 5,
+        "open_min": 630,
+        "close_min": 1410,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_permit_room",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 5 630-1410",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 6,
+        "open_min": 630,
+        "close_min": 1410,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_permit_room",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 6 630-1410",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ],
+    "menu": [
+      {
+        "name": "Mock Old Monk Canteen Peg",
+        "category": "rum",
+        "brand": "Mock Monk",
+        "serving": "peg60",
+        "volume_ml": 60,
+        "price_inr": 120,
+        "price_includes_tax": true,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_permit_room_menu.jpg",
+          "snippet": "Printed menu line: Mock Old Monk Canteen Peg (peg60 60ml) - Rs. 120",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Strong Beer Bottle",
+        "category": "beer",
+        "brand": "Mock Haywards",
+        "serving": "bottle",
+        "volume_ml": 650,
+        "price_inr": 220,
+        "price_includes_tax": true,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_permit_room_menu.jpg",
+          "snippet": "Printed menu line: Mock Strong Beer Bottle (bottle 650ml) - Rs. 220",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Egg Bhurji & Pav",
+        "category": "food",
+        "brand": null,
+        "serving": "item",
+        "volume_ml": null,
+        "price_inr": 120,
+        "price_includes_tax": true,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_permit_room_menu.jpg",
+          "snippet": "Printed menu line: Mock Egg Bhurji & Pav (item ) - Rs. 120",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ]
+  },
+  {
+    "id": "mock_v_lower_parel_bassline_club",
+    "name": "Mock Lower Parel Bassline Club (Test)",
+    "zone_id": "lower-parel",
+    "osm_type": "node",
+    "osm_id": 990012,
+    "address": "Mock Raghuvanshi Mill Compound, Lower Parel, Mumbai 400013",
+    "tax_profile": "unknown",
+    "cost_for_two_inr": 3500,
+    "verified_at": "2026-11-20T12:00:00.000Z",
+    "verified_by": "soham",
+    "evidence": {
+      "kind": "bill_photo",
+      "ref": "dataset/raw/bills/2026-11_lower-parel_lower_parel_bassline_club_bill.jpg",
+      "snippet": "Hand-verified bill: 5% GST food, 10% VAT alcohol. Calibrated tax profile: unknown.",
+      "captured_at": "2026-11-20T12:00:00.000Z",
+      "source_type": "venue_official"
+    },
+    "hours": [
+      {
+        "dow": 2,
+        "open_min": 1260,
+        "close_min": 1650,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_bassline_club",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 2 1260-1650",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 3,
+        "open_min": 1260,
+        "close_min": 1650,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_bassline_club",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 3 1260-1650",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 4,
+        "open_min": 1260,
+        "close_min": 1650,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_bassline_club",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 4 1260-1650",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "dow": 5,
+        "open_min": 1260,
+        "close_min": 1650,
+        "evidence": {
+          "kind": "visit",
+          "ref": "soham_visit_log_2026-11_mock_v_lower_parel_bassline_club",
+          "snippet": "Verified posted operating hours on door and bar timing board: dow 5 1260-1650",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ],
+    "menu": [
+      {
+        "name": "Mock Midnight Espresso Martini",
+        "category": "cocktail",
+        "brand": null,
+        "serving": "glass",
+        "volume_ml": 200,
+        "price_inr": 650,
+        "price_includes_tax": false,
+        "is_signature": true,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_bassline_club_menu.jpg",
+          "snippet": "Printed menu line: Mock Midnight Espresso Martini (glass 200ml) - Rs. 650",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Swedish Premium Vodka Peg",
+        "category": "vodka",
+        "brand": "Mock Absolut",
+        "serving": "peg60",
+        "volume_ml": 60,
+        "price_inr": 480,
+        "price_includes_tax": false,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_bassline_club_menu.jpg",
+          "snippet": "Printed menu line: Mock Swedish Premium Vodka Peg (peg60 60ml) - Rs. 480",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      },
+      {
+        "name": "Mock Belgian Blond Pint",
+        "category": "beer",
+        "brand": "Mock Stella",
+        "serving": "pint",
+        "volume_ml": 330,
+        "price_inr": 420,
+        "price_includes_tax": false,
+        "is_signature": false,
+        "evidence": {
+          "kind": "menu_photo",
+          "ref": "dataset/raw/menus/2026-11_mock_v_lower_parel_bassline_club_menu.jpg",
+          "snippet": "Printed menu line: Mock Belgian Blond Pint (pint 330ml) - Rs. 420",
+          "captured_at": "2026-11-20T12:00:00.000Z",
+          "source_type": "venue_official"
+        }
+      }
+    ]
+  }
+]

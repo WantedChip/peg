@@ -642,4 +642,252 @@ export const integrityResultSchema = z.object({
   stats: integrityStatsSchema,
 });
 
+// ---------------------------------------------------------------------------
+// 6. Stage S7 Evaluation & Golden Benchmark Types & Schemas
+// ---------------------------------------------------------------------------
+
+/**
+ * Hand-verified menu item benchmark record.
+ */
+export interface GoldenMenuItem {
+  name: string;
+  category: Category | string;
+  brand?: string | null;
+  serving?: Serving | string | null;
+  volume_ml?: number | null;
+  price_inr: number;
+  price_includes_tax?: boolean | number | null;
+  is_signature?: boolean;
+  evidence?: CandidateEvidence;
+}
+
+export const goldenMenuItemSchema = z.object({
+  name: z.string().min(1, 'Item name must not be empty'),
+  category: z.union([categorySchema, z.string()]),
+  brand: z.string().nullable().optional(),
+  serving: z.union([servingSchema, z.string()]).nullable().optional(),
+  volume_ml: z.number().int().positive().nullable().optional(),
+  price_inr: inrPriceSchema,
+  price_includes_tax: z.union([z.boolean(), z.number()]).nullable().optional(),
+  is_signature: z.boolean().optional(),
+  evidence: candidateEvidenceSchema.optional(),
+});
+
+/**
+ * Hand-verified operating hours block.
+ */
+export interface GoldenHours {
+  dow: number;
+  open_min: number;
+  close_min: number;
+  evidence?: CandidateEvidence;
+}
+
+export const goldenHoursSchema = z.object({
+  dow: dowSchema,
+  open_min: openMinSchema,
+  close_min: closeMinSchema,
+  evidence: candidateEvidenceSchema.optional(),
+});
+
+/**
+ * Hand-verified venue benchmark representing Bandra and Lower Parel pilot venues.
+ * Satisfies Roadmap §7.5.
+ */
+export interface GoldenVenue {
+  id?: string;
+  name: string;
+  zone_id: string;
+  osm_type?: string | null;
+  osm_id?: number | null;
+  address?: string | null;
+  tax_profile: TaxProfile;
+  cost_for_two_inr?: number | null;
+  verified_at?: string;
+  verified_by?: string;
+  evidence?: CandidateEvidence;
+  hours?: GoldenHours[];
+  menu: GoldenMenuItem[];
+}
+
+export const goldenVenueSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().min(1, 'Venue name must not be empty'),
+  zone_id: z.string().min(1, 'zone_id must not be empty'),
+  osm_type: z.string().nullable().optional(),
+  osm_id: z.number().int().nullable().optional(),
+  address: z.string().nullable().optional(),
+  tax_profile: taxProfileSchema,
+  cost_for_two_inr: z.number().int().positive().nullable().optional(),
+  verified_at: isoUtcTimestampSchema.optional(),
+  verified_by: z.string().optional(),
+  evidence: candidateEvidenceSchema.optional(),
+  hours: z.array(goldenHoursSchema).optional(),
+  menu: z.array(goldenMenuItemSchema),
+});
+
+/**
+ * Category-level accuracy metrics.
+ */
+export interface EvalCategoryMetrics {
+  category: string;
+  totalChecked: number;
+  exactMatches: number;
+  mismatches: number;
+  missingInPublished: number;
+  accuracyPct: number;
+}
+
+export const evalCategoryMetricsSchema = z.object({
+  category: z.string().min(1),
+  totalChecked: z.number().int().min(0),
+  exactMatches: z.number().int().min(0),
+  mismatches: z.number().int().min(0),
+  missingInPublished: z.number().int().min(0),
+  accuracyPct: z.number().min(0).max(100),
+});
+
+/**
+ * Field-level accuracy metrics across all entities.
+ */
+export interface EvalFieldMetrics {
+  fieldName: string;
+  totalChecked: number;
+  exactMatches: number;
+  mismatches: number;
+  missingInPublished: number;
+  accuracyPct: number;
+}
+
+export const evalFieldMetricsSchema = z.object({
+  fieldName: z.string().min(1),
+  totalChecked: z.number().int().min(0),
+  exactMatches: z.number().int().min(0),
+  mismatches: z.number().int().min(0),
+  missingInPublished: z.number().int().min(0),
+  accuracyPct: z.number().min(0).max(100),
+});
+
+/**
+ * Discrepancy item recording specific mismatch or missing entity.
+ */
+export interface EvalMismatchDetail {
+  venueId?: string;
+  venueName: string;
+  zoneId: string;
+  entityType: 'menu_item' | 'venue' | 'hours' | 'tax_profile';
+  identifier: string;
+  field: string;
+  category?: string;
+  goldenValue: unknown;
+  publishedValue: unknown;
+  reason: 'mismatch' | 'missing_in_published';
+}
+
+export const evalMismatchDetailSchema = z.object({
+  venueId: z.string().optional(),
+  venueName: z.string().min(1),
+  zoneId: z.string().min(1),
+  entityType: z.enum(['menu_item', 'venue', 'hours', 'tax_profile']),
+  identifier: z.string().min(1),
+  field: z.string().min(1),
+  category: z.string().optional(),
+  goldenValue: z.unknown(),
+  publishedValue: z.unknown(),
+  reason: z.enum(['mismatch', 'missing_in_published']),
+});
+
+/**
+ * Full accuracy evaluation report structure.
+ */
+export interface EvalReport {
+  runId: string;
+  evaluatedAt: string;
+  dbPath: string;
+  goldenPath: string;
+  targetZones: string[];
+  venuesEvaluatedCount: number;
+  venuesMatchedCount: number;
+  venuesMissingCount: number;
+  gateThresholdPct: number;
+  gatePassed: boolean;
+  priceAccuracyPct: number;
+  overallAccuracyPct: number;
+  categoryMetrics: Record<string, EvalCategoryMetrics>;
+  fieldMetrics: Record<string, EvalFieldMetrics>;
+  mismatches: EvalMismatchDetail[];
+  summary: string;
+}
+
+export const evalReportSchema = z.object({
+  runId: z.string().min(1),
+  evaluatedAt: isoUtcTimestampSchema,
+  dbPath: z.string().min(1),
+  goldenPath: z.string().min(1),
+  targetZones: z.array(z.string()),
+  venuesEvaluatedCount: z.number().int().min(0),
+  venuesMatchedCount: z.number().int().min(0),
+  venuesMissingCount: z.number().int().min(0),
+  gateThresholdPct: z.number().min(0).max(100),
+  gatePassed: z.boolean(),
+  priceAccuracyPct: z.number().min(0).max(100),
+  overallAccuracyPct: z.number().min(0).max(100),
+  categoryMetrics: z.record(evalCategoryMetricsSchema),
+  fieldMetrics: z.record(evalFieldMetricsSchema),
+  mismatches: z.array(evalMismatchDetailSchema),
+  summary: z.string(),
+});
+
+/**
+ * Configuration options for evaluation runner.
+ */
+export interface EvalOptions {
+  /** In-memory DatabaseSync instance or custom DB connection */
+  db?: unknown;
+  /** Path to compiled SQLite database; defaults to 'database/peg.db' */
+  dbPath?: string;
+  /** Path to golden set JSON file; defaults to 'dataset/golden/sample.json' or fallback to 'pipeline/fixtures/golden.json' */
+  goldenPath?: string;
+  /** Array of golden venues passed in-memory */
+  goldenVenues?: GoldenVenue[];
+  /** Quality gate threshold percentage (e.g. 95.0); defaults to 95.0 */
+  gateThresholdPct?: number;
+  /** Optional file path to output JSON or text report */
+  reportOutputPath?: string;
+  /** Target zones filter (e.g. ['bandra', 'lower-parel']) */
+  targetZones?: string[];
+  /** Price tolerance in INR (defaults to 0 for strict digit-for-digit exact match) */
+  toleranceInr?: number;
+  /** Whether to populate dataset/golden/sample.json if missing. Defaults to true. */
+  ensureDatasetGoldenFile?: boolean;
+}
+
+export const evalOptionsSchema = z.object({
+  db: z.unknown().optional(),
+  dbPath: z.string().optional(),
+  goldenPath: z.string().optional(),
+  goldenVenues: z.array(goldenVenueSchema).optional(),
+  gateThresholdPct: z.number().min(0).max(100).optional(),
+  reportOutputPath: z.string().optional(),
+  targetZones: z.array(z.string()).optional(),
+  toleranceInr: z.number().int().min(0).optional(),
+  ensureDatasetGoldenFile: z.boolean().optional(),
+});
+
+/**
+ * Execution result returned by evaluation runner.
+ */
+export interface EvalResult {
+  success: boolean;
+  gatePassed: boolean;
+  report: EvalReport;
+}
+
+export const evalResultSchema = z.object({
+  success: z.boolean(),
+  gatePassed: z.boolean(),
+  report: evalReportSchema,
+});
+
+
 
