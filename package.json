@@ -17,7 +17,9 @@
     "pipeline:extract": "node scripts/runner.js vite-node --script pipeline/extract.ts --execute",
     "pipeline:verify": "node scripts/runner.js vite-node --script pipeline/verify.ts --execute",
     "pipeline:reconcile": "node scripts/runner.js vite-node --script pipeline/reconcile.ts --execute",
-    "pipeline:adjudicate": "node scripts/runner.js vite-node --script pipeline/adjudicate.ts --execute"
+    "pipeline:adjudicate": "node scripts/runner.js vite-node --script pipeline/adjudicate.ts --execute",
+    "pipeline:build": "node scripts/runner.js vite-node --script pipeline/buildDb.ts --execute",
+    "pipeline:integrity": "node scripts/runner.js vite-node --script pipeline/integrity.ts --execute"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",

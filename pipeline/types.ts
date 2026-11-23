@@ -510,3 +510,136 @@ export interface AdjudicateResult {
   quarantineFilePath: string;
 }
 
+// ---------------------------------------------------------------------------
+// 5. Stage S6 Build DB & Integrity Types & Schemas
+// ---------------------------------------------------------------------------
+
+export interface BuildDbOptions {
+  /** Target database path; defaults to 'database/peg.db' */
+  dbPath?: string;
+  /** In-memory DB instance for testing */
+  inMemory?: boolean;
+  /** Custom migration file path; defaults to 'database/migrations/0001_init.sql' */
+  migrationFilePath?: string;
+  /** Path to eligible facts file; defaults to 'dataset/work/s3_eligible.json' */
+  eligibleFilePath?: string;
+  /** Array of verified eligible items passed in-memory */
+  eligibleItems?: ReconciledEligibleItem[];
+  /** Path to draft/candidate venues file; defaults to 'dataset/work/s0_seed.json' */
+  seedFilePath?: string;
+  /** Array of venues passed in-memory */
+  venues?: DraftVenue[];
+  /** Path to zones GeoJSON file; defaults to 'src/app/map/zones.geojson' */
+  zonesGeoJsonPath?: string;
+  /** Optional target SQL dump path; e.g. 'database/peg.sql' */
+  sqlDumpPath?: string;
+  /** Target zone IDs to build for (e.g. ['bandra', 'lower-parel']); if omitted, builds for all zones in dataset */
+  targetZones?: string[];
+  /** Whether to execute integrity check after building. Defaults to true. */
+  runIntegrityCheck?: boolean;
+}
+
+export interface BuildDbStats {
+  runId: string;
+  startedAt: string;
+  completedAt: string;
+  dataVersion: number;
+  zonesInserted: number;
+  venuesInserted: number;
+  venuesDraftSkipped: number;
+  menuItemsInserted: number;
+  hoursInserted: number;
+  happyHoursInserted: number;
+  tagsInserted: number;
+  venueTagsInserted: number;
+  dbPath: string;
+  sqlDumpPath?: string;
+  sqlStatementsCount?: number;
+  maxStatementSizeBytes?: number;
+}
+
+export interface BuildDbResult {
+  success: boolean;
+  dbPath: string;
+  sqlDumpPath?: string;
+  stats: BuildDbStats;
+  integrity?: IntegrityResult;
+}
+
+export interface IntegrityOptions {
+  /** Database instance or path to SQLite file; defaults to 'database/peg.db' */
+  db?: any;
+  dbPath?: string;
+  /** Path to SQL dump file to validate statement sizes; defaults to 'database/peg.sql' if exists */
+  sqlFilePath?: string;
+  /** Explicit SQL statements array to validate statement sizes */
+  sqlStatements?: string[];
+  /** Maximum statement size limit in bytes. Defaults to 102,400 (100 KB). */
+  maxStatementSizeBytes?: number;
+}
+
+export interface IntegrityViolation {
+  rule: string;
+  message: string;
+  details?: unknown;
+}
+
+export interface IntegrityStats {
+  venuesCount: number;
+  menuItemsCount: number;
+  hoursCount: number;
+  happyHoursCount: number;
+  zonesCount: number;
+  tagsCount: number;
+  venueTagsCount: number;
+  draftRowsCount: number;
+  foreignKeyViolationsCount: number;
+  maxStatementSizeBytes: number;
+  statementsCheckedCount: number;
+}
+
+export interface IntegrityResult {
+  success: boolean;
+  integrityCheckPassed: boolean;
+  foreignKeyCheckPassed: boolean;
+  zeroDraftRowsPassed: boolean;
+  referentialIntegrityPassed: boolean;
+  statementSizeCheckPassed: boolean;
+  metaCheckPassed: boolean;
+  violations: IntegrityViolation[];
+  stats: IntegrityStats;
+}
+
+export const integrityViolationSchema = z.object({
+  rule: z.string().min(1),
+  message: z.string().min(1),
+  details: z.unknown().optional(),
+});
+
+export const integrityStatsSchema = z.object({
+  venuesCount: z.number().int().min(0),
+  menuItemsCount: z.number().int().min(0),
+  hoursCount: z.number().int().min(0),
+  happyHoursCount: z.number().int().min(0),
+  zonesCount: z.number().int().min(0),
+  tagsCount: z.number().int().min(0),
+  venueTagsCount: z.number().int().min(0),
+  draftRowsCount: z.number().int().min(0),
+  foreignKeyViolationsCount: z.number().int().min(0),
+  maxStatementSizeBytes: z.number().int().min(0),
+  statementsCheckedCount: z.number().int().min(0),
+});
+
+export const integrityResultSchema = z.object({
+  success: z.boolean(),
+  integrityCheckPassed: z.boolean(),
+  foreignKeyCheckPassed: z.boolean(),
+  zeroDraftRowsPassed: z.boolean(),
+  referentialIntegrityPassed: z.boolean(),
+  statementSizeCheckPassed: z.boolean(),
+  metaCheckPassed: z.boolean(),
+  violations: z.array(integrityViolationSchema),
+  stats: integrityStatsSchema,
+});
+
+
