@@ -1,0 +1,201 @@
+{
+  "_comment": "Initial sanity ranges per category and serving used only to flag anomalies for review per Roadmap §7.4. These bounds never mutate or cap extracted values. TODO(verify) with real data.",
+  "version": 1,
+  "cost_for_two_inr": {
+    "min": 300,
+    "max": 25000
+  },
+  "operating_hours": {
+    "open_min": {
+      "min": 480,
+      "max": 1320
+    },
+    "close_min": {
+      "min": 600,
+      "max": 1680
+    }
+  },
+  "servings": {
+    "pint": {
+      "volume_ml": {
+        "min": 330,
+        "max": 568
+      }
+    },
+    "bottle": {
+      "volume_ml": {
+        "min": 250,
+        "max": 1000
+      }
+    },
+    "peg30": {
+      "volume_ml": {
+        "min": 25,
+        "max": 35
+      }
+    },
+    "peg60": {
+      "volume_ml": {
+        "min": 50,
+        "max": 70
+      }
+    },
+    "glass": {
+      "volume_ml": {
+        "min": 100,
+        "max": 400
+      }
+    },
+    "jug": {
+      "volume_ml": {
+        "min": 1000,
+        "max": 2500
+      }
+    },
+    "tower": {
+      "volume_ml": {
+        "min": 2500,
+        "max": 5000
+      }
+    },
+    "item": {
+      "volume_ml": null
+    }
+  },
+  "price_ranges_inr": {
+    "beer": {
+      "pint": {
+        "min": 120,
+        "max": 1500
+      },
+      "bottle": {
+        "min": 150,
+        "max": 2000
+      },
+      "jug": {
+        "min": 500,
+        "max": 4000
+      },
+      "tower": {
+        "min": 1200,
+        "max": 8000
+      },
+      "glass": {
+        "min": 120,
+        "max": 1000
+      }
+    },
+    "whisky": {
+      "peg30": {
+        "min": 100,
+        "max": 4000
+      },
+      "peg60": {
+        "min": 180,
+        "max": 7500
+      },
+      "bottle": {
+        "min": 1500,
+        "max": 60000
+      }
+    },
+    "vodka": {
+      "peg30": {
+        "min": 90,
+        "max": 3000
+      },
+      "peg60": {
+        "min": 160,
+        "max": 5500
+      },
+      "bottle": {
+        "min": 1200,
+        "max": 40000
+      }
+    },
+    "rum": {
+      "peg30": {
+        "min": 80,
+        "max": 2500
+      },
+      "peg60": {
+        "min": 150,
+        "max": 4500
+      },
+      "bottle": {
+        "min": 1000,
+        "max": 35000
+      }
+    },
+    "gin": {
+      "peg30": {
+        "min": 100,
+        "max": 3500
+      },
+      "peg60": {
+        "min": 180,
+        "max": 6500
+      },
+      "bottle": {
+        "min": 1400,
+        "max": 45000
+      }
+    },
+    "tequila": {
+      "peg30": {
+        "min": 150,
+        "max": 4500
+      },
+      "peg60": {
+        "min": 280,
+        "max": 8500
+      },
+      "bottle": {
+        "min": 2500,
+        "max": 65000
+      }
+    },
+    "wine": {
+      "glass": {
+        "min": 200,
+        "max": 3000
+      },
+      "bottle": {
+        "min": 1000,
+        "max": 40000
+      }
+    },
+    "cocktail": {
+      "glass": {
+        "min": 250,
+        "max": 3500
+      },
+      "jug": {
+        "min": 800,
+        "max": 7000
+      }
+    },
+    "mocktail": {
+      "glass": {
+        "min": 120,
+        "max": 1000
+      },
+      "jug": {
+        "min": 400,
+        "max": 2500
+      }
+    },
+    "food": {
+      "item": {
+        "min": 50,
+        "max": 5000
+      }
+    },
+    "other": {
+      "item": {
+        "min": 50,
+        "max": 5000
+      }
+    }
+  }
+}
