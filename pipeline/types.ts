@@ -312,3 +312,201 @@ export interface ExtractionResult {
   stats: ExtractionStats;
   outputFilePath: string;
 }
+
+// ---------------------------------------------------------------------------
+// 4. Stage S3 Reconcile & Stage S4/S5 Adjudication Types & Schemas
+// ---------------------------------------------------------------------------
+
+export type QuarantineReason =
+  | 'price_conflict'
+  | 'serving_conflict'
+  | 'hours_conflict'
+  | 'tax_conflict'
+  | 'happy_hour_conflict'
+  | 'cost_for_two_conflict'
+  | 'single_source'
+  | 'sanity_anomaly'
+  | 'unpriced_item';
+
+export const quarantineReasonSchema = z.enum([
+  'price_conflict',
+  'serving_conflict',
+  'hours_conflict',
+  'tax_conflict',
+  'happy_hour_conflict',
+  'cost_for_two_conflict',
+  'single_source',
+  'sanity_anomaly',
+  'unpriced_item',
+]);
+
+export type QuarantineStatus = 'quarantined' | 'adjudicated' | 'rejected';
+
+export const quarantineStatusSchema = z.enum([
+  'quarantined',
+  'adjudicated',
+  'rejected',
+]);
+
+export interface QuarantineItem<T = unknown> {
+  id: string; // ULID
+  venue_ref: string;
+  venue_id?: string;
+  venue_name?: string;
+  field: string;
+  item_key?: string;
+  reason: QuarantineReason;
+  message: string;
+  s1_value: T | null;
+  s1_evidence: CandidateEvidence | null;
+  s2_value: T | null;
+  s2_evidence: CandidateEvidence | null;
+  status: QuarantineStatus;
+  created_at: string;
+  adjudicated_by?: string | null;
+  adjudicated_at?: string | null;
+  adjudication_choice?: 's1' | 's2' | null;
+  adjudication_evidence?: CandidateEvidence | null;
+  adjudication_notes?: string | null;
+}
+
+export const quarantineItemSchema = z.object({
+  id: z.string().min(1, 'id must not be empty'),
+  venue_ref: z.string().min(1, 'venue_ref must not be empty'),
+  venue_id: z.string().optional(),
+  venue_name: z.string().optional(),
+  field: z.string().min(1, 'field must not be empty'),
+  item_key: z.string().optional(),
+  reason: quarantineReasonSchema,
+  message: z.string().min(1, 'message must not be empty'),
+  s1_value: z.unknown().nullable(),
+  s1_evidence: candidateEvidenceSchema.nullable(),
+  s2_value: z.unknown().nullable(),
+  s2_evidence: candidateEvidenceSchema.nullable(),
+  status: quarantineStatusSchema,
+  created_at: isoUtcTimestampSchema,
+  adjudicated_by: z.string().nullable().optional(),
+  adjudicated_at: isoUtcTimestampSchema.nullable().optional(),
+  adjudication_choice: z.enum(['s1', 's2']).nullable().optional(),
+  adjudication_evidence: candidateEvidenceSchema.nullable().optional(),
+  adjudication_notes: z.string().nullable().optional(),
+});
+
+export interface ReconciledEligibleItem<T = unknown> {
+  id: string; // ULID
+  venue_ref: string;
+  venue_id?: string;
+  venue_name?: string;
+  field: string;
+  item_key?: string;
+  value: T;
+  sources: CandidateEvidence[];
+  confidence: number;
+  status: 'eligible';
+  verified_at: string;
+  verified_by: string; // 'reconciler' | 'agent_c' | 'human'
+  reconciled_at: string;
+}
+
+export const reconciledEligibleItemSchema = z.object({
+  id: z.string().min(1, 'id must not be empty'),
+  venue_ref: z.string().min(1, 'venue_ref must not be empty'),
+  venue_id: z.string().optional(),
+  venue_name: z.string().optional(),
+  field: z.string().min(1, 'field must not be empty'),
+  item_key: z.string().optional(),
+  value: z.unknown(),
+  sources: z.array(candidateEvidenceSchema).min(1, 'At least one source evidence required'),
+  confidence: z.number().min(0).max(1),
+  status: z.literal('eligible'),
+  verified_at: isoUtcTimestampSchema,
+  verified_by: z.string().min(1, 'verified_by must not be empty'),
+  reconciled_at: isoUtcTimestampSchema,
+});
+
+export interface AdjudicationAction {
+  quarantine_id: string;
+  choice: 's1' | 's2' | 'reject';
+  evidence: CandidateEvidence;
+  adjudicated_by: string; // e.g. 'agent_c' or 'human'
+  notes?: string;
+}
+
+export const adjudicationActionSchema = z.object({
+  quarantine_id: z.string().min(1, 'quarantine_id is required'),
+  choice: z.enum(['s1', 's2', 'reject']),
+  evidence: candidateEvidenceSchema,
+  adjudicated_by: z.string().min(1, 'adjudicated_by is required'),
+  notes: z.string().optional(),
+});
+
+export interface ReconcileOptions {
+  /** Optional S1 candidates array in memory; defaults to reading dataset/work/s1_candidates.json */
+  s1Candidates?: VenueExtractionCandidate[];
+  /** Optional S2 candidates array in memory; defaults to reading dataset/work/s2_candidates.json */
+  s2Candidates?: VenueExtractionCandidate[];
+  /** Path to S1 candidates file; defaults to dataset/work/s1_candidates.json */
+  s1FilePath?: string;
+  /** Path to S2 candidates file; defaults to dataset/work/s2_candidates.json */
+  s2FilePath?: string;
+  /** Output directory for work files; defaults to dataset/work */
+  workOutputDir?: string;
+  /** Custom sanity configuration path; defaults to pipeline/config/sanity.json */
+  sanityConfigPath?: string;
+  /** Whether to validate against sanity boundaries. Defaults to true. */
+  checkSanity?: boolean;
+}
+
+export interface ReconcileStats {
+  runId: string;
+  startedAt: string;
+  completedAt: string;
+  venuesProcessed: number;
+  totalCandidatesCompared: number;
+  eligibleCount: number;
+  quarantinedCount: number;
+  conflictsByReason: Record<QuarantineReason, number>;
+}
+
+export interface ReconcileResult {
+  success: boolean;
+  eligible: ReconciledEligibleItem[];
+  quarantine: QuarantineItem[];
+  stats: ReconcileStats;
+  eligibleFilePath: string;
+  quarantineFilePath: string;
+}
+
+export interface AdjudicateOptions {
+  /** Output directory for work files; defaults to dataset/work */
+  workOutputDir?: string;
+  /** Path to quarantine file; defaults to dataset/work/quarantine.json */
+  quarantineFilePath?: string;
+  /** Path to eligible file; defaults to dataset/work/s3_eligible.json */
+  eligibleFilePath?: string;
+  /** Adjudication actions to execute in-memory */
+  actions?: AdjudicationAction[];
+  /** Path to JSON file containing adjudication actions array */
+  actionsFilePath?: string;
+}
+
+export interface AdjudicateStats {
+  runId: string;
+  startedAt: string;
+  completedAt: string;
+  totalQuarantined: number;
+  actionsApplied: number;
+  adjudicatedCount: number;
+  rejectedCount: number;
+  remainingQuarantinedCount: number;
+}
+
+export interface AdjudicateResult {
+  success: boolean;
+  eligible: ReconciledEligibleItem[];
+  quarantine: QuarantineItem[];
+  stats: AdjudicateStats;
+  eligibleFilePath: string;
+  quarantineFilePath: string;
+}
+
