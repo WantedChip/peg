@@ -184,6 +184,12 @@ const COCKTAIL_KEYWORDS = [
   'g&t',
   'bloody mary',
   'moscow mule',
+  'fizz',
+  'highball',
+  'mule',
+  'sour',
+  'punch',
+  'collins',
 ];
 
 const MOCKTAIL_KEYWORDS = [
@@ -312,20 +318,23 @@ export function detectServingAndVolume(text: string, category: Category): {
   if (
     lower.includes('peg 60') ||
     lower.includes('peg60') ||
-    lower.includes('60ml') ||
-    lower.includes('60 ml') ||
+    /\b60\s*ml\b/.test(lower) ||
     lower.includes('large peg') ||
     lower.includes('patiala')
   ) {
     return { serving: 'peg60', volume_ml: 60 };
   }
 
+  // Glass / Mug (e.g. beer mug, cocktail glass, wine glass)
+  if (lower.includes('glass') || lower.includes('mug') || category === 'wine') {
+    return { serving: 'glass', volume_ml: parsedVolume ?? (category === 'beer' ? 330 : 150) };
+  }
+
   // Spirits: Peg 30 / Small / Single
   if (
     lower.includes('peg 30') ||
     lower.includes('peg30') ||
-    lower.includes('30ml') ||
-    lower.includes('30 ml') ||
+    /\b30\s*ml\b/.test(lower) ||
     lower.includes('small peg') ||
     lower.includes('shot') ||
     ['whisky', 'vodka', 'rum', 'gin', 'tequila'].includes(category)
@@ -336,11 +345,6 @@ export function detectServingAndVolume(text: string, category: Category): {
   // Pint (Beer)
   if (lower.includes('pint') || category === 'beer') {
     return { serving: 'pint', volume_ml: parsedVolume ?? (parsedVolume === 330 ? 330 : 473) };
-  }
-
-  // Wine Glass
-  if (lower.includes('glass') || category === 'wine') {
-    return { serving: 'glass', volume_ml: parsedVolume ?? 150 };
   }
 
   // Food / Cocktail / Mocktail / Other item
@@ -461,7 +465,7 @@ export function extractMenuItemFromLine(
     .replace(/\b(?:\d{1,2},\d{3}|\d{2,5})(?:\.00)?\s*$/gi, '')
     .replace(/[-–:]\s*(?:market price|on request|call for price|seasonal price|m\.?p\.?)\b/gi, '')
     .replace(/\((?:taxes extra|inclusive of all taxes|govt taxes extra)[^)]*\)/gi, '')
-    .replace(/\((?:pint|bottle|peg|glass|jug|tower|item|\d+\s*(?:ml|l\b))[^)]*\)/gi, '')
+    .replace(/\((?:pint|bottle|peg|glass|mug|jug|pitcher|tower|item|\d+\s*(?:ml|l\b))[^)]*\)/gi, '')
     .trim();
 
   // If trailing dash or colon remains, clean it

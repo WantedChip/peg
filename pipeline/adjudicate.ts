@@ -328,13 +328,24 @@ export async function runAdjudicateStage(
 if (process.argv[1] && process.argv[1].endsWith('adjudicate.ts')) {
   const args = process.argv.slice(2);
   const actionsArg = args.find((a) => a.startsWith('--actions='));
-  const actionsFilePath = actionsArg
+  let actionsFilePath = actionsArg
     ? actionsArg.replace('--actions=', '')
     : undefined;
   const outArg = args.find((a) => a.startsWith('--out='));
   const workOutputDir = outArg ? outArg.replace('--out=', '') : undefined;
 
   const { quarantineFilePath } = resolveWorkPaths({ workOutputDir });
+
+  // If no explicit actions file passed, check if default adjudications.json exists in work dir
+  if (!actionsFilePath) {
+    const defaultActionsPath = path.resolve(
+      workOutputDir ?? path.resolve(process.cwd(), 'dataset/work'),
+      'adjudications.json',
+    );
+    if (fs.existsSync(defaultActionsPath)) {
+      actionsFilePath = defaultActionsPath;
+    }
+  }
 
   if (!actionsFilePath) {
     // If no actions file provided, inspect and report pending quarantine queue

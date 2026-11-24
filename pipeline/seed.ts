@@ -40,7 +40,25 @@ import {
 } from './utils/normalizer';
 import { generateDeterministicUlid, generateUlid } from './utils/ulid';
 
-export const DEFAULT_TARGET_ZONES = ['bandra', 'lower-parel'];
+export const ALL_16_ZONES = [
+  'colaba',
+  'lower-parel',
+  'worli',
+  'bandra',
+  'bkc',
+  'kurla',
+  'vidyavihar',
+  'ghatkopar',
+  'sakinaka',
+  'powai',
+  'bhandup',
+  'mulund',
+  'thane',
+  'andheri',
+  'dn-nagar',
+  'versova',
+];
+export const DEFAULT_TARGET_ZONES = ALL_16_ZONES;
 export const DEFAULT_OVERPASS_ENDPOINT =
   'https://overpass-api.de/api/interpreter';
 export const OVERPASS_MIRRORS = [
@@ -394,7 +412,10 @@ export async function runSeedStage(
   const startedAt = new Date().toISOString();
   const runId = generateUlid();
 
-  const targetZoneIds = options.targetZones ?? DEFAULT_TARGET_ZONES;
+  let targetZoneIds = options.targetZones ?? DEFAULT_TARGET_ZONES;
+  if (targetZoneIds.length === 1 && targetZoneIds[0] === 'all') {
+    targetZoneIds = ALL_16_ZONES;
+  }
   const zonesGeoJsonPath =
     options.zonesGeoJsonPath ??
     path.resolve(process.cwd(), 'src/app/map/zones.geojson');
@@ -421,6 +442,23 @@ export async function runSeedStage(
       ) as DraftVenue[];
       for (const item of existingData) {
         if (item.osm_id) {
+          existingUlidByOsmId.set(item.osm_id, item.id);
+        }
+      }
+    } catch {
+      // Ignore if unparseable
+    }
+  }
+
+  // Fallback: preserve ULIDs from fixtures if available
+  const fixturesPath = path.resolve(process.cwd(), 'fixtures/venues.json');
+  if (fs.existsSync(fixturesPath)) {
+    try {
+      const fixturesData = JSON.parse(
+        fs.readFileSync(fixturesPath, 'utf8'),
+      ) as DraftVenue[];
+      for (const item of fixturesData) {
+        if (item.osm_id && item.id && !existingUlidByOsmId.has(item.osm_id)) {
           existingUlidByOsmId.set(item.osm_id, item.id);
         }
       }
@@ -547,9 +585,11 @@ if (process.argv[1] && process.argv[1].endsWith('seed.ts')) {
   const args = process.argv.slice(2);
   const forceRefresh = args.includes('--refresh');
   const zonesArg = args.find((a) => a.startsWith('--zones='));
-  const targetZones = zonesArg
-    ? zonesArg.replace('--zones=', '').split(',')
-    : DEFAULT_TARGET_ZONES;
+  let targetZones = DEFAULT_TARGET_ZONES;
+  if (zonesArg) {
+    const rawVal = zonesArg.replace('--zones=', '').trim();
+    targetZones = rawVal === 'all' ? ALL_16_ZONES : rawVal.split(',');
+  }
 
   runSeedStage({
     forceRefresh,

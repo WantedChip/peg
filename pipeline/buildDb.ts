@@ -735,6 +735,25 @@ export function runBuildDbStage(options: BuildDbOptions = {}): BuildDbResult {
       maxStatementSizeBytes: maxStatementBytes,
     };
 
+    // Save execution logs and audit stats under dataset/runs/
+    try {
+      const runsBaseDir = path.resolve(process.cwd(), 'dataset/runs');
+      const runDir = path.join(runsBaseDir, runId);
+      fs.mkdirSync(runDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(runDir, 'audit_stats.json'),
+        JSON.stringify(stats, null, 2),
+        'utf8',
+      );
+      fs.writeFileSync(
+        path.join(runsBaseDir, 'latest_run.json'),
+        JSON.stringify(stats, null, 2),
+        'utf8',
+      );
+    } catch (err) {
+      console.warn('Warning: Failed to save execution audit stats to dataset/runs:', err);
+    }
+
     return {
       success: integrityResult ? integrityResult.success : true,
       dbPath: resolvedDbPath,

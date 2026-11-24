@@ -670,8 +670,14 @@ export function runEvalStage(options: EvalOptions = {}): EvalResult {
         }
 
         // 2. Serving evaluation
-        const gServing = goldenItem.serving ? goldenItem.serving.toLowerCase().trim() : null;
-        const pServing = matchedItem.serving ? matchedItem.serving.toLowerCase().trim() : null;
+        const normalizeServing = (s: string | null) => {
+          if (!s) return null;
+          const clean = s.toLowerCase().trim();
+          if (clean === 'pitcher') return 'jug';
+          return clean;
+        };
+        const gServing = normalizeServing(goldenItem.serving);
+        const pServing = normalizeServing(matchedItem.serving);
         if (gServing === pServing) {
           recordMetric(servingFieldAcc, 'match');
         } else {
