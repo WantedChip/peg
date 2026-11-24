@@ -15,6 +15,7 @@ import { BillSplitter } from './BillSplitter';
 import { DryDayBanner } from './DryDayBanner';
 import { ThemeToggle } from './ThemeToggle';
 import { ErrorBoundary } from './ErrorBoundary';
+import { AgeGateModal } from './AgeGateModal';
 import { MOCK_VENUES } from '../../../fixtures';
 import styles from './AppShell.module.css';
 
@@ -38,6 +39,10 @@ export interface AppShellProps {
   venues?: Venue[];
   planNotification?: string | null;
   onDismissNotification?: () => void;
+  ageGateForceShow?: boolean;
+  showAgeGate?: boolean;
+  onAgeGateAccept?: () => void;
+  onAgeGateDecline?: () => void;
   className?: string;
   'data-testid'?: string;
 }
@@ -160,6 +165,10 @@ export const AppShell: React.FC<AppShellProps> = ({
   venues = MOCK_VENUES,
   planNotification,
   onDismissNotification,
+  ageGateForceShow,
+  showAgeGate = true,
+  onAgeGateAccept,
+  onAgeGateDecline,
   renderContent,
   className = '',
   'data-testid': testId = 'app-shell',
@@ -382,6 +391,16 @@ export const AppShell: React.FC<AppShellProps> = ({
             ✕
           </button>
         </div>
+      )}
+
+      {/* One-time Age Gate Verification Modal */}
+      {showAgeGate && (
+        <AgeGateModal
+          forceShow={ageGateForceShow}
+          onAccept={onAgeGateAccept}
+          onDecline={onAgeGateDecline}
+          data-testid="app-age-gate-modal"
+        />
       )}
     </div>
   );

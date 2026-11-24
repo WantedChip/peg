@@ -326,7 +326,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           </div>
         )}
 
-        {/* Permanently visible map attribution for OpenFreeMap & OpenStreetMap contributors */}
+        {/* Permanently visible map attribution for OpenFreeMap, OpenStreetMap contributors & MapLibre */}
         <div
           className={styles.attribution}
           data-testid="map-attribution"
@@ -349,6 +349,15 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
             className={styles.attributionLink}
           >
             OpenStreetMap contributors
+          </a>
+          <span className={styles.attributionSeparator}>&middot;</span>
+          <a
+            href="https://maplibre.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.attributionLink}
+          >
+            MapLibre
           </a>
         </div>
 

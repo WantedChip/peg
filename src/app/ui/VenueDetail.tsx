@@ -235,7 +235,7 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
               <line x1="12" y1="8" x2="12.01" y2="8" />
             </svg>
             <span>
-              Prices are indicative and may vary by venue. Indicative prices from public sources. Confirm with venue before ordering.
+              Prices are indicative and may vary by venue. Timings and dry days can change. Please confirm with the venue. Drink responsibly; never drink and drive. Indicative prices from public sources. Confirm with venue before ordering.
             </span>
           </div>
 

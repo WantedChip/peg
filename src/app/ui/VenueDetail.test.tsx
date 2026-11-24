@@ -42,6 +42,9 @@ describe('VenueDetail modal component specifications & rendering', () => {
     expect(html).toContain('data-testid="venue-price-disclaimer"');
     expect(html).toContain('Prices are indicative and may vary by venue.');
     expect(html).toContain(
+      'Timings and dry days can change. Please confirm with the venue. Drink responsibly; never drink and drive.'
+    );
+    expect(html).toContain(
       'Indicative prices from public sources. Confirm with venue before ordering.'
     );
   });

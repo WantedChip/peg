@@ -19,6 +19,26 @@ export const Legal: React.FC = () => {
           </p>
         </header>
 
+        <section className={styles.section} data-testid="legal-standard-disclaimer">
+          <div className={styles.callout}>
+            <div className={styles.calloutTitle}>Standard Legal Disclaimer</div>
+            <div className={styles.calloutText}>
+              Prices are indicative and may vary by venue. Timings and dry days can change. Please
+              confirm with the venue. Drink responsibly; never drink and drive.
+            </div>
+          </div>
+
+          <div className={styles.prose}>
+            <p>
+              PEG is an independent, non-commercial nightlife discovery and planning resource. PEG is{' '}
+              <strong>not</strong> an alcohol retailer, delivery platform, or table reservation broker.
+              We do not sell, deliver, retail, or serve alcoholic beverages or food, nor do we handle
+              financial transactions. All venue prices, operating hours, and happy hour schedules are
+              indicative estimates gathered from public records and community submissions.
+            </p>
+          </div>
+        </section>
+
         <section className={styles.section}>
           <div className={styles.callout}>
             <div className={styles.calloutTitle}>Public Health &amp; Responsible Drinking Notice</div>
@@ -77,6 +97,39 @@ export const Legal: React.FC = () => {
               The software is provided free of charge, with permission granted for anyone to use, modify,
               distribute, and deploy copies, subject to preserving the original copyright and permission
               notices. The software is provided without warranty of any kind, express or implied.
+            </p>
+          </div>
+        </section>
+
+        <section className={styles.section} data-testid="legal-data-provenance">
+          <h2 className={styles.sectionTitle}>Data Provenance &amp; Verification Overview</h2>
+          <div className={styles.prose}>
+            <p>
+              All nightlife venue listings and pricing data published across PEG are gathered and
+              maintained via an open, multi-stage curation process:
+            </p>
+            <ul>
+              <li>
+                <strong>OpenStreetMap Seed:</strong> Licensed bar, pub, and microbrewery locations and
+                boundary coordinates sourced directly from OpenStreetMap contributors.
+              </li>
+              <li>
+                <strong>Blind Dual Verification:</strong> Public venue menus and operating schedules
+                corroborated across multiple independent sources before candidate reconciliation.
+              </li>
+              <li>
+                <strong>Strict Zero Fabrication (Rule G1):</strong> Missing values are recorded as{' '}
+                <code>null</code>; prices, operating hours, and happy hour windows are never guessed or
+                invented.
+              </li>
+              <li>
+                <strong>Community Corrections:</strong> Users and venue operators can report corrections
+                directly through Turnstile-protected submission forms.
+              </li>
+            </ul>
+            <p>
+              For a comprehensive walkthrough of our verification pipeline and schemas, review our{' '}
+              <Link to="/data">Data &amp; Methodology</Link> page.
             </p>
           </div>
         </section>

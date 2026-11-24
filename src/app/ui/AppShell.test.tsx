@@ -122,6 +122,19 @@ describe('AppShell responsive coordinator specifications & rendering', () => {
     const htmlWithoutProp = renderToStaticMarkup(<AppShell planNotification={null} />);
     expect(htmlWithoutProp).not.toContain('data-testid="plan-load-notification"');
   });
+
+  it('integrates AgeGateModal and renders it when ageGateForceShow={true}', () => {
+    const html = renderToStaticMarkup(<AppShell ageGateForceShow={true} />);
+    expect(html).toContain('data-testid="app-age-gate-modal"');
+    expect(html).toContain('Legal Drinking Age Confirmation');
+  });
+
+  it('omits AgeGateModal when showAgeGate={false}', () => {
+    const html = renderToStaticMarkup(
+      <AppShell showAgeGate={false} ageGateForceShow={true} />
+    );
+    expect(html).not.toContain('data-testid="app-age-gate-modal"');
+  });
 });
 
 describe('AppShell CSS styling and responsive layout rules', () => {

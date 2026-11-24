@@ -207,6 +207,8 @@ describe('MapView static rendering & DOM structure', () => {
     expect(html).toContain('OpenFreeMap');
     expect(html).toContain('href="https://www.openstreetmap.org/copyright"');
     expect(html).toContain('OpenStreetMap contributors');
+    expect(html).toContain('href="https://maplibre.org"');
+    expect(html).toContain('MapLibre');
     expect(html).toContain('target="_blank"');
     expect(html).toContain('rel="noopener noreferrer"');
   });
