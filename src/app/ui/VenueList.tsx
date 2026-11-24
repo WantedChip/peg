@@ -111,6 +111,14 @@ export const VenueList: React.FC<VenueListProps> = ({
   const effectiveSelectedVenueId =
     controlledSelectedVenueId !== undefined ? controlledSelectedVenueId : storeVenueId;
 
+  const activeModalVenue = useMemo(() => {
+    if (internalModalVenue) return internalModalVenue;
+    if (effectiveSelectedVenueId) {
+      return venues.find((v) => v.id === effectiveSelectedVenueId) ?? null;
+    }
+    return null;
+  }, [internalModalVenue, effectiveSelectedVenueId, venues]);
+
   // Sync internal userCoordinates with prop changes if controlled
   React.useEffect(() => {
     if (userCoordinatesProp !== undefined) {
@@ -210,6 +218,15 @@ export const VenueList: React.FC<VenueListProps> = ({
 
   const handleCloseModal = () => {
     setInternalModalVenue(null);
+    setStoreVenueId(null);
+    if (typeof window !== 'undefined' && window.location) {
+      if (
+        window.location.pathname.startsWith('/app/v/') ||
+        window.location.pathname.startsWith('/app/venue/')
+      ) {
+        window.history.pushState(null, '', '/app');
+      }
+    }
   };
 
   return (
@@ -331,8 +348,8 @@ export const VenueList: React.FC<VenueListProps> = ({
 
       {/* Detailed Modal View */}
       <VenueDetail
-        venue={internalModalVenue}
-        isOpen={Boolean(internalModalVenue)}
+        venue={activeModalVenue}
+        isOpen={Boolean(activeModalVenue)}
         onClose={handleCloseModal}
         referenceDate={referenceDate}
         isDryDay={isDryActive}

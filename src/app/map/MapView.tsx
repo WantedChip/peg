@@ -100,6 +100,13 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
 
     const setActiveZoneId = useAppStore((state) => state.setActiveZoneId);
 
+    const hopStopsRef = useRef(hopStops);
+    hopStopsRef.current = hopStops;
+    const onStopClickRef = useRef(onStopClick);
+    onStopClickRef.current = onStopClick;
+    const showHopRouteRef = useRef(showHopRoute);
+    showHopRouteRef.current = showHopRoute;
+
     const [mapError, setMapError] = useState<string | null>(null);
     const [toastMessage, setToastMessage] = useState<string | null>(initialToastMessage);
 
@@ -196,9 +203,9 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
             });
           }
 
-          if (showHopRoute && hopStops && hopStops.length > 0 && mapInstance) {
-            hopLayersRef.current = setupHopRouteLayers(mapInstance, hopStops, {
-              onStopClick,
+          if (showHopRouteRef.current && hopStopsRef.current && hopStopsRef.current.length > 0 && mapInstance) {
+            hopLayersRef.current = setupHopRouteLayers(mapInstance, hopStopsRef.current, {
+              onStopClick: onStopClickRef.current,
             });
           }
 
@@ -245,9 +252,6 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       maxBounds,
       interactive,
       showCoverageLayers,
-      showHopRoute,
-      hopStops,
-      onStopClick,
       onMapReady,
       onMapError,
       onOutsideZoneClick,

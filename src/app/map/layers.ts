@@ -52,6 +52,13 @@ export function setupCoverageLayers(
   map: Map,
   options: CoverageLayersOptions = {}
 ): () => void {
+  try {
+    if (typeof map.isStyleLoaded === 'function' && !map.isStyleLoaded()) {
+      return () => {};
+    }
+  } catch {
+    // Ignore in non-DOM environments
+  }
   const zonesData = (options.zones || rawZonesData) as FeatureCollection<Polygon>;
   const maskData = computeInvertedMask(zonesData);
   const comingSoonData = createComingSoonGeoJson();
@@ -334,104 +341,124 @@ export function setupHopRouteLayers(
   // 1. Initialize or update sources & layers
   const ensureLayers = (stops: HopStopLocation[]) => {
     currentStops = [...stops];
-    const routeData = createHopRouteGeoJson(stops);
-    const stopsData = createHopStopsGeoJson(stops);
 
-    // Route line source
-    const existingRouteSource = map.getSource(HOP_ROUTE_SOURCE_ID) as
-      | { setData: (data: unknown) => void }
-      | undefined;
-    if (existingRouteSource && typeof existingRouteSource.setData === 'function') {
-      existingRouteSource.setData(routeData);
-    } else if (!map.getSource(HOP_ROUTE_SOURCE_ID)) {
-      map.addSource(HOP_ROUTE_SOURCE_ID, {
-        type: 'geojson',
-        data: routeData,
-      });
+    try {
+      if (typeof map.isStyleLoaded === 'function' && !map.isStyleLoaded()) {
+        const onStyleData = () => {
+          if (map.isStyleLoaded()) {
+            map.off('styledata', onStyleData);
+            ensureLayers(stops);
+          }
+        };
+        map.on('styledata', onStyleData);
+        return;
+      }
+    } catch {
+      // Ignore in mock/non-DOM environments
     }
 
-    // Route casing line layer (dark background border)
-    if (!map.getLayer(HOP_ROUTE_CASING_LAYER_ID) && map.getSource(HOP_ROUTE_SOURCE_ID)) {
-      map.addLayer({
-        id: HOP_ROUTE_CASING_LAYER_ID,
-        type: 'line',
-        source: HOP_ROUTE_SOURCE_ID,
-        layout: {
-          'line-cap': 'round',
-          'line-join': 'round',
-        },
-        paint: {
-          'line-color': HOP_ROUTE_CASING_COLOR,
-          'line-width': HOP_ROUTE_CASING_WIDTH,
-          'line-opacity': 0.85,
-        },
-      });
-    }
+    try {
+      const routeData = createHopRouteGeoJson(stops);
+      const stopsData = createHopStopsGeoJson(stops);
 
-    // Route primary line layer (acid accent)
-    if (!map.getLayer(HOP_ROUTE_LINE_LAYER_ID) && map.getSource(HOP_ROUTE_SOURCE_ID)) {
-      map.addLayer({
-        id: HOP_ROUTE_LINE_LAYER_ID,
-        type: 'line',
-        source: HOP_ROUTE_SOURCE_ID,
-        layout: {
-          'line-cap': 'round',
-          'line-join': 'round',
-        },
-        paint: {
-          'line-color': HOP_ROUTE_COLOR,
-          'line-width': HOP_ROUTE_LINE_WIDTH,
-          'line-opacity': 0.95,
-        },
-      });
-    }
+      // Route line source
+      const existingRouteSource = map.getSource(HOP_ROUTE_SOURCE_ID) as
+        | { setData: (data: unknown) => void }
+        | undefined;
+      if (existingRouteSource && typeof existingRouteSource.setData === 'function') {
+        existingRouteSource.setData(routeData);
+      } else if (!map.getSource(HOP_ROUTE_SOURCE_ID)) {
+        map.addSource(HOP_ROUTE_SOURCE_ID, {
+          type: 'geojson',
+          data: routeData,
+        });
+      }
 
-    // Stops pin source
-    const existingStopsSource = map.getSource(HOP_STOPS_SOURCE_ID) as
-      | { setData: (data: unknown) => void }
-      | undefined;
-    if (existingStopsSource && typeof existingStopsSource.setData === 'function') {
-      existingStopsSource.setData(stopsData);
-    } else if (!map.getSource(HOP_STOPS_SOURCE_ID)) {
-      map.addSource(HOP_STOPS_SOURCE_ID, {
-        type: 'geojson',
-        data: stopsData,
-      });
-    }
+      // Route casing line layer (dark background border)
+      if (!map.getLayer(HOP_ROUTE_CASING_LAYER_ID) && map.getSource(HOP_ROUTE_SOURCE_ID)) {
+        map.addLayer({
+          id: HOP_ROUTE_CASING_LAYER_ID,
+          type: 'line',
+          source: HOP_ROUTE_SOURCE_ID,
+          layout: {
+            'line-cap': 'round',
+            'line-join': 'round',
+          },
+          paint: {
+            'line-color': HOP_ROUTE_CASING_COLOR,
+            'line-width': HOP_ROUTE_CASING_WIDTH,
+            'line-opacity': 0.85,
+          },
+        });
+      }
 
-    // Stop pin circle layer
-    if (!map.getLayer(HOP_STOPS_CIRCLE_LAYER_ID) && map.getSource(HOP_STOPS_SOURCE_ID)) {
-      map.addLayer({
-        id: HOP_STOPS_CIRCLE_LAYER_ID,
-        type: 'circle',
-        source: HOP_STOPS_SOURCE_ID,
-        paint: {
-          'circle-radius': HOP_STOP_CIRCLE_RADIUS,
-          'circle-color': HOP_STOP_CIRCLE_COLOR,
-          'circle-stroke-width': 2.5,
-          'circle-stroke-color': HOP_STOP_STROKE_COLOR,
-        },
-      });
-    }
+      // Route primary line layer (acid accent)
+      if (!map.getLayer(HOP_ROUTE_LINE_LAYER_ID) && map.getSource(HOP_ROUTE_SOURCE_ID)) {
+        map.addLayer({
+          id: HOP_ROUTE_LINE_LAYER_ID,
+          type: 'line',
+          source: HOP_ROUTE_SOURCE_ID,
+          layout: {
+            'line-cap': 'round',
+            'line-join': 'round',
+          },
+          paint: {
+            'line-color': HOP_ROUTE_COLOR,
+            'line-width': HOP_ROUTE_LINE_WIDTH,
+            'line-opacity': 0.95,
+          },
+        });
+      }
 
-    // Stop pin numbered label layer
-    if (!map.getLayer(HOP_STOPS_LABEL_LAYER_ID) && map.getSource(HOP_STOPS_SOURCE_ID)) {
-      map.addLayer({
-        id: HOP_STOPS_LABEL_LAYER_ID,
-        type: 'symbol',
-        source: HOP_STOPS_SOURCE_ID,
-        layout: {
-          'text-field': ['to-string', ['get', 'stopNumber']],
-          'text-font': ['Open Sans Regular', 'Arial Unicode MS Regular'],
-          'text-size': 12,
-          'text-anchor': 'center',
-          'text-allow-overlap': true,
-          'text-ignore-placement': true,
-        },
-        paint: {
-          'text-color': HOP_STOP_LABEL_COLOR,
-        },
-      });
+      // Stops pin source
+      const existingStopsSource = map.getSource(HOP_STOPS_SOURCE_ID) as
+        | { setData: (data: unknown) => void }
+        | undefined;
+      if (existingStopsSource && typeof existingStopsSource.setData === 'function') {
+        existingStopsSource.setData(stopsData);
+      } else if (!map.getSource(HOP_STOPS_SOURCE_ID)) {
+        map.addSource(HOP_STOPS_SOURCE_ID, {
+          type: 'geojson',
+          data: stopsData,
+        });
+      }
+
+      // Stop pin circle layer
+      if (!map.getLayer(HOP_STOPS_CIRCLE_LAYER_ID) && map.getSource(HOP_STOPS_SOURCE_ID)) {
+        map.addLayer({
+          id: HOP_STOPS_CIRCLE_LAYER_ID,
+          type: 'circle',
+          source: HOP_STOPS_SOURCE_ID,
+          paint: {
+            'circle-radius': HOP_STOP_CIRCLE_RADIUS,
+            'circle-color': HOP_STOP_CIRCLE_COLOR,
+            'circle-stroke-width': 2.5,
+            'circle-stroke-color': HOP_STOP_STROKE_COLOR,
+          },
+        });
+      }
+
+      // Stop pin numbered label layer
+      if (!map.getLayer(HOP_STOPS_LABEL_LAYER_ID) && map.getSource(HOP_STOPS_SOURCE_ID)) {
+        map.addLayer({
+          id: HOP_STOPS_LABEL_LAYER_ID,
+          type: 'symbol',
+          source: HOP_STOPS_SOURCE_ID,
+          layout: {
+            'text-field': ['to-string', ['get', 'stopNumber']],
+            'text-font': ['Open Sans Regular', 'Arial Unicode MS Regular'],
+            'text-size': 12,
+            'text-anchor': 'center',
+            'text-allow-overlap': true,
+            'text-ignore-placement': true,
+          },
+          paint: {
+            'text-color': HOP_STOP_LABEL_COLOR,
+          },
+        });
+      }
+    } catch {
+      // Catch non-fatal style loading race conditions
     }
   };
 

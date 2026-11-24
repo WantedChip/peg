@@ -20,6 +20,7 @@ export default defineConfig({
     preserveSymlinks: true,
   },
   optimizeDeps: {
+    entries: ['index.html'],
     exclude: ['maplibre-gl'],
   },
   plugins: [
@@ -131,5 +132,13 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
+  },
+  test: {
+    exclude: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/e2e/**',
+      '**/.{idea,git,cache,output,temp}/**',
+    ],
   },
 });

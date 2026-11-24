@@ -12,7 +12,7 @@
  * - Accessible dialog semantics, keyboard navigation (Escape), and >=44px touch targets.
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import type { Venue, ZoneDetailVenue, DryDayItem } from '../../core/types';
 import { MOCK_ZONES, getMockVenueById } from '../../../fixtures';
 import { getTimingStatus, isDryDay } from './timingUtils';
@@ -49,6 +49,7 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
   'data-testid': testId = 'venue-detail-modal',
 }) => {
   const [isCorrectionOpen, setIsCorrectionOpen] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   // Handle keyboard Escape to close modal
   const handleKeyDown = useCallback(
@@ -62,8 +63,14 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
+    const timer = setTimeout(() => {
+      dialogRef.current?.focus();
+    }, 50);
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, handleKeyDown]);
 
   if (!isOpen || !venue) {
@@ -124,6 +131,8 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
       role="presentation"
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className={styles.modal}
         role="dialog"
         aria-modal="true"

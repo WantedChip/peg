@@ -99,7 +99,6 @@ const DefaultTabContent: React.FC<{
           <BudgetPlanner
             dryDays={dryDays}
             referenceDate={referenceDate}
-            onSelectVenue={onSelectVenue}
             initialSelectedVenueId={selectedVenueId}
           />
         </div>

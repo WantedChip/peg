@@ -1,10 +1,13 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
+import { useInRouterContext, useLocation, useNavigate } from 'react-router-dom';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { queryClient as defaultQueryClient } from '../api/queryClient';
 import { AppShell } from './AppShell';
 import { ErrorBoundary } from './ErrorBoundary';
 import { usePlanHashSync } from '../hooks/usePlanHashSync';
+import { useAppStore } from '../state/store';
+import type { NavTab } from './navTypes';
+import type { Venue } from '../../core/types';
 import './theme.css';
 import styles from './AppContainer.module.css';
 
@@ -17,6 +20,92 @@ export interface AppContainerProps {
   queryClient?: QueryClient;
   'data-testid'?: string;
 }
+
+interface RouterBridgeProps {
+  showMap: boolean;
+  children?: React.ReactNode;
+}
+
+const RouterBridgeInner: React.FC<RouterBridgeProps> = ({ showMap, children }) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const setSelectedVenueId = useAppStore((state) => state.setSelectedVenueId);
+  const setActiveTab = useAppStore((state) => state.setActiveTab);
+  const setActiveZoneId = useAppStore((state) => state.setActiveZoneId);
+
+  React.useEffect(() => {
+    const pathname = location.pathname;
+    if (pathname.startsWith('/app/v/')) {
+      const id = pathname.slice('/app/v/'.length).split('/')[0];
+      if (id) {
+        setSelectedVenueId(id);
+        setActiveTab('explore');
+      }
+    } else if (pathname.startsWith('/app/venue/')) {
+      const id = pathname.slice('/app/venue/'.length).split('/')[0];
+      if (id) {
+        setSelectedVenueId(id);
+        setActiveTab('explore');
+      }
+    } else if (pathname === '/app/budget') {
+      setActiveTab('budget');
+    } else if (pathname === '/app/hop') {
+      setActiveTab('hop');
+    } else if (pathname === '/app/split') {
+      setActiveTab('split');
+    } else if (pathname === '/app/explore' || pathname === '/app' || pathname === '/app/') {
+      setActiveTab('explore');
+    }
+
+    const params = new URLSearchParams(location.search);
+    const vParam = params.get('v');
+    if (vParam) {
+      setSelectedVenueId(vParam);
+    }
+    const zParam = params.get('z');
+    if (zParam) {
+      setActiveZoneId(zParam);
+    }
+  }, [location.pathname, location.search, setSelectedVenueId, setActiveTab, setActiveZoneId]);
+
+  const handleTabChange = React.useCallback(
+    (tab: NavTab) => {
+      setActiveTab(tab);
+      if (tab === 'explore') {
+        navigate('/app');
+      } else {
+        navigate(`/app/${tab}`);
+      }
+    },
+    [navigate, setActiveTab]
+  );
+
+  const handleSelectVenue = React.useCallback(
+    (venue: Venue) => {
+      setSelectedVenueId(venue.id);
+      navigate(`/app/v/${venue.id}`);
+    },
+    [navigate, setSelectedVenueId]
+  );
+
+  return (
+    <AppShell
+      showMap={showMap}
+      onTabChange={handleTabChange}
+      onSelectVenue={handleSelectVenue}
+    >
+      {children}
+    </AppShell>
+  );
+};
+
+const RouterBridge: React.FC<RouterBridgeProps> = (props) => {
+  const inRouter = useInRouterContext();
+  if (!inRouter) {
+    return <AppShell showMap={props.showMap}>{props.children}</AppShell>;
+  }
+  return <RouterBridgeInner {...props} />;
+};
 
 /**
  * AppContainer acts as the primary layout and styling boundary for all /app screens.
@@ -55,7 +144,7 @@ export const AppContainer: React.FC<AppContainerProps> = ({
         <div className={styles.layoutInner}>
           <main className={styles.content}>
             <ErrorBoundary data-testid="app-error-boundary" onError={onError}>
-              <AppShell showMap={showMap}>{children ?? <Outlet />}</AppShell>
+              <RouterBridge showMap={showMap}>{children}</RouterBridge>
             </ErrorBoundary>
           </main>
         </div>

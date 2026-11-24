@@ -45,3 +45,7 @@ exports/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Test artifacts
+test-results/
+playwright-report/

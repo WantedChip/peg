@@ -15,6 +15,8 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
     "test": "vitest run",
     "test:runner": "node scripts/runner.js vitest run",
+    "test:e2e": "node scripts/runner.js playwright test",
+    "test:e2e:local": "playwright test",
     "worker:dev": "wrangler dev",
     "db:migrate:local": "wrangler d1 migrations apply peg --local",
     "db:seed:local": "npm run db:migrate:local && node scripts/runner.js vite-node --script scripts/seed-local-d1.ts --execute",
@@ -46,6 +48,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261120.1",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^22.10.1",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
