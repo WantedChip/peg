@@ -81,6 +81,7 @@
 
 .chip {
   min-height: var(--touch-min, 44px);
+  min-width: var(--touch-min, 44px);
   padding: 0 14px;
   display: inline-flex;
   align-items: center;
@@ -155,8 +156,8 @@
 }
 
 .sortSelect {
-  min-height: 36px;
-  padding: 4px 10px;
+  min-height: var(--touch-min, 44px);
+  padding: 8px 12px;
   background-color: var(--app-surface-elevated);
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
@@ -164,6 +165,7 @@
   font-family: var(--sans);
   font-size: 12px;
   cursor: pointer;
+  box-sizing: border-box;
 }
 
 .sortSelect:focus-visible {

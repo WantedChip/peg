@@ -10,6 +10,8 @@
   right: 0;
   height: calc(var(--app-nav-height, 64px) + var(--safe-area-bottom, 0px));
   padding-bottom: var(--safe-area-bottom, 0px);
+  padding-left: var(--safe-area-left, 0px);
+  padding-right: var(--safe-area-right, 0px);
   background: var(--app-surface-overlay);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -93,8 +95,8 @@
   border-radius: 0 0 2px 2px;
 }
 
-/* Hide on tablet and desktop viewports (>=640px) */
-@media (min-width: 640px) {
+/* Hide on tablet, desktop, and dual-screen viewports (>=640px) */
+@media (min-width: 640px), (horizontal-viewport-segments: 2), (screen-spanning: single-fold-vertical) {
   .bottomNav {
     display: none !important;
   }

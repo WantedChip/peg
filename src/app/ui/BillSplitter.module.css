@@ -258,19 +258,21 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
-  min-height: 36px;
+  padding: 6px 12px;
+  min-height: var(--touch-min, 44px);
   background: var(--app-surface-subtle, #121510);
   border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
   border-radius: var(--app-radius-full, 9999px);
   font-size: 13px;
   color: var(--app-text, #fbfaf4);
+  box-sizing: border-box;
 }
 
 .removeChipBtn {
-  min-width: 24px;
-  min-height: 24px;
+  min-width: var(--touch-min, 44px);
+  min-height: var(--touch-min, 44px);
   padding: 0;
+  margin: -4px -6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -281,6 +283,7 @@
   border-radius: 50%;
   font-size: 14px;
   line-height: 1;
+  box-sizing: border-box;
 }
 
 .removeChipBtn:hover {

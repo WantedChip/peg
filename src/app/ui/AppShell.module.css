@@ -150,6 +150,9 @@
   align-items: center;
   gap: 10px;
   padding: 8px 14px;
+  max-width: min(calc(100vw - 32px), 480px);
+  max-width: min(calc(100% - 32px), 480px);
+  box-sizing: border-box;
   background: var(--app-surface-elevated, #22281e);
   color: var(--acid, #d7ff58);
   border: 1px solid var(--app-border-strong, rgba(215, 255, 88, 0.4));
@@ -174,12 +177,17 @@
 
 .planNotificationText {
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .planNotificationClose {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: var(--touch-min, 44px);
+  min-height: var(--touch-min, 44px);
   background: transparent;
   border: none;
   color: var(--app-text-muted, #9ba092);
@@ -202,8 +210,8 @@
   .mobileFloatingActions {
     display: block;
     position: absolute;
-    top: calc(var(--safe-area-top) + 10px);
-    right: calc(var(--safe-area-right) + 12px);
+    top: calc(var(--safe-area-top, 0px) + 10px);
+    right: calc(var(--safe-area-right, 0px) + 12px);
     z-index: var(--app-z-header, 40);
   }
 
@@ -212,5 +220,36 @@
     inset: 0;
     width: 100%;
     height: 100%;
+  }
+}
+
+/* Dual-Screen Foldable Viewports (horizontal-viewport-segments: 2 / vertical fold) */
+@media (horizontal-viewport-segments: 2), (screen-spanning: single-fold-vertical) {
+  .appShell {
+    display: grid !important;
+    grid-template-columns: minmax(0, env(viewport-segment-width 0 0, 1fr)) minmax(0, env(viewport-segment-width 1 0, 1fr)) !important;
+    column-gap: calc(env(viewport-segment-left 1 0, 0px) - env(viewport-segment-right 0 0, 0px)) !important;
+    flex-direction: row !important;
+  }
+
+  .mapArea {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .mobileFloatingActions {
+    display: none !important;
+  }
+}
+
+/* Dual-Screen Foldable Viewports (vertical-viewport-segments: 2 / laptop/tent mode) */
+@media (vertical-viewport-segments: 2), (screen-spanning: single-fold-horizontal) {
+  .appShell {
+    display: grid !important;
+    grid-template-rows: minmax(0, env(viewport-segment-height 0 0, 1fr)) minmax(0, env(viewport-segment-height 0 1, 1fr)) !important;
+    row-gap: calc(env(viewport-segment-top 0 1, 0px) - env(viewport-segment-bottom 0 0, 0px)) !important;
+    flex-direction: column !important;
   }
 }

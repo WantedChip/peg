@@ -198,7 +198,10 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [internalSheetSnap, setInternalSheetSnap] = useState<SheetSnap>(defaultSheetSnap);
   const sheetSnap = controlledSheetSnap ?? internalSheetSnap;
 
-  const isDesktop = useMediaQuery('(min-width: 640px)', false);
+  const isDesktop = useMediaQuery(
+    '(min-width: 640px), (horizontal-viewport-segments: 2), (screen-spanning: single-fold-vertical)',
+    false
+  );
   const desktopTablistRef = React.useRef<HTMLDivElement>(null);
 
   const handleTabChange = (tab: NavTab) => {

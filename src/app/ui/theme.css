@@ -21,12 +21,16 @@
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
   --safe-area-left: env(safe-area-inset-left, 0px);
 
-  /* Layout dimensions */
+  /* Layout dimensions with dynamic viewport height (dvh) support and vh fallbacks */
+  --app-viewport-height: 100vh;
+  --app-viewport-height: 100dvh;
   --app-header-height: 56px;
   --app-nav-height: 64px;
   --app-bottom-sheet-peek: 84px;
   --app-bottom-sheet-mid: 46vh;
+  --app-bottom-sheet-mid: 46dvh;
   --app-bottom-sheet-max: calc(100vh - var(--safe-area-top) - 16px);
+  --app-bottom-sheet-max: calc(100dvh - var(--safe-area-top) - 16px);
   --app-side-panel-width: 440px;
 
   /* Z-Index scale for UI stacking layers */
@@ -222,6 +226,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
+}
+
+/* Enforced minimum 44px touch-target bounds helper */
+.touch-target-min {
+  min-width: var(--touch-min, 44px) !important;
+  min-height: var(--touch-min, 44px) !important;
 }
 
 /* ==========================================================================
@@ -323,25 +334,29 @@
 /* Foldable Dual-Screen Viewports (Spanning & Segments) */
 @media (horizontal-viewport-segments: 2), (screen-spanning: single-fold-vertical) {
   :root {
-    --app-fold-seam-width: env(viewport-segment-width 0 0, 0px);
+    --app-fold-seam-width: calc(env(viewport-segment-left 1 0, 0px) - env(viewport-segment-right 0 0, 0px));
+    --app-segment-0-width: env(viewport-segment-width 0 0, 50vw);
+    --app-segment-1-width: env(viewport-segment-width 1 0, 50vw);
   }
 
   .foldable-split-viewport {
     display: grid !important;
-    grid-template-columns: 1fr 1fr;
-    column-gap: var(--app-fold-seam-width);
+    grid-template-columns: minmax(0, var(--app-segment-0-width, 1fr)) minmax(0, var(--app-segment-1-width, 1fr));
+    column-gap: var(--app-fold-seam-width, 0px);
   }
 }
 
 @media (vertical-viewport-segments: 2), (screen-spanning: single-fold-horizontal) {
   :root {
-    --app-fold-seam-height: env(viewport-segment-height 0 0, 0px);
+    --app-fold-seam-height: calc(env(viewport-segment-top 0 1, 0px) - env(viewport-segment-bottom 0 0, 0px));
+    --app-segment-0-height: env(viewport-segment-height 0 0, 50vh);
+    --app-segment-1-height: env(viewport-segment-height 0 1, 50vh);
   }
 
   .foldable-row-viewport {
     display: grid !important;
-    grid-template-rows: 1fr 1fr;
-    row-gap: var(--app-fold-seam-height);
+    grid-template-rows: minmax(0, var(--app-segment-0-height, 1fr)) minmax(0, var(--app-segment-1-height, 1fr));
+    row-gap: var(--app-fold-seam-height, 0px);
   }
 }
 

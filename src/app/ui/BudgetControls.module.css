@@ -165,8 +165,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: var(--touch-min, 44px);
+  height: var(--touch-min, 44px);
+  min-width: var(--touch-min, 44px);
+  min-height: var(--touch-min, 44px);
   border: none;
   background: var(--app-surface-elevated, #22281e);
   color: var(--app-text, #fbfaf4);
@@ -175,6 +177,7 @@
   font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease;
+  box-sizing: border-box;
 }
 
 .stepperBtn:hover:not(:disabled) {
@@ -348,16 +351,19 @@
   font-family: var(--sans);
   font-size: 11px;
   font-weight: 600;
-  padding: 4px 10px;
+  padding: 8px 12px;
   border-radius: var(--app-radius-sm, 6px);
   border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
   background: var(--app-surface, #171b15);
   color: var(--app-text-muted, #9ba092);
   cursor: pointer;
   transition: all 0.15s ease;
-  min-height: 32px;
+  min-height: var(--touch-min, 44px);
+  min-width: var(--touch-min, 44px);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
 .miniChip:hover {
@@ -389,7 +395,7 @@
   font-family: var(--sans);
   font-size: 11px;
   font-weight: 600;
-  padding: 6px 12px;
+  padding: 8px 14px;
   border-radius: var(--app-radius-full, 9999px);
   border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
   background: var(--app-surface, #171b15);
@@ -397,9 +403,12 @@
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.15s ease;
-  min-height: 32px;
+  min-height: var(--touch-min, 44px);
+  min-width: var(--touch-min, 44px);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
 .preferenceChip:hover {
@@ -420,8 +429,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-height: var(--touch-min, 44px);
   cursor: pointer;
   user-select: none;
+  box-sizing: border-box;
 }
 
 .toggleInput {

@@ -168,6 +168,7 @@
 .sourceLink {
   display: inline-flex;
   align-items: center;
+  min-height: var(--touch-min, 44px);
   gap: 3px;
   color: #ffb84d;
   font-weight: 600;
@@ -175,6 +176,7 @@
   text-decoration: underline;
   text-underline-offset: 2px;
   transition: color 0.15s ease;
+  box-sizing: border-box;
 }
 
 .sourceLink:hover {

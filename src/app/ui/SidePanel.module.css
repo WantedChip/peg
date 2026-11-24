@@ -117,9 +117,29 @@
   box-sizing: border-box;
 }
 
-/* Hide on mobile screens (<640px) */
+/* Hide on mobile screens (<640px) unless on dual-screen foldables */
 @media (max-width: 639.98px) {
   .sidePanel {
     display: none !important;
+  }
+}
+
+/* Dual-Screen Foldable Viewports (horizontal-viewport-segments: 2 / vertical fold) */
+@media (horizontal-viewport-segments: 2), (screen-spanning: single-fold-vertical) {
+  .sidePanel {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-right: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  }
+
+  .sidePanel.collapsed {
+    width: 0 !important;
+    border-right-color: transparent;
+  }
+
+  .inner {
+    width: 100% !important;
+    max-width: 100% !important;
   }
 }

@@ -171,6 +171,9 @@
   background: none;
   border: none;
   padding: 0;
+  min-height: var(--touch-min, 44px);
+  display: inline-flex;
+  align-items: center;
   font-family: var(--sans, sans-serif);
   font-size: 15px;
   font-weight: 600;
@@ -271,8 +274,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 32px;
-  min-height: 32px;
+  min-width: var(--touch-min, 44px);
+  min-height: var(--touch-min, 44px);
   background-color: var(--app-surface-elevated, #22281e);
   border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
   border-radius: 4px;

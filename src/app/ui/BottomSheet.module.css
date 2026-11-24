@@ -8,6 +8,8 @@
   left: 0;
   right: 0;
   bottom: 0;
+  width: 100%;
+  max-width: 100%;
   z-index: var(--app-z-sheet, 20);
   background-color: var(--app-sheet-bg, #161914);
   border-top-left-radius: var(--app-radius-lg, 20px);
@@ -21,6 +23,9 @@
   touch-action: pan-y;
   transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
   will-change: transform;
+  /* Viewport boundary clamping with dynamic viewport height (dvh) and safe-area insets */
+  max-height: calc(100vh - var(--safe-area-top, 0px) - var(--app-nav-height, 64px) - var(--safe-area-bottom, 0px));
+  max-height: calc(100dvh - var(--safe-area-top, 0px) - var(--app-nav-height, 64px) - var(--safe-area-bottom, 0px));
 }
 
 .dragging {
@@ -52,11 +57,6 @@
 .handleContainer:focus-visible {
   outline: var(--app-focus-ring, 3px solid var(--acid));
   outline-offset: -2px;
-}
-
-.handleContainer:focus-visible {
-  outline: 2px solid var(--acid);
-  outline-offset: -2px;
   border-radius: var(--app-radius-sm, 6px);
 }
 
@@ -76,6 +76,8 @@
 .header {
   flex-shrink: 0;
   padding: 0 16px 8px 16px;
+  padding-left: calc(16px + var(--safe-area-left, 0px));
+  padding-right: calc(16px + var(--safe-area-right, 0px));
   border-bottom: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.07));
 }
 
@@ -85,11 +87,13 @@
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   padding: 12px 16px;
+  padding-left: calc(16px + var(--safe-area-left, 0px));
+  padding-right: calc(16px + var(--safe-area-right, 0px));
   box-sizing: border-box;
 }
 
-/* Hide on tablet and desktop viewports (>=640px) */
-@media (min-width: 640px) {
+/* Hide on tablet, desktop, and dual-screen viewports (>=640px) */
+@media (min-width: 640px), (horizontal-viewport-segments: 2), (screen-spanning: single-fold-vertical) {
   .sheet {
     display: none !important;
   }
