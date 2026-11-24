@@ -217,8 +217,9 @@
   box-sizing: border-box;
 }
 
-.textInput:focus {
-  outline: none;
+.textInput:focus-visible {
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 1px;
   border-color: var(--acid, #d7ff58);
 }
 
@@ -315,8 +316,9 @@
   box-sizing: border-box;
 }
 
-.selectInput:focus {
-  outline: none;
+.selectInput:focus-visible {
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 1px;
   border-color: var(--acid, #d7ff58);
 }
 

@@ -5,14 +5,23 @@
   --paper: #f0eee5;
   --paper-2: #e7e4d8;
   --white: #fbfaf4;
-  --muted: #77796f;
+  --muted: #5e6057;
   --line: rgba(17, 20, 15, 0.15);
   --line-light: rgba(251, 250, 244, 0.2);
   --acid: #d7ff58;
   --acid-dark: #a7d529;
   --coral: #ff7659;
+  --coral-accessible: #b93217;
   --blue: #a8b8ed;
   --mint: #dce7cf;
+
+  /* Focus indicator tokens conforming to WCAG 2.1 AA (min 3:1 contrast against adjacent colors) */
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+  --focus-ring-acid: 3px solid var(--acid);
+  --focus-ring-coral: 3px solid var(--coral);
+  --focus-ring-coral-accessible: 3px solid var(--coral-accessible);
+  --focus-ring: 3px solid var(--coral);
 
   /* Font stacks with self-hosted Fontsource primary + tuned system fallbacks */
   --serif: 'Newsreader', Georgia, 'Times New Roman', serif;

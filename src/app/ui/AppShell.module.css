@@ -61,7 +61,7 @@
 }
 
 .desktopTabButton:focus-visible {
-  outline: 2px solid var(--acid);
+  outline: var(--app-focus-ring, 3px solid var(--acid));
   outline-offset: -2px;
 }
 

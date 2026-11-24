@@ -127,8 +127,9 @@
   background-size: 16px;
 }
 
-.presetSelect:focus {
-  outline: none;
+.presetSelect:focus-visible {
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 1px;
   border-color: var(--acid, #d7ff58);
 }
 
@@ -174,8 +175,9 @@
   background-size: 14px;
 }
 
-.venueSelect:focus {
-  outline: none;
+.venueSelect:focus-visible {
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 1px;
   border-color: var(--acid, #d7ff58);
 }
 

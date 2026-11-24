@@ -128,9 +128,15 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="venue-detail-name"
+        aria-label={`Details for ${name}`}
         onClick={(e) => e.stopPropagation()}
         data-testid="venue-detail-dialog"
       >
+        {/* Screen reader live announcement for modal opening */}
+        <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {`Venue details modal opened for ${name}`}
+        </div>
+
         {/* Header Bar */}
         <div className={styles.modalHeader}>
           <div className={styles.titleArea}>

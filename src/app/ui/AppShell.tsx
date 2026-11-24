@@ -199,6 +199,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const sheetSnap = controlledSheetSnap ?? internalSheetSnap;
 
   const isDesktop = useMediaQuery('(min-width: 640px)', false);
+  const desktopTablistRef = React.useRef<HTMLDivElement>(null);
 
   const handleTabChange = (tab: NavTab) => {
     if (controlledTab === undefined) {
@@ -206,6 +207,32 @@ export const AppShell: React.FC<AppShellProps> = ({
       setStoreActiveTab(tab);
     }
     onTabChange?.(tab);
+  };
+
+  const handleDesktopNavKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number
+  ) => {
+    let nextIndex: number | null = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      nextIndex = (currentIndex + 1) % NAV_TABS.length;
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      nextIndex = (currentIndex - 1 + NAV_TABS.length) % NAV_TABS.length;
+    } else if (e.key === 'Home') {
+      nextIndex = 0;
+    } else if (e.key === 'End') {
+      nextIndex = NAV_TABS.length - 1;
+    }
+
+    if (nextIndex !== null) {
+      e.preventDefault();
+      const targetTab = NAV_TABS[nextIndex];
+      handleTabChange(targetTab.id);
+      const buttons = desktopTablistRef.current?.querySelectorAll<HTMLButtonElement>(
+        'button[role="tab"]'
+      );
+      buttons?.[nextIndex]?.focus();
+    }
   };
 
   const handleSelectVenue = (venue: Venue) => {
@@ -258,12 +285,13 @@ export const AppShell: React.FC<AppShellProps> = ({
         actions={<ThemeToggle data-testid="theme-toggle" />}
         header={
           <nav
+            ref={desktopTablistRef}
             className={styles.desktopNav}
             role="tablist"
             aria-label="Desktop primary navigation"
             data-testid="desktop-nav"
           >
-            {NAV_TABS.map((tab) => {
+            {NAV_TABS.map((tab, index) => {
               const isActive = activeTab === tab.id;
               return (
                 <button
@@ -272,8 +300,10 @@ export const AppShell: React.FC<AppShellProps> = ({
                   role="tab"
                   aria-selected={isActive}
                   aria-label={`${tab.label} tab`}
+                  tabIndex={isActive ? 0 : -1}
                   className={`${styles.desktopTabButton} ${isActive ? styles.desktopTabActive : ''}`}
                   onClick={() => handleTabChange(tab.id)}
+                  onKeyDown={(e) => handleDesktopNavKeyDown(e, index)}
                   data-testid={`desktop-nav-tab-${tab.id}`}
                 >
                   <span>{tab.label}</span>
@@ -317,6 +347,17 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Mobile Bottom Navigation (<640px) */}
       <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
+
+      {/* Screen reader live announcement for tab navigation */}
+      <div
+        className="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        data-testid="tab-live-announcer"
+      >
+        {`Navigated to ${NAV_TABS.find((t) => t.id === activeTab)?.label || activeTab} tab`}
+      </div>
 
       {/* Plan Hydration Notification Toast */}
       {effectiveNotification && (

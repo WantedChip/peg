@@ -98,7 +98,7 @@
 }
 
 .closeButton:focus-visible {
-  outline: 2px solid var(--app-border-focus, #d7ff58);
+  outline: var(--app-focus-ring, 3px solid var(--acid));
   outline-offset: 2px;
 }
 
@@ -212,10 +212,11 @@
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.input:focus,
-.select:focus,
-.textarea:focus {
-  outline: none;
+.input:focus-visible,
+.select:focus-visible,
+.textarea:focus-visible {
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 1px;
   border-color: var(--app-border-focus, #d7ff58);
   background-color: var(--app-surface-elevated, #22281e);
 }
@@ -363,7 +364,7 @@
 
 .submitButton:focus-visible,
 .cancelButton:focus-visible {
-  outline: 2px solid var(--app-border-focus, #d7ff58);
+  outline: var(--app-focus-ring, 3px solid var(--acid));
   outline-offset: 2px;
 }
 

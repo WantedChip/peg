@@ -101,11 +101,16 @@
   transition: color 0.15s ease;
 }
 
-.attributionLink:hover,
+.attributionLink:hover {
+  color: var(--acid, #d7ff58);
+  text-decoration: underline;
+}
+
 .attributionLink:focus-visible {
   color: var(--acid, #d7ff58);
   text-decoration: underline;
-  outline: none;
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 2px;
 }
 
 .attributionSeparator {
@@ -208,11 +213,16 @@
   flex-shrink: 0;
 }
 
-.toastDismiss:hover,
+.toastDismiss:hover {
+  color: var(--app-text, #fbfaf4);
+  background-color: rgba(251, 250, 244, 0.08);
+}
+
 .toastDismiss:focus-visible {
   color: var(--app-text, #fbfaf4);
   background-color: rgba(251, 250, 244, 0.08);
-  outline: none;
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 2px;
 }
 
 @keyframes toastSlideDown {

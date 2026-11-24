@@ -19,7 +19,7 @@
  * - G12: Replaceable UI presentation architecture.
  */
 
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import type { Venue, DryDayItem, TaxProfile } from '../../core/types';
 import { MOCK_VENUES } from '../../../fixtures';
 import { useAppStore } from '../state/store';
@@ -121,6 +121,36 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
   const [activeTab, setActiveTab] = useState<SplitterTab>(
     sharedSplitOptions?.splitMode ?? initialTab
   );
+
+  const splitterTabs: SplitterTab[] = ['equal', 'itemized', 'stop'];
+  const splitterTablistRef = useRef<HTMLDivElement>(null);
+
+  const handleSplitterTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    currentTab: SplitterTab
+  ) => {
+    const currentIndex = splitterTabs.indexOf(currentTab);
+    let nextIndex: number | null = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      nextIndex = (currentIndex + 1) % splitterTabs.length;
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      nextIndex = (currentIndex - 1 + splitterTabs.length) % splitterTabs.length;
+    } else if (e.key === 'Home') {
+      nextIndex = 0;
+    } else if (e.key === 'End') {
+      nextIndex = splitterTabs.length - 1;
+    }
+
+    if (nextIndex !== null) {
+      e.preventDefault();
+      const target = splitterTabs[nextIndex];
+      setActiveTab(target);
+      const buttons = splitterTablistRef.current?.querySelectorAll<HTMLButtonElement>(
+        'button[role="tab"]'
+      );
+      buttons?.[nextIndex]?.focus();
+    }
+  };
 
   // 2. Shared Participant State
   const [participants, setParticipants] = useState<string[]>(
@@ -499,6 +529,7 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
       {/* 1. Header & Tab Navigation */}
       <div className={styles.headerSection}>
         <div
+          ref={splitterTablistRef}
           className={styles.tabList}
           role="tablist"
           aria-label="Bill Splitter Modes"
@@ -510,8 +541,10 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
             id="tab-equal"
             aria-selected={activeTab === 'equal'}
             aria-controls="panel-equal"
+            tabIndex={activeTab === 'equal' ? 0 : -1}
             className={`${styles.tabBtn} ${activeTab === 'equal' ? styles.tabBtnActive : ''}`.trim()}
             onClick={() => setActiveTab('equal')}
+            onKeyDown={(e) => handleSplitterTabKeyDown(e, 'equal')}
             data-testid="tab-equal-btn"
           >
             ⚖️ Equal Split
@@ -522,8 +555,10 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
             id="tab-itemized"
             aria-selected={activeTab === 'itemized'}
             aria-controls="panel-itemized"
+            tabIndex={activeTab === 'itemized' ? 0 : -1}
             className={`${styles.tabBtn} ${activeTab === 'itemized' ? styles.tabBtnActive : ''}`.trim()}
             onClick={() => setActiveTab('itemized')}
+            onKeyDown={(e) => handleSplitterTabKeyDown(e, 'itemized')}
             data-testid="tab-itemized-btn"
           >
             🧾 Fair-Share Itemized
@@ -534,12 +569,19 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
             id="tab-stop"
             aria-selected={activeTab === 'stop'}
             aria-controls="panel-stop"
+            tabIndex={activeTab === 'stop' ? 0 : -1}
             className={`${styles.tabBtn} ${activeTab === 'stop' ? styles.tabBtnActive : ''}`.trim()}
             onClick={() => setActiveTab('stop')}
+            onKeyDown={(e) => handleSplitterTabKeyDown(e, 'stop')}
             data-testid="tab-stop-btn"
           >
             🍻 Crawl Stop Split
           </button>
+        </div>
+
+        {/* Screen reader live announcement for splitter tab changes */}
+        <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {`Switched to ${activeTab === 'equal' ? 'equal split' : activeTab === 'itemized' ? 'itemized split' : 'crawl stop split'} mode`}
         </div>
       </div>
 

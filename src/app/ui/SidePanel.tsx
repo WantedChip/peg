@@ -46,6 +46,13 @@ export const SidePanel: React.FC<SidePanelProps> = ({
     e.stopPropagation();
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape' && isOpen) {
+      e.preventDefault();
+      handleToggle();
+    }
+  };
+
   const formattedWidth = typeof width === 'number' ? `${width}px` : width;
 
   return (
@@ -71,6 +78,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
         type="button"
         className={styles.toggleButton}
         onClick={handleToggle}
+        onKeyDown={handleKeyDown}
         aria-expanded={isOpen}
         aria-label={isOpen ? 'Collapse side panel' : 'Expand side panel'}
         data-testid="side-panel-toggle"
@@ -90,6 +98,11 @@ export const SidePanel: React.FC<SidePanelProps> = ({
           <polyline points="15 18 9 12 15 6" />
         </svg>
       </button>
+
+      {/* Screen reader live announcement for side panel state transitions */}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {isOpen ? 'Side panel expanded' : 'Side panel collapsed'}
+      </div>
 
       {/* Inner container with fixed width to prevent content reflow during transition */}
       <div className={styles.inner}>

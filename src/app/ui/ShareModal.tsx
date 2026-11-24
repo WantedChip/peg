@@ -194,9 +194,15 @@ export const ShareModal: React.FC<ShareModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="share-modal-title"
+        aria-label={modalTitle}
         tabIndex={-1}
         data-testid="share-modal-dialog"
       >
+        {/* Screen reader live announcement for modal opening */}
+        <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {`${modalTitle} dialog opened`}
+        </div>
+
         {/* Header */}
         <header className={styles.header}>
           <div className={styles.titleArea}>

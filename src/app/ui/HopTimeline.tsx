@@ -108,10 +108,17 @@ export const HopTimeline: React.FC<HopTimelineProps> = ({
               type="button"
               role="radio"
               aria-checked={travelMode === 'walk'}
+              tabIndex={travelMode === 'walk' ? 0 : -1}
               className={`${styles.modeButton} ${
                 travelMode === 'walk' ? styles.modeButtonActive : ''
               }`}
               onClick={() => onTravelModeChange?.('walk')}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  onTravelModeChange?.('cab');
+                }
+              }}
               data-testid="mode-walk-btn"
             >
               <span aria-hidden="true">🚶</span> Walk
@@ -120,10 +127,17 @@ export const HopTimeline: React.FC<HopTimelineProps> = ({
               type="button"
               role="radio"
               aria-checked={travelMode === 'cab'}
+              tabIndex={travelMode === 'cab' ? 0 : -1}
               className={`${styles.modeButton} ${
                 travelMode === 'cab' ? styles.modeButtonActive : ''
               }`}
               onClick={() => onTravelModeChange?.('cab')}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  onTravelModeChange?.('walk');
+                }
+              }}
               data-testid="mode-cab-btn"
             >
               <span aria-hidden="true">🚕</span> Cab

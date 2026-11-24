@@ -286,9 +286,15 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="correction-modal-title"
+        aria-label={`Report a correction for ${venueName || 'venue'}`}
         onClick={(e) => e.stopPropagation()}
         data-testid="correction-dialog"
       >
+        {/* Screen reader live announcement for modal opening */}
+        <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {`Correction modal opened for ${venueName || 'venue'}`}
+        </div>
+
         {/* Header Bar */}
         <div className={styles.modalHeader}>
           <div className={styles.titleArea}>

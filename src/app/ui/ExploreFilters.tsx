@@ -332,6 +332,8 @@ export const ExploreFilters: React.FC<ExploreFiltersProps> = ({
             criteria.priceBands && criteria.priceBands.length > 0 ? styles.chipActive : ''
           }`}
           onClick={() => setIsFilterModalOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={isFilterModalOpen}
           aria-pressed={Boolean(criteria.priceBands && criteria.priceBands.length > 0)}
           data-testid="filter-chip-price"
         >
@@ -349,6 +351,8 @@ export const ExploreFilters: React.FC<ExploreFiltersProps> = ({
             criteria.tags && criteria.tags.length > 0 ? styles.chipActive : ''
           }`}
           onClick={() => setIsFilterModalOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={isFilterModalOpen}
           aria-pressed={Boolean(criteria.tags && criteria.tags.length > 0)}
           data-testid="filter-chip-vibe"
         >
@@ -424,8 +428,14 @@ export const ExploreFilters: React.FC<ExploreFiltersProps> = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby="filter-modal-title"
+            aria-label="Filter venues"
             data-testid="filter-modal"
           >
+            {/* Screen reader live announcement for filter modal opening */}
+            <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+              Filter venues modal opened
+            </div>
+
             {/* Modal Header */}
             <div className={styles.modalHeader}>
               <div className={styles.modalTitleWrapper}>

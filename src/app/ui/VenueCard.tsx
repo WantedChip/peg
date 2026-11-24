@@ -129,6 +129,7 @@ export const VenueCard: React.FC<VenueCardProps> = ({
       data-is-dry-day={timingStatus.isDryDay ? 'true' : undefined}
       aria-label={cardAriaLabel}
       aria-pressed={isSelected}
+      aria-expanded={isSelected}
     >
       {/* Header Row: Venue Name & Timing Status Badge */}
       <div className={styles.headerRow}>

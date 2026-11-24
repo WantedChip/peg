@@ -122,12 +122,18 @@
   flex-shrink: 0;
 }
 
-.closeButton:hover,
+.closeButton:hover {
+  color: var(--app-text, #fbfaf4);
+  border-color: var(--app-border-strong, rgba(251, 250, 244, 0.24));
+  background: rgba(251, 250, 244, 0.06);
+}
+
 .closeButton:focus-visible {
   color: var(--app-text, #fbfaf4);
   border-color: var(--app-border-strong, rgba(251, 250, 244, 0.24));
   background: rgba(251, 250, 244, 0.06);
-  outline: none;
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 2px;
 }
 
 /* Link Box */
@@ -170,7 +176,9 @@
   transition: border-color 0.15s ease;
 }
 
-.urlInput:focus {
+.urlInput:focus-visible {
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 1px;
   border-color: var(--acid, #d7ff58);
 }
 
@@ -202,6 +210,11 @@
 
 .copyButton:active:not(:disabled) {
   transform: translateY(0);
+}
+
+.copyButton:focus-visible {
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 2px;
 }
 
 .copyButtonCopied {
@@ -239,6 +252,11 @@
 .nativeShareButton:hover {
   background: rgba(251, 250, 244, 0.14);
   border-color: var(--app-border-strong, rgba(251, 250, 244, 0.24));
+}
+
+.nativeShareButton:focus-visible {
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 2px;
 }
 
 /* QR Code Section */

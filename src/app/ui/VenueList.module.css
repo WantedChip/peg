@@ -43,8 +43,9 @@
     background-color 0.15s ease;
 }
 
-.searchInput:focus {
-  outline: none;
+.searchInput:focus-visible {
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 1px;
   border-color: var(--app-border-focus);
 }
 
@@ -108,7 +109,7 @@
 }
 
 .chip:focus-visible {
-  outline: 2px solid var(--app-border-focus);
+  outline: var(--app-focus-ring, 3px solid var(--acid));
   outline-offset: 2px;
 }
 
@@ -165,8 +166,9 @@
   cursor: pointer;
 }
 
-.sortSelect:focus {
-  outline: none;
+.sortSelect:focus-visible {
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 1px;
   border-color: var(--app-border-focus);
 }
 

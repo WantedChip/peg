@@ -284,6 +284,8 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
+                  aria-label={`${p.venueName}, rank ${rank}, ${p.totalDrinkCount} drinks for ${formatInr(p.totalSpentInr)}`}
+                  tabIndex={isSelected ? 0 : -1}
                   className={`${styles.venuePlanChip} ${isSelected ? styles.venuePlanChipActive : ''}`}
                   onClick={() => handleVenueChipClick(p)}
                 >

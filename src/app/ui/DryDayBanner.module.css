@@ -237,3 +237,11 @@
 :global(.theme-light) .sourceLink:hover {
   color: #78350f;
 }
+
+:global([data-theme='light']) .dismissButton:focus-visible,
+:global(.theme-light) .dismissButton:focus-visible,
+:global([data-theme='light']) .sourceLink:focus-visible,
+:global(.theme-light) .sourceLink:focus-visible {
+  outline: 3px solid #b45309;
+  outline-offset: 2px;
+}

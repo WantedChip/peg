@@ -406,7 +406,7 @@
 }
 
 .copyPlanBtn:focus-visible {
-  outline: 2px solid var(--acid, #d7ff58);
+  outline: var(--app-focus-ring, 3px solid var(--acid));
   outline-offset: 2px;
 }
 

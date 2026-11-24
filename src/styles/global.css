@@ -80,8 +80,20 @@ svg {
 }
 
 :focus-visible {
-  outline: 3px solid var(--coral);
-  outline-offset: 4px;
+  outline: var(--focus-ring, 3px solid var(--coral));
+  outline-offset: var(--focus-ring-offset, 2px);
+}
+
+[data-theme='dark'] :focus-visible,
+.theme-dark :focus-visible {
+  outline: var(--focus-ring-acid, 3px solid var(--acid));
+  outline-offset: var(--focus-ring-offset, 2px);
+}
+
+[data-theme='light'] :focus-visible,
+.theme-light :focus-visible {
+  outline: var(--focus-ring-coral-accessible, 3px solid #b93217);
+  outline-offset: var(--focus-ring-offset, 2px);
 }
 
 .wrap {

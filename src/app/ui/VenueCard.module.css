@@ -30,8 +30,8 @@
 }
 
 .card:focus-visible {
-  outline: 2px solid var(--app-border-focus);
-  outline-offset: 2px;
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: var(--app-focus-ring-offset, 2px);
 }
 
 .cardSelected {

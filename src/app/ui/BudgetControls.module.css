@@ -63,7 +63,7 @@
 }
 
 .presetChip:focus-visible {
-  outline: 2px solid var(--acid, #d7ff58);
+  outline: var(--app-focus-ring, 3px solid var(--acid));
   outline-offset: 2px;
 }
 
@@ -138,7 +138,7 @@
 }
 
 .segmentedButton:focus-visible {
-  outline: 2px solid var(--acid, #d7ff58);
+  outline: var(--app-focus-ring, 3px solid var(--acid));
   outline-offset: 1px;
 }
 
@@ -188,7 +188,28 @@
 }
 
 .stepperBtn:focus-visible {
-  outline: 2px solid var(--acid, #d7ff58);
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 1px;
+}
+
+.sliderRange:focus-visible {
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 4px;
+}
+
+.preferenceChip:focus-visible {
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 2px;
+}
+
+.miniChip:focus-visible {
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 2px;
+}
+
+.toggleInput:focus-visible {
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 2px;
 }
 
 .stepperValue {

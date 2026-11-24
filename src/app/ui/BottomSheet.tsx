@@ -183,6 +183,9 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
       if (currentSnap === 'peek') updateSnap('mid');
       else if (currentSnap === 'mid') updateSnap('full');
       else updateSnap('peek');
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      updateSnap('peek');
     }
   };
 
@@ -224,7 +227,8 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
         data-testid="bottom-sheet-handle"
         role="button"
         tabIndex={0}
-        aria-label={`Bottom sheet drag handle. Current position: ${currentSnap}. Use arrow keys to adjust.`}
+        aria-expanded={currentSnap !== 'peek'}
+        aria-label={`Bottom sheet drag handle. Current position: ${currentSnap}. Use arrow keys to adjust, Escape to collapse.`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -232,6 +236,11 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
         onKeyDown={handleKeyDown}
       >
         <div className={styles.handleBar} />
+      </div>
+
+      {/* Screen reader live announcement for sheet snap changes */}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {`Bottom sheet ${currentSnap === 'peek' ? 'collapsed to peek' : `expanded to ${currentSnap}`} view`}
       </div>
 
       {header && <div className={styles.header}>{header}</div>}

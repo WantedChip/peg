@@ -149,6 +149,7 @@ export const BudgetControls: React.FC<BudgetControlsProps> = ({
                 type="button"
                 role="radio"
                 aria-checked={isActive}
+                tabIndex={isActive ? 0 : -1}
                 className={`${styles.presetChip} ${isActive ? styles.presetChipActive : ''}`}
                 onClick={() => handlePresetClick(tier)}
               >
@@ -162,6 +163,7 @@ export const BudgetControls: React.FC<BudgetControlsProps> = ({
             type="button"
             role="radio"
             aria-checked={activePreset === 'custom'}
+            tabIndex={activePreset === 'custom' ? 0 : -1}
             className={`${styles.presetChip} ${activePreset === 'custom' ? styles.presetChipActive : ''}`}
             onClick={() => onPresetSelect?.({
               id: 'custom',
@@ -189,8 +191,15 @@ export const BudgetControls: React.FC<BudgetControlsProps> = ({
               type="button"
               role="tab"
               aria-selected={mode === 'total'}
+              tabIndex={mode === 'total' ? 0 : -1}
               className={`${styles.segmentedButton} ${mode === 'total' ? styles.segmentedButtonActive : ''}`}
               onClick={() => handleModeSwitch('total')}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  handleModeSwitch('perPerson');
+                }
+              }}
             >
               Total Budget
             </button>
@@ -199,8 +208,15 @@ export const BudgetControls: React.FC<BudgetControlsProps> = ({
               type="button"
               role="tab"
               aria-selected={mode === 'perPerson'}
+              tabIndex={mode === 'perPerson' ? 0 : -1}
               className={`${styles.segmentedButton} ${mode === 'perPerson' ? styles.segmentedButtonActive : ''}`}
               onClick={() => handleModeSwitch('perPerson')}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  handleModeSwitch('total');
+                }
+              }}
             >
               Per Person
             </button>
@@ -264,6 +280,10 @@ export const BudgetControls: React.FC<BudgetControlsProps> = ({
           onChange={handleSliderChange}
           className={styles.sliderRange}
           aria-label="Budget slider"
+          aria-valuemin={minBudget}
+          aria-valuemax={maxBudget}
+          aria-valuenow={amountInr}
+          aria-valuetext={formatInr(amountInr)}
           data-testid="budget-slider"
         />
 
@@ -286,6 +306,7 @@ export const BudgetControls: React.FC<BudgetControlsProps> = ({
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
+                tabIndex={isSelected ? 0 : -1}
                 className={`${styles.preferenceChip} ${isSelected ? styles.preferenceChipActive : ''}`}
                 onClick={() => onPreferenceProfileChange?.(opt.id)}
                 title={opt.description}
@@ -319,6 +340,7 @@ export const BudgetControls: React.FC<BudgetControlsProps> = ({
                   type="button"
                   role="radio"
                   aria-checked={isSelected}
+                  tabIndex={isSelected ? 0 : -1}
                   className={`${styles.miniChip} ${isSelected ? styles.miniChipActive : ''}`}
                   onClick={() => onFoodReserveChange(p.value)}
                 >
@@ -350,6 +372,7 @@ export const BudgetControls: React.FC<BudgetControlsProps> = ({
                     type="button"
                     role="radio"
                     aria-checked={isSelected}
+                    tabIndex={isSelected ? 0 : -1}
                     className={`${styles.miniChip} ${isSelected ? styles.miniChipActive : ''}`}
                     onClick={() => onServiceChargeChange(sc.value)}
                   >
