@@ -30,6 +30,7 @@ import {
   getVenueSourceCount,
 } from './budgetFormatters';
 import { useCountUp } from './useCountUp';
+import { BoltIcon, BulbIcon, LinkIcon } from './icons';
 import styles from './ReceiptView.module.css';
 
 export interface ReceiptViewProps {
@@ -153,14 +154,15 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({
       <header className={styles.receiptHeader}>
         <div className={styles.receiptTopRow}>
           <div className={styles.venueTitleBlock}>
-            <span className={styles.receiptTag}>Itemized Budget Receipt</span>
+            <span className={styles.receiptTag}>TONIGHT / ESTIMATE · ITEMIZED RECEIPT</span>
             <h4 className={styles.venueName} data-testid="receipt-venue-name">
               {plan.venueName}
             </h4>
           </div>
           {plan.hasActiveHappyHour && (
             <span className={styles.happyHourBadge} data-testid="receipt-happy-hour-badge">
-              ⚡ Happy Hour
+              <BoltIcon size={11} />
+              <span>Happy Hour</span>
             </span>
           )}
         </div>
@@ -335,7 +337,8 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({
       {/* 5. Optimization Justification Note */}
       {plan.justification && (
         <div className={styles.justificationBox} data-testid="receipt-justification">
-          💡 {plan.justification}
+          <BulbIcon size={14} className={styles.justificationIcon} />
+          <span>{plan.justification}</span>
         </div>
       )}
 
@@ -349,7 +352,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({
             data-testid="share-plan-link-btn"
             aria-label="Share budget plan link and QR code"
           >
-            <span aria-hidden="true">🔗</span>
+            <LinkIcon size={14} />
             <span>Share Link</span>
           </button>
         )}

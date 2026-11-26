@@ -34,7 +34,7 @@
   max-height: calc(100dvh - 40px);
   background-color: var(--app-surface);
   border: 1px solid var(--app-border-strong);
-  border-radius: var(--app-radius-lg);
+  border-radius: 8px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
   display: flex;
   flex-direction: column;
@@ -131,9 +131,23 @@
 }
 
 .addressText {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
   font-size: 13px;
   color: var(--app-text-muted);
   line-height: 1.4;
+}
+
+.addressIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--acid, #d7ff58);
+}
+
+:global([data-theme='light']) .addressIcon,
+:global(.theme-light) .addressIcon {
+  color: var(--coral-accessible, #b93217);
 }
 
 .timingBlock {
@@ -235,14 +249,19 @@
 }
 
 .categoryHeader {
-  font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 600;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
   color: var(--acid);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   padding-bottom: 4px;
   border-bottom: 1px solid var(--app-border-subtle);
+}
+
+:global([data-theme='light']) .categoryHeader,
+:global(.theme-light) .categoryHeader {
+  color: var(--coral-accessible, #b93217);
 }
 
 .tableWrapper {
@@ -346,18 +365,19 @@
   gap: 8px;
   background-color: var(--app-chip-bg);
   border: 1px solid var(--app-chip-border);
-  border-radius: var(--app-radius-md);
+  border-radius: var(--app-radius-sm, 4px);
   color: var(--app-chip-text);
   text-decoration: none;
   font-family: var(--sans);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   box-sizing: border-box;
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease,
-    color 0.15s ease;
+    color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .actionButton:hover {
@@ -375,12 +395,14 @@
   background-color: var(--acid);
   border-color: var(--acid-dark);
   color: var(--ink);
+  font-weight: 800;
 }
 
 .mapsButton:hover {
-  background-color: var(--acid-dark);
+  background-color: #e4ff8c;
   border-color: var(--acid-dark);
   color: var(--ink);
+  transform: translateY(-2px);
 }
 
 .correctionButton {

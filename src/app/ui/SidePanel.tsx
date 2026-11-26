@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { Link, useInRouterContext } from 'react-router-dom';
+import { BrandMarkIcon } from './icons';
 import styles from './SidePanel.module.css';
 
 export interface SidePanelProps {
@@ -33,6 +35,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
 }) => {
   const [internalIsOpen, setInternalIsOpen] = useState<boolean>(defaultOpen);
   const isOpen = controlledIsOpen !== undefined ? controlledIsOpen : internalIsOpen;
+  const inRouter = useInRouterContext();
 
   const handleToggle = () => {
     const nextState = !isOpen;
@@ -108,11 +111,42 @@ export const SidePanel: React.FC<SidePanelProps> = ({
       <div className={styles.inner}>
         {(title || header || actions) && (
           <header className={styles.header}>
-            <div className={styles.titleWrapper}>
-              {title && <h2 className={styles.title}>{title}</h2>}
-              {header}
-            </div>
-            {actions && <div className={styles.headerActions}>{actions}</div>}
+            {(title || actions) && (
+              <div className={styles.headerTop}>
+                <div className={styles.titleWrapper}>
+                  {title &&
+                    (() => {
+                      const brandLockup = (
+                        <span className={styles.brandLockup}>
+                          <span className={styles.brandMark} aria-hidden="true">
+                            <BrandMarkIcon size={15} />
+                          </span>
+                          <span className={styles.brandTextGroup}>
+                            <h2 className={styles.title}>{title}</h2>
+                            {title === 'PEG' && (
+                              <small className={styles.brandMicro}>THE NIGHT GUIDE</small>
+                            )}
+                          </span>
+                        </span>
+                      );
+
+                      return inRouter ? (
+                        <Link
+                          to="/"
+                          className={styles.brandLink}
+                          aria-label="Back to PEG home"
+                        >
+                          {brandLockup}
+                        </Link>
+                      ) : (
+                        brandLockup
+                      );
+                    })()}
+                </div>
+                {actions && <div className={styles.headerActions}>{actions}</div>}
+              </div>
+            )}
+            {header && <div className={styles.headerNavSlot}>{header}</div>}
           </header>
         )}
 

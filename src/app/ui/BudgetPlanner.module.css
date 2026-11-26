@@ -33,11 +33,38 @@
   }
 }
 
-/* Header & Badges */
+/* Header & Editorial Eyebrow */
 .plannerHeader {
   display: flex;
   flex-direction: column;
+  gap: 6px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--app-text-muted, #9ba092);
+  line-height: 1.2;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--acid, #d7ff58);
+  flex: 0 0 auto;
+}
+
+:global([data-theme='light']) .eyebrow::before,
+:global(.theme-light) .eyebrow::before {
+  background: var(--coral-accessible, #b93217);
 }
 
 .badgeRow {
@@ -67,12 +94,28 @@
 }
 
 .plannerTitle {
-  font-family: var(--sans);
-  font-size: 22px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-size: clamp(28px, 4vw, 34px);
+  font-weight: 900;
+  text-transform: uppercase;
   color: var(--app-text, #fbfaf4);
-  letter-spacing: -0.02em;
+  letter-spacing: 0.02em;
+  line-height: 0.98;
   margin: 0;
+}
+
+.plannerTitleAccent {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  color: var(--acid, #d7ff58);
+}
+
+:global([data-theme='light']) .plannerTitleAccent,
+:global(.theme-light) .plannerTitleAccent {
+  color: var(--coral-accessible, #b93217);
 }
 
 .plannerDescription {
@@ -192,7 +235,35 @@
 }
 
 .chipActiveHighlight {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
   color: var(--acid, #d7ff58);
+}
+
+:global([data-theme='light']) .venuePlanChipActive,
+:global(.theme-light) .venuePlanChipActive {
+  border-color: var(--ink, #11140f);
+  box-shadow: inset 3px 0 0 var(--coral-accessible, #b93217);
+}
+
+:global([data-theme='light']) .topRankBadge,
+:global(.theme-light) .topRankBadge {
+  background: var(--ink, #11140f);
+  color: var(--acid, #d7ff58);
+}
+
+:global([data-theme='light']) .chipActiveHighlight,
+:global(.theme-light) .chipActiveHighlight {
+  color: var(--coral-accessible, #b93217);
+}
+
+:global([data-theme='light']) .ineligibleAdvice,
+:global(.theme-light) .ineligibleAdvice {
+  color: var(--coral-accessible, #b93217);
 }
 
 /* Empty or Ineligible State */

@@ -21,6 +21,7 @@ import { formatPriceBand } from './venueFormatters';
 import { PriceTable } from './PriceTable';
 import { HappyHourCard } from './HappyHourCard';
 import { CorrectionModal } from './CorrectionModal';
+import { BoltIcon, ClockIcon, PinIcon, ReceiptIcon } from './icons';
 import styles from './VenueDetail.module.css';
 
 export interface VenueDetailProps {
@@ -210,7 +211,7 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
             />
             {timingStatus.todayHoursLabel && (
               <span className={styles.timingBlock} data-testid="venue-detail-timing">
-                <span aria-hidden="true">🕒</span>
+                <ClockIcon size={14} />
                 <span>{timingStatus.label} • {timingStatus.todayHoursLabel}</span>
               </span>
             )}
@@ -219,7 +220,8 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
           {/* Venue Address */}
           {address && (
             <div className={styles.addressText} data-testid="venue-detail-address">
-              📍 {address}
+              <PinIcon size={14} className={styles.addressIcon} />
+              <span>{address}</span>
             </div>
           )}
 
@@ -252,7 +254,8 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
           {happyHours.length > 0 && (
             <div className={styles.section} data-testid="venue-happy-hour-section">
               <h3 className={styles.sectionTitle}>
-                <span aria-hidden="true">⚡</span> Active Happy Hours
+                <BoltIcon size={15} />
+                <span>Active Happy Hours</span>
               </h3>
               <HappyHourCard
                 happyHours={happyHours}
@@ -266,7 +269,8 @@ export const VenueDetail: React.FC<VenueDetailProps> = ({
           {/* Itemized Categorized Price Table via PriceTable (Step 1 & 2: Categorized menu, serving sizes, prices, provenance) */}
           <div className={styles.section} data-testid="venue-menu-section">
             <h3 className={styles.sectionTitle}>
-              <span aria-hidden="true">📋</span> Itemized Drink &amp; Food Prices
+              <ReceiptIcon size={15} />
+              <span>Itemized Drink &amp; Food Prices</span>
             </h3>
             <PriceTable
               items={menuItems}

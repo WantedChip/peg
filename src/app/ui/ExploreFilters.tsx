@@ -23,6 +23,7 @@ import {
   PRICE_BAND_OPTIONS,
 } from '../../core/filter';
 import { MOCK_ZONES } from '../../../fixtures';
+import { BoltIcon, CloseIcon, PinIcon } from './icons';
 import styles from './ExploreFilters.module.css';
 
 export interface ExploreFiltersProps {
@@ -273,7 +274,7 @@ export const ExploreFilters: React.FC<ExploreFiltersProps> = ({
           ) : (
             <>
               <span className={styles.chipIcon} aria-hidden="true">
-                📍
+                <PinIcon size={13} />
               </span>
               <span>{isNearMeActive ? 'Near me (Active)' : 'Near me'}</span>
             </>
@@ -288,9 +289,7 @@ export const ExploreFilters: React.FC<ExploreFiltersProps> = ({
           aria-pressed={Boolean(criteria.openNow)}
           data-testid="filter-chip-open-now"
         >
-          <span className={styles.chipIcon} aria-hidden="true">
-            🟢
-          </span>
+          <span className={styles.liveDot} aria-hidden="true" />
           <span>Open Now</span>
         </button>
 
@@ -303,7 +302,7 @@ export const ExploreFilters: React.FC<ExploreFiltersProps> = ({
           data-testid="filter-chip-happy_hour"
         >
           <span className={styles.chipIcon} aria-hidden="true">
-            ⚡
+            <BoltIcon size={13} />
           </span>
           <span>Happy Hour</span>
         </button>
@@ -455,7 +454,7 @@ export const ExploreFilters: React.FC<ExploreFiltersProps> = ({
                 aria-label="Close filters"
                 data-testid="filter-modal-close"
               >
-                ✕
+                <CloseIcon size={16} />
               </button>
             </div>
 
@@ -539,7 +538,8 @@ export const ExploreFilters: React.FC<ExploreFiltersProps> = ({
                     aria-pressed={Boolean(criteria.openNow)}
                     data-testid="modal-toggle-open-now"
                   >
-                    🟢 Open Now (IST)
+                    <span className={styles.liveDot} aria-hidden="true" />
+                    <span>Open Now (IST)</span>
                   </button>
                   <button
                     type="button"
@@ -550,7 +550,8 @@ export const ExploreFilters: React.FC<ExploreFiltersProps> = ({
                     aria-pressed={Boolean(criteria.hasHappyHour)}
                     data-testid="modal-toggle-happy-hour"
                   >
-                    ⚡ Active Happy Hour
+                    <BoltIcon size={13} />
+                    <span>Active Happy Hour</span>
                   </button>
                 </div>
               </div>

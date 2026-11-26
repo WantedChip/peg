@@ -23,6 +23,7 @@ import {
   getPlanSummary,
 } from '../../core/shareLink';
 import { generateQrSvg } from '../../core/qrCode';
+import { CheckIcon, CloseIcon, CopyIcon, ShareDeviceIcon } from './icons';
 import styles from './ShareModal.module.css';
 
 export interface ShareModalProps {
@@ -223,7 +224,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             aria-label="Close share dialog"
             data-testid="share-modal-close-btn"
           >
-            ✕
+            <CloseIcon size={16} />
           </button>
         </header>
 
@@ -252,12 +253,12 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             >
               {isCopied ? (
                 <>
-                  <span aria-hidden="true">✓</span>
+                  <CheckIcon size={14} />
                   <span>Copied!</span>
                 </>
               ) : (
                 <>
-                  <span aria-hidden="true">📋</span>
+                  <CopyIcon size={14} />
                   <span>Copy</span>
                 </>
               )}
@@ -274,7 +275,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             data-testid="share-modal-native-share-btn"
             aria-label={canNativeShare ? 'Share via apps' : 'Share or copy link'}
           >
-            <span aria-hidden="true">📲</span>
+            <ShareDeviceIcon size={14} />
             <span>{canNativeShare ? 'Share via...' : 'Share Plan Link'}</span>
           </button>
         </div>

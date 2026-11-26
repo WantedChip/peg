@@ -35,7 +35,7 @@
   max-width: 440px;
   background: var(--app-surface, #171b15);
   border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
-  border-radius: var(--app-radius-lg, 20px);
+  border-radius: 8px;
   padding: 24px;
   color: var(--app-text, #fbfaf4);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
@@ -190,10 +190,10 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: var(--app-radius-md, 12px);
+  border-radius: var(--app-radius-sm, 4px);
   font-family: var(--sans);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
   background: var(--acid, #d7ff58);
   color: var(--ink, #11140f);

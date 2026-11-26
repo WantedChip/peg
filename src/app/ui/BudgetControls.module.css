@@ -449,3 +449,47 @@
   height: 18px;
   cursor: pointer;
 }
+
+:global([data-theme='light']) .presetChipActive,
+:global([data-theme='light']) .miniChipActive,
+:global(.theme-light) .presetChipActive,
+:global(.theme-light) .miniChipActive {
+  background: var(--ink, #11140f);
+  border-color: var(--ink, #11140f);
+  box-shadow: none;
+}
+
+:global([data-theme='light']) .presetChipActive .presetChipAmount,
+:global([data-theme='light']) .miniChipActive,
+:global(.theme-light) .presetChipActive .presetChipAmount,
+:global(.theme-light) .miniChipActive {
+  color: var(--acid, #d7ff58);
+}
+
+:global([data-theme='light']) .presetChipActive .presetChipLabel,
+:global(.theme-light) .presetChipActive .presetChipLabel {
+  color: rgba(251, 250, 244, 0.78);
+}
+
+:global([data-theme='light']) .segmentedButtonActive,
+:global(.theme-light) .segmentedButtonActive {
+  background: var(--ink, #11140f);
+  color: var(--acid, #d7ff58);
+}
+
+:global([data-theme='light']) .sliderAmountDisplay,
+:global(.theme-light) .sliderAmountDisplay {
+  color: var(--coral-accessible, #b93217);
+}
+
+:global([data-theme='light']) .preferenceChipActive,
+:global(.theme-light) .preferenceChipActive {
+  background: var(--ink, #11140f);
+  border-color: var(--ink, #11140f);
+  color: var(--acid, #d7ff58);
+}
+
+:global([data-theme='light']) .toggleInput,
+:global(.theme-light) .toggleInput {
+  accent-color: var(--coral-accessible, #b93217);
+}

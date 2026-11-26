@@ -101,7 +101,8 @@ describe('VenueDetail modal component specifications & rendering', () => {
 
     expect(htmlActive).toContain('data-testid="venue-happy-hour-section"');
     expect(htmlActive).toContain('data-testid="happy-hour-active-alert"');
-    expect(htmlActive).toContain('⚡ Happy Hour Active');
+    expect(htmlActive).toContain('Happy Hour Active');
+    expect(htmlActive).toContain('<svg');
     expect(htmlActive).toContain('data-testid="venue-happy-hour-card"');
     expect(htmlActive).toContain('Buy 1 Get 1 on all craft draft beers Mon-Fri 16:00-20:00');
   });

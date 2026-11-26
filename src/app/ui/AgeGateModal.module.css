@@ -39,7 +39,7 @@
   max-height: calc(100dvh - 32px);
   background-color: var(--app-surface, #171b15);
   border: 1px solid var(--app-border-strong, #3a4234);
-  border-radius: var(--app-radius-lg, 16px);
+  border-radius: 8px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
   display: flex;
   flex-direction: column;
@@ -47,6 +47,17 @@
   box-sizing: border-box;
   outline: none;
   animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--acid, #d7ff58), var(--coral, #ff7659));
+  z-index: 2;
 }
 
 @keyframes slideUp {
@@ -64,9 +75,13 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 20px 24px 16px;
+  padding: 24px 24px 16px;
   border-bottom: 1px solid var(--app-border, #2a3124);
   background-color: var(--app-surface-elevated, #22281e);
+  background-image:
+    linear-gradient(rgba(240, 238, 229, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(240, 238, 229, 0.045) 1px, transparent 1px);
+  background-size: 34px 34px;
 }
 
 .eyebrow {
@@ -121,7 +136,7 @@
   padding: 14px 16px;
   background-color: rgba(212, 255, 0, 0.06);
   border: 1px solid rgba(212, 255, 0, 0.25);
-  border-radius: 8px;
+  border-radius: 6px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -226,10 +241,10 @@
 .acceptButton {
   min-height: var(--touch-min, 44px);
   padding: 12px 20px;
-  border-radius: 8px;
-  border: none;
-  background-color: var(--acid, #d4ff00);
-  color: var(--ink, #11140e);
+  border-radius: 4px;
+  border: 1px solid var(--acid-dark, #a7d529);
+  background-color: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
   font-family: var(--font-sans, sans-serif);
   font-size: 0.95rem;
   font-weight: 800;
@@ -238,12 +253,13 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  transition: transform 0.1s ease, filter 0.15s ease;
+  transition: transform 0.15s ease, background-color 0.15s ease;
   box-sizing: border-box;
 }
 
 .acceptButton:hover {
-  filter: brightness(1.08);
+  background-color: #e4ff8c;
+  transform: translateY(-2px);
 }
 
 .acceptButton:active {
@@ -258,7 +274,7 @@
 .declineButton {
   min-height: var(--touch-min, 44px);
   padding: 10px 16px;
-  border-radius: 8px;
+  border-radius: 4px;
   border: 1px solid var(--app-border, #3a4234);
   background: transparent;
   color: var(--app-text-muted, #9da493);
@@ -300,10 +316,17 @@
   padding: 24px 24px 16px;
   border-bottom: 1px solid var(--app-border, #2a3124);
   background-color: var(--app-surface-elevated, #22281e);
+  background-image:
+    linear-gradient(rgba(240, 238, 229, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(240, 238, 229, 0.045) 1px, transparent 1px);
+  background-size: 34px 34px;
 }
 
 .restrictedBadge {
-  font-size: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--coral, #ff7659);
   line-height: 1;
 }
 
@@ -351,7 +374,7 @@
 .exitButton {
   min-height: var(--touch-min, 44px);
   padding: 12px 20px;
-  border-radius: 8px;
+  border-radius: 4px;
   border: none;
   background-color: var(--coral, #ff441f);
   color: #ffffff;
@@ -379,7 +402,7 @@
 .backButton {
   min-height: var(--touch-min, 44px);
   padding: 10px 16px;
-  border-radius: 8px;
+  border-radius: 4px;
   border: 1px solid var(--app-border, #3a4234);
   background: transparent;
   color: var(--app-text-muted, #9da493);
@@ -406,17 +429,31 @@
 }
 
 /* Light Theme Adaptations */
+:global([data-theme='light']) .modal,
 :global(.theme-light) .modal {
   background-color: var(--paper, #f0eee5);
   border-color: #d8d4c7;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
 }
 
+:global([data-theme='light']) .modalHeader,
+:global([data-theme='light']) .modalFooter,
+:global([data-theme='light']) .restrictedHeader,
 :global(.theme-light) .modalHeader,
 :global(.theme-light) .modalFooter,
 :global(.theme-light) .restrictedHeader {
   background-color: #e6e2d6;
   border-color: #d8d4c7;
+}
+
+:global([data-theme='light']) .modalHeader,
+:global([data-theme='light']) .restrictedHeader,
+:global(.theme-light) .modalHeader,
+:global(.theme-light) .restrictedHeader {
+  background-image:
+    linear-gradient(rgba(17, 20, 15, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 20, 15, 0.05) 1px, transparent 1px);
+  background-size: 34px 34px;
 }
 
 :global(.theme-light) .title {

@@ -41,10 +41,10 @@
   --app-z-modal: 50;
   --app-z-toast: 100;
 
-  /* Radius tokens aligned with product design */
-  --app-radius-sm: 6px;
-  --app-radius-md: 12px;
-  --app-radius-lg: 20px;
+  /* Sharp editorial radius tokens aligned with Landing */
+  --app-radius-sm: 4px;
+  --app-radius-md: 6px;
+  --app-radius-lg: 10px;
   --app-radius-full: 9999px;
 
   /* Media Breakpoint references (Spec: Phone <640px, Tablet 640-1023px, Desktop >=1024px) */

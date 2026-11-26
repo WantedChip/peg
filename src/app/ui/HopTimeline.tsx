@@ -20,6 +20,18 @@
 import React from 'react';
 import type { HopStop, HopVenueInput, TravelMode } from '../../core/hop';
 import { getVenueDisplayName } from '../../core/hop';
+import {
+  AlertIcon,
+  BoltIcon,
+  CarIcon,
+  ClockIcon,
+  CloseIcon,
+  GlassIcon,
+  MapIcon,
+  PinIcon,
+  RulerIcon,
+  WalkIcon,
+} from './icons';
 import styles from './HopTimeline.module.css';
 
 export interface HopTimelineProps {
@@ -75,7 +87,7 @@ export const HopTimeline: React.FC<HopTimelineProps> = ({
       >
         <div className={styles.emptyState} data-testid="timeline-empty">
           <span className={styles.emptyIcon} aria-hidden="true">
-            🗺️
+            <MapIcon size={28} />
           </span>
           <h4 className={styles.emptyTitle}>No stops in crawl</h4>
           <p className={styles.emptyText}>
@@ -121,7 +133,8 @@ export const HopTimeline: React.FC<HopTimelineProps> = ({
               }}
               data-testid="mode-walk-btn"
             >
-              <span aria-hidden="true">🚶</span> Walk
+              <WalkIcon size={14} />
+              <span>Walk</span>
             </button>
             <button
               type="button"
@@ -140,7 +153,8 @@ export const HopTimeline: React.FC<HopTimelineProps> = ({
               }}
               data-testid="mode-cab-btn"
             >
-              <span aria-hidden="true">🚕</span> Cab
+              <CarIcon size={14} />
+              <span>Cab</span>
             </button>
           </div>
         </div>
@@ -148,26 +162,26 @@ export const HopTimeline: React.FC<HopTimelineProps> = ({
         <div className={styles.statsBar} data-testid="timeline-stats-bar">
           <span className={styles.statItem}>
             <span className={styles.statIcon} aria-hidden="true">
-              📍
+              <PinIcon size={13} />
             </span>
             {stops.length} Stops
           </span>
           <span className={styles.statItem}>
             <span className={styles.statIcon} aria-hidden="true">
-              ⏱️
+              <ClockIcon size={13} />
             </span>
             ~{totalTravelMinutes} min travel
           </span>
           <span className={styles.statItem}>
             <span className={styles.statIcon} aria-hidden="true">
-              📏
+              <RulerIcon size={13} />
             </span>
             {totalDistanceKm.toFixed(1)} km
           </span>
           {happyHourStopCount > 0 && (
             <span className={styles.statItem}>
               <span className={styles.statIcon} aria-hidden="true">
-                🍸
+                <GlassIcon size={13} />
               </span>
               {happyHourStopCount} Happy Hour
               {happyHourStopCount > 1 ? 's' : ''}
@@ -183,7 +197,7 @@ export const HopTimeline: React.FC<HopTimelineProps> = ({
           role="alert"
           data-testid="timeline-error-banner"
         >
-          <span aria-hidden="true">⚠️</span>
+          <AlertIcon size={15} />
           <span>{error}</span>
         </div>
       )}
@@ -261,7 +275,7 @@ export const HopTimeline: React.FC<HopTimelineProps> = ({
                       aria-label={`Remove ${venueName} from crawl`}
                       data-testid={`remove-stop-btn-${index}`}
                     >
-                      ✕
+                      <CloseIcon size={14} />
                     </button>
                   </div>
                 </div>
@@ -330,7 +344,8 @@ export const HopTimeline: React.FC<HopTimelineProps> = ({
                         className={styles.happyHourBadge}
                         data-testid={`happy-hour-badge-${index}`}
                       >
-                        🍸 Happy Hour Active
+                        <BoltIcon size={12} />
+                        <span>Happy Hour Active</span>
                       </span>
                     )}
                     {stop.happyHourSummary && (
@@ -344,7 +359,7 @@ export const HopTimeline: React.FC<HopTimelineProps> = ({
                         role="alert"
                         data-testid={`hours-violation-${index}`}
                       >
-                        <span aria-hidden="true">⚠️</span>
+                        <AlertIcon size={14} />
                         <span>
                           {stop.violationReason ||
                             'Closes before or during visit'}
@@ -368,7 +383,7 @@ export const HopTimeline: React.FC<HopTimelineProps> = ({
                   />
                   <div className={styles.travelPill}>
                     <span className={styles.travelPillIcon} aria-hidden="true">
-                      {travelMode === 'cab' ? '🚕' : '🚶'}
+                      {travelMode === 'cab' ? <CarIcon size={13} /> : <WalkIcon size={13} />}
                     </span>
                     <span>
                       {nextTravel

@@ -23,6 +23,7 @@ import { DryDayBanner } from './DryDayBanner';
 import { ThemeToggle } from './ThemeToggle';
 import { ErrorBoundary } from './ErrorBoundary';
 import { AgeGateModal } from './AgeGateModal';
+import { CheckIcon, CloseIcon } from './icons';
 import { MOCK_VENUES } from '../../../fixtures';
 import styles from './AppShell.module.css';
 
@@ -71,11 +72,10 @@ const DefaultTabContent: React.FC<{
         <div className={styles.tabContent} data-testid="tab-content-explore">
           <DryDayBanner dryDays={dryDays} now={referenceDate} data-testid="dry-day-banner" />
           <div className={styles.tabHeader}>
-            <div className={styles.tabBadgeRow}>
-              <span className={`${styles.pillBadge} ${styles.acidBadge}`}>16 ZONES LIVE</span>
-              <span className={styles.pillBadge}>00:00-04:00 AM IST</span>
-            </div>
-            <h3 className={styles.tabTitle}>Explore MMR Venues</h3>
+            <span className={styles.tabEyebrow}>01 · 16 MMR ZONES · IST LIVE</span>
+            <h3 className={styles.tabTitle}>
+              EXPLORE <em className={styles.tabTitleAccent}>Mumbai.</em>
+            </h3>
             <p className={styles.tabDescription}>
               Live happy hours, menus &amp; real-time closing schedules across 16 Mumbai Metropolitan
               Region zones.
@@ -94,11 +94,10 @@ const DefaultTabContent: React.FC<{
       return (
         <div className={styles.tabContent} data-testid="tab-content-budget">
           <div className={styles.tabHeader}>
-            <div className={styles.tabBadgeRow}>
-              <span className={`${styles.pillBadge} ${styles.acidBadge}`}>₹ KNAPSACK ENGINE</span>
-              <span className={styles.pillBadge}>10% VAT + 5% GST</span>
-            </div>
-            <h3 className={styles.tabTitle}>Budget Optimizer</h3>
+            <span className={styles.tabEyebrow}>02 · KNAPSACK · 10% VAT + 5% GST</span>
+            <h3 className={styles.tabTitle}>
+              YOUR NIGHT, <em className={styles.tabTitleAccent}>Budgeted.</em>
+            </h3>
             <p className={styles.tabDescription}>
               Bounded knapsack drink optimization with verified Maharashtra alcohol taxes and
               itemized bill receipts.
@@ -128,11 +127,10 @@ const DefaultTabContent: React.FC<{
       return (
         <div className={styles.tabContent} data-testid="tab-content-split">
           <div className={styles.tabHeader}>
-            <div className={styles.tabBadgeRow}>
-              <span className={`${styles.pillBadge} ${styles.acidBadge}`}>BILL SPLITTER</span>
-              <span className={styles.pillBadge}>LARGEST REMAINDER</span>
-            </div>
-            <h3 className={styles.tabTitle}>Fair-Share Splitter</h3>
+            <span className={styles.tabEyebrow}>04 · LARGEST REMAINDER · ZERO LOSS</span>
+            <h3 className={styles.tabTitle}>
+              SPLIT <em className={styles.tabTitleAccent}>The Bill.</em>
+            </h3>
             <p className={styles.tabDescription}>
               Equal and fair-share itemized bill calculations with largest-remainder rounding and
               instant share links.
@@ -444,7 +442,8 @@ export const AppShell: React.FC<AppShellProps> = ({
           data-testid="plan-load-notification"
         >
           <span className={styles.planNotificationText}>
-            ✓ {effectiveNotification}
+            <CheckIcon size={14} />
+            <span>{effectiveNotification}</span>
           </span>
           <button
             type="button"
@@ -452,7 +451,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             onClick={handleDismissNotification}
             aria-label="Dismiss notification"
           >
-            ✕
+            <CloseIcon size={14} />
           </button>
         </div>
       )}

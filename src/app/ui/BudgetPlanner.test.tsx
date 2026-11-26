@@ -10,9 +10,9 @@ describe('BudgetPlanner component specifications & rendering', () => {
       <BudgetPlanner venues={MOCK_VENUES} initialAmountInr={2000} />
     );
 
-    expect(html).toContain('Budget Planner');
-    expect(html).toContain('KNAPSACK DP');
-    expect(html).toContain('MAHARASHTRA TAX ENGINE');
+    expect(html).toContain('YOUR NIGHT,');
+    expect(html).toContain('Budgeted.');
+    expect(html).toContain('02 · KNAPSACK · 10% VAT + 5% GST');
     expect(html).toContain('data-testid="planner-budget-controls"');
     expect(html).toContain('data-testid="ranked-venues-section"');
     expect(html).toContain('data-testid="planner-receipt-view"');

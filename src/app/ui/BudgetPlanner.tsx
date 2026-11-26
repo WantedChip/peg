@@ -36,6 +36,7 @@ import { BudgetControls } from './BudgetControls';
 import { ReceiptView } from './ReceiptView';
 import { ShareModal } from './ShareModal';
 import { formatInr } from './budgetFormatters';
+import { BoltIcon, GlassIcon } from './icons';
 import styles from './BudgetPlanner.module.css';
 
 export interface BudgetPlannerProps {
@@ -233,14 +234,13 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
       {/* 1. Header & Overview */}
       {!hideHeader && (
         <header className={styles.plannerHeader}>
-          <div className={styles.badgeRow}>
-            <span className={`${styles.pillBadge} ${styles.acidBadge}`}>KNAPSACK DP</span>
-            <span className={styles.pillBadge}>MAHARASHTRA TAX ENGINE</span>
-          </div>
-          <h3 className={styles.plannerTitle}>Budget Planner</h3>
+          <span className={styles.eyebrow}>02 · KNAPSACK · 10% VAT + 5% GST</span>
+          <h3 className={styles.plannerTitle}>
+            YOUR NIGHT, <em className={styles.plannerTitleAccent}>Budgeted.</em>
+          </h3>
           <p className={styles.plannerDescription}>
             Optimize your drink round with bounded knapsack algorithms, verified Maharashtra alcohol
-            VAT & GST calculations, and an itemized receipt.
+            VAT &amp; GST calculations, and an itemized receipt.
           </p>
         </header>
       )}
@@ -303,7 +303,10 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
                       {rank === 1 ? 'TOP MATCH' : `#${rank}`}
                     </span>
                     {p.hasActiveHappyHour && (
-                      <span className={styles.chipActiveHighlight}>⚡ Happy Hour</span>
+                      <span className={styles.chipActiveHighlight}>
+                        <BoltIcon size={11} />
+                        <span>Happy Hour</span>
+                      </span>
                     )}
                   </div>
                   <span className={styles.chipVenueName} title={p.venueName}>
@@ -322,7 +325,9 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
       {/* 4. Ineligible State (If no venues match budget / open status) */}
       {viablePlans.length === 0 && (
         <div className={styles.ineligibleCard} data-testid="planner-ineligible-card">
-          <div className={styles.ineligibleIcon}>🍸</div>
+          <div className={styles.ineligibleIcon} aria-hidden="true">
+            <GlassIcon size={28} />
+          </div>
           <span className={styles.ineligibleTitle}>No Eligible Venues Within Budget</span>
           <p className={styles.ineligibleDesc}>
             No venues with verified prices could fulfill a drink round within{' '}

@@ -42,14 +42,16 @@ describe('AppShell responsive coordinator specifications & rendering', () => {
     // 1. Explore
     const htmlExplore = renderToStaticMarkup(<AppShell activeTab="explore" />);
     expect(htmlExplore).toContain('data-testid="tab-content-explore"');
-    expect(htmlExplore).toContain('Explore MMR Venues');
-    expect(htmlExplore).toContain('16 ZONES LIVE');
+    expect(htmlExplore).toContain('EXPLORE');
+    expect(htmlExplore).toContain('Mumbai.');
+    expect(htmlExplore).toContain('01 · 16 MMR ZONES · IST LIVE');
 
     // 2. Budget
     const htmlBudget = renderToStaticMarkup(<AppShell activeTab="budget" />);
     expect(htmlBudget).toContain('data-testid="tab-content-budget"');
-    expect(htmlBudget).toContain('Budget Optimizer');
-    expect(htmlBudget).toContain('₹ KNAPSACK ENGINE');
+    expect(htmlBudget).toContain('YOUR NIGHT,');
+    expect(htmlBudget).toContain('Budgeted.');
+    expect(htmlBudget).toContain('02 · KNAPSACK · 10% VAT + 5% GST');
 
     // 3. Hop
     const htmlHop = renderToStaticMarkup(<AppShell activeTab="hop" />);
@@ -57,14 +59,16 @@ describe('AppShell responsive coordinator specifications & rendering', () => {
     expect(htmlHop).toContain('data-testid="hop-planner"');
     expect(htmlHop).toContain('data-testid="presets-section"');
     expect(htmlHop).toContain('data-testid="maps-action-card"');
-    expect(htmlHop).toContain('Hop Route Planner');
-    expect(htmlHop).toContain('ROUTE SOLVER');
+    expect(htmlHop).toContain('PLAN');
+    expect(htmlHop).toContain('The Route.');
+    expect(htmlHop).toContain('03 · CRAWL SOLVER · TRAVEL MATRIX');
 
     // 4. Split
     const htmlSplit = renderToStaticMarkup(<AppShell activeTab="split" />);
     expect(htmlSplit).toContain('data-testid="tab-content-split"');
-    expect(htmlSplit).toContain('Fair-Share Splitter');
-    expect(htmlSplit).toContain('BILL SPLITTER');
+    expect(htmlSplit).toContain('SPLIT');
+    expect(htmlSplit).toContain('The Bill.');
+    expect(htmlSplit).toContain('04 · LARGEST REMAINDER · ZERO LOSS');
     expect(htmlSplit).toContain('data-testid="bill-splitter"');
   });
 

@@ -36,17 +36,90 @@
 .header {
   flex-shrink: 0;
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  min-width: 0;
+  background-color: var(--app-surface, #171b15);
+  background-image:
+    linear-gradient(rgba(240, 238, 229, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(240, 238, 229, 0.045) 1px, transparent 1px);
+  background-size: 34px 34px;
+  border-bottom: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+}
+
+:global([data-theme='light']) .header,
+:global(.theme-light) .header {
+  background-color: var(--paper, #f0eee5);
+  background-image:
+    linear-gradient(rgba(17, 20, 15, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 20, 15, 0.05) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+.headerTop {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
+  padding: 10px 16px;
   min-width: 0;
   min-height: var(--touch-min, 44px);
-  border-bottom: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.07));
   gap: 12px;
+}
+
+.headerNavSlot {
+  min-width: 0;
+  width: 100%;
 }
 
 .titleWrapper {
   flex: 1 1 auto;
+  min-width: 0;
+}
+
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--app-radius-sm, 4px);
+  min-height: var(--touch-min, 44px);
+}
+
+.brandLink:hover .brandMark {
+  transform: rotate(0deg) scale(1.06);
+}
+
+.brandLockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brandMark {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
+  border-radius: 6px 6px 6px 2px;
+  transform: rotate(-7deg);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.brandMark svg {
+  width: 15px;
+  height: 15px;
+  transform: rotate(7deg);
+}
+
+.brandTextGroup {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -58,14 +131,25 @@
 
 .title {
   margin: 0;
-  font-family: var(--sans);
-  font-size: 16px;
-  font-weight: 700;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
   color: var(--app-text, #fbfaf4);
-  letter-spacing: -0.01em;
+  letter-spacing: 0.5px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.brandMicro {
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--app-text-muted, #9ba092);
+  white-space: nowrap;
 }
 
 /* Floating / Edge Toggle Button with minimum 44px touch target */
@@ -84,7 +168,7 @@
   color: var(--app-text, #fbfaf4);
   border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
   border-left: none;
-  border-radius: 0 var(--app-radius-md, 12px) var(--app-radius-md, 12px) 0;
+  border-radius: 0 var(--app-radius-md, 6px) var(--app-radius-md, 6px) 0;
   box-shadow: 4px 2px 12px rgba(0, 0, 0, 0.3);
   cursor: pointer;
   z-index: calc(var(--app-z-sheet, 20) + 1);

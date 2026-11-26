@@ -97,6 +97,21 @@
   flex-shrink: 0;
 }
 
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--app-badge-open-text, #b9ea3c);
+  box-shadow: 0 0 0 2px rgba(185, 234, 60, 0.2);
+  flex-shrink: 0;
+}
+
+.chipActive .liveDot,
+.togglePillActive .liveDot {
+  background: currentColor;
+  box-shadow: none;
+}
+
 .chipBadge {
   display: inline-flex;
   align-items: center;
@@ -217,7 +232,7 @@
 .modalDialog {
   background: var(--app-surface, #171b15);
   border: 1px solid var(--app-border-strong, rgba(251, 250, 244, 0.24));
-  border-radius: var(--app-radius-lg, 20px);
+  border-radius: var(--app-radius-lg, 8px);
   width: 100%;
   max-width: 520px;
   max-height: 85vh;
@@ -384,7 +399,7 @@
   padding: 0 16px;
   background: transparent;
   border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
-  border-radius: var(--app-radius-md, 12px);
+  border-radius: var(--app-radius-sm, 4px);
   color: var(--app-text-muted, #9ba092);
   font-family: var(--sans);
   font-size: 0.875rem;
@@ -404,17 +419,18 @@
   padding: 0 20px;
   background: var(--acid, #d7ff58);
   border: 1px solid var(--acid-dark, #a7d529);
-  border-radius: var(--app-radius-md, 12px);
+  border-radius: var(--app-radius-sm, 4px);
   color: var(--ink, #11140f);
   font-family: var(--sans);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
-  transition: filter 0.15s, transform 0.1s;
+  transition: filter 0.15s, transform 0.15s;
 }
 
 .applyBtn:hover {
-  filter: brightness(1.05);
+  background: #e4ff8c;
+  transform: translateY(-1px);
 }
 
 .applyBtn:active {

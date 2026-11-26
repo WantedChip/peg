@@ -16,6 +16,14 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { submitCorrection } from '../api/client';
+import {
+  BanIcon,
+  CheckIcon,
+  ClockIcon,
+  PinIcon,
+  ShieldIcon,
+  TagPriceIcon,
+} from './icons';
 import styles from './CorrectionModal.module.css';
 
 // Declare Cloudflare Turnstile window API
@@ -303,7 +311,8 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
             </h2>
             {venueName && (
               <div className={styles.venueBadge} data-testid="correction-venue-name">
-                <span aria-hidden="true">📍</span> {venueName}
+                <PinIcon size={13} />
+                <span>{venueName}</span>
               </div>
             )}
           </div>
@@ -412,7 +421,7 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
                     data-testid="field-option-price"
                   >
                     <span className={styles.fieldOptionIcon} aria-hidden="true">
-                      💰
+                      <TagPriceIcon size={16} />
                     </span>
                     <span>Drink Prices</span>
                   </button>
@@ -428,7 +437,7 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
                     data-testid="field-option-hours"
                   >
                     <span className={styles.fieldOptionIcon} aria-hidden="true">
-                      ⏰
+                      <ClockIcon size={16} />
                     </span>
                     <span>Hours &amp; Timing</span>
                   </button>
@@ -444,7 +453,7 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
                     data-testid="field-option-closed"
                   >
                     <span className={styles.fieldOptionIcon} aria-hidden="true">
-                      🚫
+                      <BanIcon size={16} />
                     </span>
                     <span>Closed / Moved</span>
                   </button>
@@ -539,7 +548,8 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
                       className={styles.turnstileVerifiedBadge}
                       data-testid="turnstile-verified-badge"
                     >
-                      <span aria-hidden="true">✓</span> Verified Human
+                      <CheckIcon size={13} />
+                      <span>Verified Human</span>
                     </div>
                   ) : (
                     /* Fallback test button for headless testing environments without live Turnstile script */
@@ -549,7 +559,8 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
                       onClick={() => setTurnstileToken('dummy-test-token-pass')}
                       data-testid="turnstile-mock-verify-btn"
                     >
-                      <span aria-hidden="true">🛡️</span> Click to complete verification challenge
+                      <ShieldIcon size={14} />
+                      <span>Click to complete verification challenge</span>
                     </button>
                   )}
                 </div>

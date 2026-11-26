@@ -16,6 +16,7 @@ import { getTimingStatus, isDryDay } from './timingUtils';
 import { formatPriceBand } from './venueFormatters';
 import { VerificationBadge } from './VerificationBadge';
 import { formatDistance } from '../../core/filter';
+import { BoltIcon, PinIcon } from './icons';
 import styles from './VenueCard.module.css';
 
 export interface VenueCardProps {
@@ -149,22 +150,11 @@ export const VenueCard: React.FC<VenueCardProps> = ({
         </span>
       </div>
 
-      {/* Metadata Row: Zone Tag, Venue Type, Price Band */}
+      {/* Metadata Row: Zone Tag, Price Band, Distance */}
       <div className={styles.metaRow}>
         <span className={styles.zoneTag} data-testid="venue-card-zone-tag">
           {displayZone}
         </span>
-
-        {venueType && (
-          <>
-            <span className={styles.dotDivider} aria-hidden="true">
-              •
-            </span>
-            <span className={styles.venueTypeTag} data-testid="venue-card-type-tag">
-              {venueType}
-            </span>
-          </>
-        )}
 
         {priceBandStr && (
           <>
@@ -181,12 +171,6 @@ export const VenueCard: React.FC<VenueCardProps> = ({
           </>
         )}
 
-        {costForTwo && (
-          <span className={styles.costForTwo} data-testid="venue-card-cost-for-two">
-            (₹{costForTwo.toLocaleString('en-IN')} for two)
-          </span>
-        )}
-
         {displayDistance && (
           <>
             <span className={styles.dotDivider} aria-hidden="true">
@@ -197,18 +181,53 @@ export const VenueCard: React.FC<VenueCardProps> = ({
               data-testid="venue-card-distance"
               title={`${displayDistance} from your current coordinates`}
             >
-              📍 {displayDistance}
+              <PinIcon size={11} />
+              <span>{displayDistance}</span>
             </span>
           </>
         )}
       </div>
 
-      {/* Highlights Row: Happy Hour & Verification */}
+      {/* 2-Column JetBrains Mono Teaser Strip (echoing Landing Prices cards) */}
+      {(costForTwo || venueType || hasHappyHour) && (
+        <dl className={styles.teaserGrid}>
+          {costForTwo ? (
+            <div className={styles.teaserItem}>
+              <dt>Cost for two</dt>
+              <dd data-testid="venue-card-cost-for-two">
+                ₹{costForTwo.toLocaleString('en-IN')} for two
+              </dd>
+            </div>
+          ) : (
+            <div className={styles.teaserItem}>
+              <dt>Price tier</dt>
+              <dd>{priceBandStr || '—'}</dd>
+            </div>
+          )}
+
+          {venueType ? (
+            <div className={styles.teaserItem}>
+              <dt>Type</dt>
+              <dd className={styles.teaserCapitalize} data-testid="venue-card-type-tag">
+                {venueType}
+              </dd>
+            </div>
+          ) : (
+            <div className={styles.teaserItem}>
+              <dt>Happy Hour</dt>
+              <dd>{hasHappyHour ? 'Available' : 'Standard'}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      {/* Highlights Row: Happy Hour & Verification above dashed divider */}
       <div className={styles.highlightsRow}>
         <div className={styles.tagsList}>
           {hasHappyHour && (
             <span className={styles.hhBadge} data-testid="venue-card-hh-tag">
-              <span aria-hidden="true">⚡</span> Happy Hour
+              <BoltIcon size={11} />
+              <span>Happy Hour</span>
             </span>
           )}
           {tags.slice(0, 2).map((t) => (

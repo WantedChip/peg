@@ -176,7 +176,8 @@ describe('HopTimeline component specifications & rendering', () => {
     const html = renderToStaticMarkup(<HopTimeline stops={MOCK_STOPS} />);
 
     expect(html).toContain('data-testid="happy-hour-badge-0"');
-    expect(html).toContain('🍸 Happy Hour Active');
+    expect(html).toContain('Happy Hour Active');
+    expect(html).toContain('<svg');
     expect(html).toContain('20% off craft brews');
     expect(html).not.toContain('data-testid="happy-hour-badge-1"');
   });

@@ -133,7 +133,8 @@ describe('VenueCard component specifications & rendering', () => {
     );
 
     expect(html).toContain('data-testid="venue-card-distance"');
-    expect(html).toContain('📍 1.4 km');
+    expect(html).toContain('1.4 km');
+    expect(html).toContain('<svg');
     expect(html).toContain('1.4 km from your current coordinates');
   });
 });

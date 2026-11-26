@@ -28,9 +28,22 @@
   display: flex;
   align-items: center;
   background-color: var(--app-surface-subtle, #121510);
-  border-bottom: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
-  padding: 4px;
+  background-image:
+    linear-gradient(rgba(240, 238, 229, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(240, 238, 229, 0.045) 1px, transparent 1px);
+  background-size: 34px 34px;
+  border-top: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.07));
+  padding: 6px 8px;
   gap: 4px;
+}
+
+:global([data-theme='light']) .desktopNav,
+:global(.theme-light) .desktopNav {
+  background-color: var(--paper-2, #e7e4d8);
+  background-image:
+    linear-gradient(rgba(17, 20, 15, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 20, 15, 0.05) 1px, transparent 1px);
+  background-size: 34px 34px;
 }
 
 .desktopTabButton {
@@ -41,14 +54,16 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 6px 12px;
-  border: none;
+  padding: 6px 10px;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--app-text-muted, #9ba092);
-  font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 500;
-  border-radius: var(--app-radius-sm, 6px);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-radius: var(--app-radius-sm, 4px);
   cursor: pointer;
   transition: all 0.15s ease;
   user-select: none;
@@ -57,7 +72,13 @@
 
 .desktopTabButton:hover {
   color: var(--app-text, #fbfaf4);
-  background-color: rgba(251, 250, 244, 0.05);
+  background-color: rgba(251, 250, 244, 0.06);
+  border-color: var(--app-border-subtle, rgba(251, 250, 244, 0.08));
+}
+
+:global([data-theme='light']) .desktopTabButton:hover,
+:global(.theme-light) .desktopTabButton:hover {
+  background-color: rgba(17, 20, 15, 0.06);
 }
 
 .desktopTabButton:focus-visible {
@@ -66,17 +87,32 @@
 }
 
 .desktopTabActive {
-  background-color: var(--app-chip-bg, rgba(251, 250, 244, 0.08));
-  color: var(--acid, #d7ff58);
-  font-weight: 600;
+  background-color: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
+  border-color: var(--acid-dark, #a7d529);
+  font-weight: 800;
 }
 
 .desktopTabActive:hover {
-  color: var(--acid, #d7ff58);
-  background-color: var(--app-chip-bg, rgba(251, 250, 244, 0.1));
+  color: var(--ink, #11140f);
+  background-color: #e4ff8c;
+  border-color: var(--acid-dark, #a7d529);
 }
 
-/* Tab Content Placeholder / Default View */
+:global([data-theme='light']) .desktopTabActive,
+:global(.theme-light) .desktopTabActive {
+  background-color: var(--ink, #11140f);
+  color: var(--acid, #d7ff58);
+  border-color: var(--ink, #11140f);
+}
+
+:global([data-theme='light']) .desktopTabActive:hover,
+:global(.theme-light) .desktopTabActive:hover {
+  background-color: var(--ink-2, #1e241a);
+  color: var(--acid, #d7ff58);
+}
+
+/* Tab Content Editorial Header */
 .tabContent {
   display: flex;
   flex-direction: column;
@@ -91,22 +127,66 @@
 .tabHeader {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+}
+
+.tabEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--app-text-muted);
+  line-height: 1.2;
+}
+
+.tabEyebrow::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--acid, #d7ff58);
+  flex: 0 0 auto;
+}
+
+:global([data-theme='light']) .tabEyebrow::before,
+:global(.theme-light) .tabEyebrow::before {
+  background: var(--coral-accessible, #b93217);
 }
 
 .tabTitle {
   margin: 0;
-  font-size: 18px;
-  font-weight: 700;
+  font-family: var(--display);
+  font-size: clamp(28px, 4vw, 34px);
+  font-weight: 900;
+  text-transform: uppercase;
   color: var(--app-text);
-  letter-spacing: -0.01em;
+  letter-spacing: 0.02em;
+  line-height: 0.98;
+}
+
+.tabTitleAccent {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  color: var(--acid, #d7ff58);
+}
+
+:global([data-theme='light']) .tabTitleAccent,
+:global(.theme-light) .tabTitleAccent {
+  color: var(--coral-accessible, #b93217);
 }
 
 .tabDescription {
   margin: 0;
   font-size: 13px;
   color: var(--app-text-muted);
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .tabBadgeRow {
@@ -177,6 +257,9 @@
 }
 
 .planNotificationText {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

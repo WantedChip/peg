@@ -28,9 +28,9 @@ describe('HopPlanner component specifications & rendering', () => {
     );
 
     expect(html).toContain('data-testid="hop-planner"');
-    expect(html).toContain('Hop Route Planner');
-    expect(html).toContain('ROUTE SOLVER');
-    expect(html).toContain('TRAVEL MATRIX');
+    expect(html).toContain('PLAN');
+    expect(html).toContain('The Route.');
+    expect(html).toContain('03 · CRAWL SOLVER · TRAVEL MATRIX');
 
     expect(html).toContain('data-testid="presets-section"');
     expect(html).toContain('data-testid="roll-random-btn"');

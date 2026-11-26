@@ -44,6 +44,7 @@ import {
 import { type SharedHopPlan } from '../../core/shareLink';
 import { HopTimeline } from './HopTimeline';
 import { ShareModal } from './ShareModal';
+import { BoltIcon, CarIcon, DiceIcon, LinkIcon, MapIcon } from './icons';
 import styles from './HopPlanner.module.css';
 
 export interface HopPlannerProps {
@@ -424,13 +425,10 @@ export const HopPlanner: React.FC<HopPlannerProps> = ({
     >
       {/* Header */}
       <div className={styles.header}>
-        <div className={styles.badgeRow}>
-          <span className={`${styles.pillBadge} ${styles.acidBadge}`}>
-            ROUTE SOLVER
-          </span>
-          <span className={styles.pillBadge}>TRAVEL MATRIX</span>
-        </div>
-        <h3 className={styles.title}>Hop Route Planner</h3>
+        <span className={styles.eyebrow}>03 · CRAWL SOLVER · TRAVEL MATRIX</span>
+        <h3 className={styles.title}>
+          PLAN <em className={styles.titleAccent}>The Route.</em>
+        </h3>
         <p className={styles.description}>
           Plan a seamless multi-stop pub crawl with live travel estimates,
           happy hour overlap detection, and verified operating hours.
@@ -447,7 +445,8 @@ export const HopPlanner: React.FC<HopPlannerProps> = ({
             onClick={handleRollRandomCrawl}
             data-testid="roll-random-btn"
           >
-            <span aria-hidden="true">🎲</span> Roll Random Crawl
+            <DiceIcon size={14} />
+            <span>Roll Random Crawl</span>
           </button>
         </div>
 
@@ -522,7 +521,8 @@ export const HopPlanner: React.FC<HopPlannerProps> = ({
             aria-label="Auto-optimize crawl stop order"
             data-testid="optimize-order-btn"
           >
-            <span aria-hidden="true">⚡</span> Optimize Order
+            <BoltIcon size={13} />
+            <span>Optimize Order</span>
           </button>
 
           <button
@@ -533,7 +533,8 @@ export const HopPlanner: React.FC<HopPlannerProps> = ({
             aria-label="Share crawl itinerary link"
             data-testid="share-crawl-btn"
           >
-            <span aria-hidden="true">🔗</span> Share Crawl
+            <LinkIcon size={13} />
+            <span>Share Crawl</span>
           </button>
 
           <button
@@ -585,7 +586,8 @@ export const HopPlanner: React.FC<HopPlannerProps> = ({
             className={styles.openMapsButton}
             data-testid="open-google-maps-btn"
           >
-            <span aria-hidden="true">🗺️</span> Open in Google Maps
+            <MapIcon size={16} />
+            <span>Open in Google Maps</span>
           </a>
         ) : (
           <button
@@ -609,7 +611,8 @@ export const HopPlanner: React.FC<HopPlannerProps> = ({
         <div className={styles.rideHomeCard} data-testid="ride-home-card">
           <div className={styles.rideHomeHeader}>
             <h4 className={styles.rideHomeTitle}>
-              🚕 Ride Home from {getVenueDisplayName(finalStop)}
+              <CarIcon size={15} />
+              <span>Ride Home from {getVenueDisplayName(finalStop)}</span>
             </h4>
             <p className={styles.rideHomeSubtitle}>
               Pre-configured pickup coordinates for your final stop.

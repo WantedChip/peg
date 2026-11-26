@@ -73,7 +73,7 @@ describe('SplitSummary Component & Breakdown Visualization', () => {
     expect(html).toContain('data-testid="grand-total"');
     expect(html).toContain('₹2,401');
     expect(html).toContain('3 people');
-    expect(html).toContain('✓ 100% Matched · ₹0 Discrepancy');
+    expect(html).toContain('100% Matched · ₹0 Discrepancy');
     expect(html).toContain('Equal Split');
 
     // Participants

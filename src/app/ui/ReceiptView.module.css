@@ -6,21 +6,40 @@
  */
 
 .receiptContainer {
+  --receipt-bg: #fbfaf4;
+  --receipt-bg-subtle: #f0eee5;
+  --receipt-ink: #11140f;
+  --receipt-muted: #5e6057;
+  --receipt-border: rgba(17, 20, 15, 0.16);
+  --receipt-dashed: rgba(17, 20, 15, 0.24);
+  --receipt-accent-bg: #e8edda;
+  --receipt-accent-ink: #3f5609;
+  /* Override badge tokens inside paper slip so VerificationBadge keeps crisp contrast in dark mode */
+  --app-badge-verified-bg: #e8edda;
+  --app-badge-verified-text: #3f5609;
+  --app-badge-verified-border: rgba(79, 107, 12, 0.35);
+
   display: flex;
   flex-direction: column;
   width: 100%;
-  background: var(--app-surface, #171b15);
-  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
-  border-radius: var(--app-radius-md, 12px);
-  padding: 18px 20px;
+  background: var(--receipt-bg);
+  border: 1px solid var(--receipt-border);
+  border-radius: var(--app-radius-md, 6px);
+  padding: 20px;
   position: relative;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-  color: var(--app-text, #fbfaf4);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  color: var(--receipt-ink);
   font-family: var(--sans);
   overflow: hidden;
+  box-sizing: border-box;
 }
 
-/* Paper receipt subtle watermark or texture */
+:global([data-theme='light']) .receiptContainer,
+:global(.theme-light) .receiptContainer {
+  box-shadow: 0 6px 20px rgba(17, 20, 15, 0.1);
+}
+
+/* Paper receipt top editorial bar */
 .receiptContainer::before {
   content: '';
   position: absolute;
@@ -28,8 +47,8 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, var(--acid, #d7ff58), var(--mint, #dce7cf));
-  opacity: 0.8;
+  background: linear-gradient(90deg, var(--acid, #d7ff58), var(--coral, #ff7659));
+  opacity: 0.95;
 }
 
 /* Receipt Header */
@@ -38,7 +57,7 @@
   flex-direction: column;
   gap: 8px;
   padding-bottom: 14px;
-  border-bottom: 1px dashed var(--app-border, rgba(251, 250, 244, 0.15));
+  border-bottom: 1px dashed var(--receipt-dashed);
 }
 
 .receiptTopRow {
@@ -51,24 +70,27 @@
 .venueTitleBlock {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .receiptTag {
   font-family: var(--mono);
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--app-text-muted, #9ba092);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--receipt-muted);
   text-transform: uppercase;
 }
 
 .venueName {
-  font-family: var(--sans);
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--app-text, #fbfaf4);
-  letter-spacing: -0.01em;
+  margin: 0;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--receipt-ink);
+  letter-spacing: 0.02em;
+  line-height: 1.05;
 }
 
 .venueMetaRow {
@@ -80,16 +102,16 @@
 }
 
 .venueTypeBadge {
-  font-family: var(--sans);
+  font-family: var(--mono);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   padding: 2px 6px;
-  border-radius: var(--app-radius-sm, 6px);
-  background: var(--app-surface-elevated, #22281e);
-  color: var(--app-text-muted, #9ba092);
-  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.08));
+  border-radius: var(--app-radius-sm, 4px);
+  background: var(--receipt-bg-subtle);
+  color: var(--receipt-muted);
+  border: 1px solid var(--receipt-border);
 }
 
 .happyHourBadge {
@@ -100,11 +122,12 @@
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
-  padding: 2px 8px;
-  border-radius: var(--app-radius-sm, 6px);
-  background: rgba(215, 255, 88, 0.15);
-  color: var(--acid, #d7ff58);
-  border: 1px solid rgba(215, 255, 88, 0.3);
+  padding: 3px 8px;
+  border-radius: var(--app-radius-sm, 4px);
+  background: var(--receipt-accent-bg);
+  color: var(--receipt-accent-ink);
+  border: 1px solid rgba(79, 107, 12, 0.3);
+  flex-shrink: 0;
 }
 
 .provenanceRow {
@@ -119,18 +142,27 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 8px 0;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 9px 10px;
+  margin-top: 10px;
+  background: var(--receipt-bg-subtle);
+  border-radius: var(--app-radius-sm, 4px);
   font-family: var(--mono);
   font-size: 11px;
-  color: var(--app-text-muted, #9ba092);
-  border-bottom: 1px dashed var(--app-border, rgba(251, 250, 244, 0.15));
+  color: var(--receipt-muted);
+  border-bottom: 1px dashed var(--receipt-dashed);
 }
 
 .paramsItem {
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+.paramsItem strong {
+  color: var(--receipt-ink);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Itemized Items Table */
@@ -143,11 +175,11 @@
 
 .sectionHeader {
   font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--app-text-muted, #9ba092);
+  letter-spacing: 0.08em;
+  color: var(--receipt-muted);
   display: flex;
   justify-content: space-between;
 }
@@ -166,8 +198,15 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(17, 20, 15, 0.08);
   font-family: var(--mono);
   font-size: 12px;
+}
+
+.itemRow:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
 .itemInfo {
@@ -185,26 +224,27 @@
 }
 
 .itemQty {
-  font-weight: 700;
-  color: var(--acid, #d7ff58);
+  font-weight: 800;
+  color: var(--receipt-accent-ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .itemName {
   font-family: var(--sans);
   font-size: 13px;
-  font-weight: 600;
-  color: var(--app-text, #fbfaf4);
+  font-weight: 700;
+  color: var(--receipt-ink);
 }
 
 .signatureBadge {
   font-size: 10px;
-  color: #ffb830;
+  color: #b93217;
   margin-left: 2px;
 }
 
 .itemMeta {
   font-size: 10px;
-  color: var(--app-text-subtle, #6d7265);
+  color: var(--receipt-muted);
 }
 
 .itemPricing {
@@ -213,23 +253,26 @@
   align-items: flex-end;
   gap: 1px;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .itemTotal {
   font-size: 13px;
-  font-weight: 700;
-  color: var(--app-text, #fbfaf4);
+  font-weight: 800;
+  color: var(--receipt-ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .itemUnitBase {
   font-size: 10px;
-  color: var(--app-text-subtle, #6d7265);
+  color: var(--receipt-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .emptyItemsNote {
   font-family: var(--sans);
   font-size: 12px;
-  color: var(--app-text-muted, #9ba092);
+  color: var(--receipt-muted);
   text-align: center;
   padding: 12px 0;
   font-style: italic;
@@ -240,22 +283,24 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--app-border, rgba(251, 250, 244, 0.15));
+  padding-top: 12px;
+  border-top: 1px dashed var(--receipt-dashed);
   font-family: var(--mono);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .breakdownRow {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: var(--app-text-muted, #9ba092);
+  color: var(--receipt-muted);
 }
 
 .breakdownValue {
-  font-weight: 600;
-  color: var(--app-text, #fbfaf4);
+  font-weight: 700;
+  color: var(--receipt-ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .taxLabel {
@@ -268,15 +313,16 @@
   font-size: 9px;
   font-weight: 700;
   padding: 1px 4px;
-  border-radius: 4px;
-  background: var(--app-surface-elevated, #22281e);
-  color: var(--app-text-muted, #9ba092);
+  border-radius: 3px;
+  background: var(--receipt-bg-subtle);
+  color: var(--receipt-muted);
+  border: 1px solid var(--receipt-border);
 }
 
 /* Divider */
 .dashedDivider {
   height: 1px;
-  border-top: 1px dashed var(--app-border, rgba(251, 250, 244, 0.2));
+  border-top: 1px dashed var(--receipt-dashed);
   margin: 6px 0;
 }
 
@@ -289,19 +335,21 @@
 }
 
 .netTotalLabel {
-  font-family: var(--sans);
-  font-size: 14px;
+  font-family: var(--mono);
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
-  color: var(--app-text, #fbfaf4);
+  letter-spacing: 0.06em;
+  color: var(--receipt-ink);
 }
 
 .netTotalValue {
-  font-family: var(--mono);
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--app-text, #fbfaf4);
-  letter-spacing: -0.02em;
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--receipt-ink);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .leftoverRow {
@@ -309,9 +357,9 @@
   justify-content: space-between;
   align-items: center;
   padding: 8px 10px;
-  background: rgba(215, 255, 88, 0.08);
-  border: 1px solid rgba(215, 255, 88, 0.25);
-  border-radius: var(--app-radius-sm, 6px);
+  background: var(--receipt-accent-bg);
+  border: 1px solid rgba(79, 107, 12, 0.3);
+  border-radius: var(--app-radius-sm, 4px);
   margin-top: 4px;
 }
 
@@ -319,34 +367,46 @@
   font-family: var(--sans);
   font-size: 12px;
   font-weight: 700;
-  color: var(--acid, #d7ff58);
+  color: var(--receipt-accent-ink);
 }
 
 .leftoverValue {
   font-family: var(--mono);
   font-size: 15px;
   font-weight: 800;
-  color: var(--acid, #d7ff58);
+  color: var(--receipt-accent-ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .perPersonTally {
   font-family: var(--mono);
   font-size: 11px;
-  color: var(--app-text-muted, #9ba092);
+  color: var(--receipt-muted);
   text-align: right;
   margin-top: 2px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Justification Footer */
 .justificationBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   margin-top: 12px;
-  padding: 8px 10px;
-  background: var(--app-surface-elevated, #22281e);
-  border-radius: var(--app-radius-sm, 6px);
+  padding: 9px 11px;
+  background: var(--receipt-bg-subtle);
+  border-left: 3px solid var(--receipt-ink);
+  border-radius: var(--app-radius-sm, 4px);
   font-family: var(--sans);
   font-size: 11px;
-  line-height: 1.4;
-  color: var(--app-text-muted, #9ba092);
+  line-height: 1.45;
+  color: var(--receipt-muted);
+}
+
+.justificationIcon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--receipt-ink);
 }
 
 /* Copy Button & Actions */
@@ -364,10 +424,10 @@
   gap: 6px;
   padding: 10px 14px;
   min-height: var(--touch-min, 44px);
-  background: rgba(251, 250, 244, 0.08);
-  color: var(--app-text, #fbfaf4);
-  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.14));
-  border-radius: var(--app-radius-md, 12px);
+  background: transparent;
+  color: var(--receipt-ink);
+  border: 1px solid rgba(17, 20, 15, 0.28);
+  border-radius: var(--app-radius-sm, 4px);
   font-family: var(--sans);
   font-size: 13px;
   font-weight: 700;
@@ -377,8 +437,9 @@
 }
 
 .sharePlanBtn:hover {
-  background: rgba(251, 250, 244, 0.14);
-  border-color: var(--app-border-strong, rgba(251, 250, 244, 0.28));
+  background: var(--receipt-ink);
+  color: var(--receipt-bg);
+  border-color: var(--receipt-ink);
 }
 
 .copyPlanBtn {
@@ -391,18 +452,18 @@
   min-height: var(--touch-min, 44px);
   background: var(--acid, #d7ff58);
   color: #11140f;
-  border: none;
-  border-radius: var(--app-radius-md, 12px);
+  border: 1px solid rgba(17, 20, 15, 0.22);
+  border-radius: var(--app-radius-sm, 4px);
   font-family: var(--sans);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
   transition: all 0.15s ease-in-out;
 }
 
 .copyPlanBtn:hover {
-  background: var(--acid-dark, #a7d529);
-  transform: translateY(-1px);
+  background: #e4ff8c;
+  transform: translateY(-2px);
 }
 
 .copyPlanBtn:focus-visible {

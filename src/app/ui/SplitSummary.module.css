@@ -38,10 +38,10 @@
   min-height: var(--touch-min, 44px);
   min-width: var(--touch-min, 44px);
   padding: 0 14px;
-  background-color: rgba(251, 250, 244, 0.08);
+  background-color: var(--app-chip-bg, rgba(251, 250, 244, 0.08));
   color: var(--app-text, #fbfaf4);
   border: 1px solid var(--app-border, rgba(251, 250, 244, 0.14));
-  border-radius: var(--app-radius-md, 12px);
+  border-radius: var(--app-radius-sm, 4px);
   font-family: var(--mono);
   font-size: 13px;
   font-weight: 700;
@@ -56,7 +56,7 @@
 }
 
 .shareBtn:hover {
-  background-color: rgba(251, 250, 244, 0.14);
+  background-color: var(--app-chip-hover-bg, rgba(251, 250, 244, 0.14));
   border-color: var(--app-border-strong, rgba(251, 250, 244, 0.28));
 }
 
@@ -81,6 +81,9 @@
 }
 
 .balancedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 700;
@@ -111,21 +114,22 @@
   background-color: var(--acid, #d7ff58);
   color: var(--ink, #11140f);
   border: 1px solid var(--acid-dark, #a7d529);
-  border-radius: var(--app-radius-md, 12px);
+  border-radius: var(--app-radius-sm, 4px);
   font-family: var(--mono);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: background-color 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.15s ease, transform 0.15s ease;
   user-select: none;
 }
 
 .copyBtn:hover {
-  background-color: var(--acid-dark, #a7d529);
+  background-color: #e4ff8c;
+  transform: translateY(-1px);
 }
 
 .copyBtn:active {
@@ -500,19 +504,51 @@
 }
 
 .rideHomeCard {
-  background: rgba(215, 255, 88, 0.06);
-  border: 1px dashed rgba(215, 255, 88, 0.3);
-  border-radius: var(--app-radius-sm, 6px);
+  background: var(--app-badge-verified-bg, rgba(215, 255, 88, 0.06));
+  border: 1px dashed var(--app-badge-verified-border, rgba(215, 255, 88, 0.3));
+  border-radius: var(--app-radius-sm, 4px);
   padding: 10px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   font-family: var(--mono);
   font-size: 12px;
   color: var(--app-text, #fbfaf4);
 }
 
+.rideHomeLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .rideHomeAmount {
   font-weight: 700;
   color: var(--acid, #d7ff58);
+}
+
+:global([data-theme='light']) .participantShare,
+:global([data-theme='light']) .stopCardAllocation,
+:global([data-theme='light']) .rideHomeAmount,
+:global([data-theme='light']) .upiPayLink,
+:global(.theme-light) .participantShare,
+:global(.theme-light) .stopCardAllocation,
+:global(.theme-light) .rideHomeAmount,
+:global(.theme-light) .upiPayLink {
+  color: var(--coral-accessible, #b93217);
+}
+
+:global([data-theme='light']) .remainderBadge,
+:global(.theme-light) .remainderBadge {
+  background: var(--app-badge-verified-bg);
+  color: var(--app-badge-verified-text);
+  border-color: var(--app-badge-verified-border);
+}
+
+:global([data-theme='light']) .nonDrinkerBadge,
+:global(.theme-light) .nonDrinkerBadge {
+  background: var(--app-badge-accent-bg);
+  color: var(--app-badge-accent-text);
+  border-color: var(--app-badge-accent-border);
 }

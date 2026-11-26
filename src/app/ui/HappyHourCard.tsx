@@ -20,6 +20,7 @@ import {
 } from './timingUtils';
 import { formatVerificationDate } from './venueFormatters';
 import { normalizeHappyHourItem } from './happyHourFormatters';
+import { BoltIcon } from './icons';
 import styles from './HappyHourCard.module.css';
 
 export interface NormalizedHappyHourItem {
@@ -97,7 +98,8 @@ export const HappyHourCard: React.FC<HappyHourCardProps> = ({
           <div className={styles.activeAlertHeader}>
             <span className={styles.activePill} data-testid="happy-hour-active-pill">
               <span className={styles.pulseDot} aria-hidden="true" />
-              ⚡ Happy Hour Active
+              <BoltIcon size={12} />
+              <span>Happy Hour Active</span>
             </span>
             {remainingMin !== null && (
               <span className={styles.remainingText} data-testid="happy-hour-remaining-time">

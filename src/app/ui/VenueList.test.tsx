@@ -130,7 +130,7 @@ describe('VenueList scrollable list specifications & rendering', () => {
 
     expect(html).toContain('data-testid="venue-cards-list"');
     expect(html).toContain('data-testid="venue-card-distance"');
-    expect(html).toContain('📍');
+    expect(html).toContain('<svg');
   });
 
   it('NEVER requests navigator.geolocation automatically during render', () => {

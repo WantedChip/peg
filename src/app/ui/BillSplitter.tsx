@@ -40,6 +40,16 @@ import type { SharedSplitPlan } from '../../core/shareLink';
 import { SplitSummary } from './SplitSummary';
 import { ShareModal } from './ShareModal';
 import { formatInr } from './budgetFormatters';
+import {
+  CheckIcon,
+  CloseIcon,
+  GlassIcon,
+  ReceiptIcon,
+  ScaleIcon,
+  TrashIcon,
+  UsersIcon,
+  UtensilsIcon,
+} from './icons';
 import styles from './BillSplitter.module.css';
 
 export type SplitterTab = 'equal' | 'itemized' | 'stop';
@@ -547,7 +557,8 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
             onKeyDown={(e) => handleSplitterTabKeyDown(e, 'equal')}
             data-testid="tab-equal-btn"
           >
-            ⚖️ Equal Split
+            <ScaleIcon size={14} />
+            <span>Equal Split</span>
           </button>
           <button
             type="button"
@@ -561,7 +572,8 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
             onKeyDown={(e) => handleSplitterTabKeyDown(e, 'itemized')}
             data-testid="tab-itemized-btn"
           >
-            🧾 Fair-Share Itemized
+            <ReceiptIcon size={14} />
+            <span>Fair-Share Itemized</span>
           </button>
           <button
             type="button"
@@ -575,7 +587,8 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
             onKeyDown={(e) => handleSplitterTabKeyDown(e, 'stop')}
             data-testid="tab-stop-btn"
           >
-            🍻 Crawl Stop Split
+            <GlassIcon size={14} />
+            <span>Crawl Stop Split</span>
           </button>
         </div>
 
@@ -599,7 +612,10 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
           {/* Group & Bill Parameters */}
           <div className={styles.sectionCard}>
             <div className={styles.sectionHeader}>
-              <h4 className={styles.sectionTitle}>👥 Group &amp; Bill Amount</h4>
+              <h4 className={styles.sectionTitle}>
+                <UsersIcon size={15} />
+                <span>Group &amp; Bill Amount</span>
+              </h4>
               <span className={styles.sectionSubtitle}>
                 Hamilton-Hare Largest Remainder Rounding
               </span>
@@ -761,7 +777,7 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
                         onClick={() => handleRemoveParticipant(name)}
                         aria-label={`Remove ${name}`}
                       >
-                        ✕
+                        <CloseIcon size={13} />
                       </button>
                     )}
                   </span>
@@ -795,7 +811,10 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
           {/* Group & UPI Controls */}
           <div className={styles.sectionCard}>
             <div className={styles.sectionHeader}>
-              <h4 className={styles.sectionTitle}>👥 Group Members</h4>
+              <h4 className={styles.sectionTitle}>
+                <UsersIcon size={15} />
+                <span>Group Members</span>
+              </h4>
               <span className={styles.sectionSubtitle}>
                 Non-drinker fair share: 0% alcohol VAT on food/mocktails
               </span>
@@ -841,7 +860,7 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
                       onClick={() => handleRemoveParticipant(name)}
                       aria-label={`Remove ${name}`}
                     >
-                      ✕
+                      <CloseIcon size={13} />
                     </button>
                   )}
                 </span>
@@ -918,7 +937,10 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
           {/* Add Item Form & Item Management */}
           <div className={styles.sectionCard}>
             <div className={styles.sectionHeader}>
-              <h4 className={styles.sectionTitle}>🍽️ Itemized Drinks &amp; Dishes</h4>
+              <h4 className={styles.sectionTitle}>
+                <UtensilsIcon size={15} />
+                <span>Itemized Drinks &amp; Dishes</span>
+              </h4>
               <div className={styles.quickActionsRow}>
                 <button
                   type="button"
@@ -926,7 +948,8 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
                   onClick={handleLoadSampleItems}
                   data-testid="load-sample-items-btn"
                 >
-                  📋 Sample Bill
+                  <ReceiptIcon size={13} />
+                  <span>Sample Bill</span>
                 </button>
                 <button
                   type="button"
@@ -934,7 +957,8 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
                   onClick={handleClearItems}
                   data-testid="clear-items-btn"
                 >
-                  🗑️ Clear All
+                  <TrashIcon size={13} />
+                  <span>Clear All</span>
                 </button>
               </div>
             </div>
@@ -1007,7 +1031,8 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
                     }}
                     data-testid="assignee-everyone-chip"
                   >
-                    👥 Everyone (Split Equally)
+                    <UsersIcon size={13} />
+                    <span>Everyone (Split Equally)</span>
                   </button>
                   {participants.map((person) => {
                     const isSelected = !newItemIsShared && newItemAssignees.includes(person);
@@ -1019,8 +1044,8 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
                         onClick={() => handleToggleAssignee(person)}
                         data-testid={`assignee-chip-${person}`}
                       >
-                        {isSelected ? '✓ ' : ''}
-                        {person}
+                        {isSelected && <CheckIcon size={12} />}
+                        <span>{person}</span>
                       </button>
                     );
                   })}
@@ -1078,7 +1103,7 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
                         aria-label={`Remove ${item.name}`}
                         data-testid={`delete-item-${idx}`}
                       >
-                        ✕
+                        <CloseIcon size={14} />
                       </button>
                     </div>
                   </div>
@@ -1111,7 +1136,10 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
         >
           <div className={styles.sectionCard}>
             <div className={styles.sectionHeader}>
-              <h4 className={styles.sectionTitle}>🍻 Pub Crawl Budget &amp; Stops</h4>
+              <h4 className={styles.sectionTitle}>
+                <GlassIcon size={15} />
+                <span>Pub Crawl Budget &amp; Stops</span>
+              </h4>
               <span className={styles.sectionSubtitle}>
                 Sequential Knapsack &amp; Carry-Forward Spillover Engine
               </span>
@@ -1260,7 +1288,7 @@ export const BillSplitter: React.FC<BillSplitterProps> = ({
                           aria-label={`Remove stop ${v?.name ?? stopId}`}
                           data-testid={`remove-stop-${idx}`}
                         >
-                          ✕
+                          <CloseIcon size={13} />
                         </button>
                       )}
                     </div>

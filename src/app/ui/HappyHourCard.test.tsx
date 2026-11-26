@@ -52,7 +52,8 @@ describe('HappyHourCard component specifications & rendering', () => {
 
     // Active alert card container
     expect(html).toContain('data-testid="happy-hour-active-alert"');
-    expect(html).toContain('⚡ Happy Hour Active');
+    expect(html).toContain('Happy Hour Active');
+    expect(html).toContain('<svg');
     expect(html).toContain('Ends in 150m (08:00 PM)');
     expect(html).toContain('Buy 1 Get 1 on all craft draft beers Mon-Fri 16:00-20:00');
 

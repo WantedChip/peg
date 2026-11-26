@@ -27,6 +27,7 @@ import {
   getPersonComponentSpend,
 } from './splitFormatters';
 import { formatInr } from './budgetFormatters';
+import { BoltIcon, CarIcon, CheckIcon, CopyIcon, LinkIcon } from './icons';
 import styles from './SplitSummary.module.css';
 
 export interface SplitSummaryProps {
@@ -147,7 +148,8 @@ export const SplitSummary: React.FC<SplitSummaryProps> = ({
               PUB CRAWL STOP SPLIT
             </span>
             <span className={styles.balancedBadge} data-testid="balance-badge">
-              ✓ 100% BALANCED
+              <CheckIcon size={12} />
+              <span>100% BALANCED</span>
             </span>
             {payeeName && (
               <span className={styles.modeBadge} data-testid="payee-badge">
@@ -164,7 +166,8 @@ export const SplitSummary: React.FC<SplitSummaryProps> = ({
                 aria-label="Share pub crawl budget plan link"
                 data-testid="share-stop-plan-btn"
               >
-                <span aria-hidden="true">🔗</span> Share Link
+                <LinkIcon size={13} />
+                <span>Share Link</span>
               </button>
             )}
             <button
@@ -174,7 +177,17 @@ export const SplitSummary: React.FC<SplitSummaryProps> = ({
               aria-label="Copy crawl budget plan"
               data-testid="copy-breakdown-btn"
             >
-              {isCopied ? '✓ Copied!' : '📋 Copy Plan'}
+              {isCopied ? (
+                <>
+                  <CheckIcon size={13} />
+                  <span>Copied!</span>
+                </>
+              ) : (
+                <>
+                  <CopyIcon size={13} />
+                  <span>Copy Plan</span>
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -243,7 +256,10 @@ export const SplitSummary: React.FC<SplitSummaryProps> = ({
           </div>
 
           <div className={styles.rideHomeCard} data-testid="ride-home-card">
-            <span>🚖 Retained for Ride Home (Buffer):</span>
+            <span className={styles.rideHomeLabel}>
+              <CarIcon size={14} />
+              <span>Retained for Ride Home (Buffer):</span>
+            </span>
             <span className={styles.rideHomeAmount}>
               {formatInr(stopResult.finalLeftoverInr)}
             </span>
@@ -280,7 +296,8 @@ export const SplitSummary: React.FC<SplitSummaryProps> = ({
           </span>
           {result.isBalanced ? (
             <span className={styles.balancedBadge} data-testid="balance-badge">
-              ✓ 100% Matched · ₹0 Discrepancy
+              <CheckIcon size={12} />
+              <span>100% Matched · ₹0 Discrepancy</span>
             </span>
           ) : (
             <span className={styles.unbalancedBadge} data-testid="balance-badge">
@@ -302,7 +319,8 @@ export const SplitSummary: React.FC<SplitSummaryProps> = ({
               aria-label="Share bill split breakdown link"
               data-testid="share-split-link-btn"
             >
-              <span aria-hidden="true">🔗</span> Share Link
+              <LinkIcon size={13} />
+              <span>Share Link</span>
             </button>
           )}
           <button
@@ -312,7 +330,17 @@ export const SplitSummary: React.FC<SplitSummaryProps> = ({
             aria-label="Copy bill split breakdown to clipboard"
             data-testid="copy-breakdown-btn"
           >
-            {isCopied ? '✓ Copied!' : '📋 Copy Breakdown'}
+            {isCopied ? (
+              <>
+                <CheckIcon size={13} />
+                <span>Copied!</span>
+              </>
+            ) : (
+              <>
+                <CopyIcon size={13} />
+                <span>Copy Breakdown</span>
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -542,7 +570,8 @@ export const SplitSummary: React.FC<SplitSummaryProps> = ({
                       rel="noopener noreferrer"
                       data-testid={`upi-link-${idx}`}
                     >
-                      ⚡ Pay {formatInr(person.totalInr)} via UPI
+                      <BoltIcon size={13} />
+                      <span>Pay {formatInr(person.totalInr)} via UPI</span>
                     </a>
                   </div>
                 )}

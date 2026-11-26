@@ -600,3 +600,24 @@
   min-width: 0;
   word-break: break-word;
 }
+
+:global([data-theme='light']) .tabBtnActive,
+:global(.theme-light) .tabBtnActive {
+  background-color: var(--ink, #11140f);
+  color: var(--acid, #d7ff58);
+  border-color: var(--ink, #11140f);
+}
+
+:global([data-theme='light']) .stepperValue,
+:global([data-theme='light']) .itemTotal,
+:global(.theme-light) .stepperValue,
+:global(.theme-light) .itemTotal {
+  color: var(--coral-accessible, #b93217);
+}
+
+:global([data-theme='light']) .assigneeChipSelected,
+:global(.theme-light) .assigneeChipSelected {
+  background-color: var(--ink, #11140f);
+  color: var(--acid, #d7ff58);
+  border-color: var(--ink, #11140f);
+}

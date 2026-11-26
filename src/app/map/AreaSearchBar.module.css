@@ -25,10 +25,10 @@
   padding: 0 8px 0 12px;
   background-color: var(--app-surface-overlay, rgba(13, 15, 12, 0.9));
   border: 1px solid var(--app-border-strong, rgba(251, 250, 244, 0.2));
-  border-radius: var(--app-radius-full, 9999px);
+  border-radius: var(--app-radius-md, 6px);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -116,7 +116,7 @@
   overflow-y: auto;
   background-color: var(--app-surface-overlay, rgba(13, 15, 12, 0.94));
   border: 1px solid var(--app-border, rgba(251, 250, 244, 0.14));
-  border-radius: var(--app-radius-md, 12px);
+  border-radius: var(--app-radius-md, 6px);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);

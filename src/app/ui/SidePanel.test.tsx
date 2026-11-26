@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router-dom';
 import { SidePanel } from './SidePanel';
 
 describe('SidePanel component specifications & rendering', () => {
@@ -61,6 +62,20 @@ describe('SidePanel component specifications & rendering', () => {
 
     expect(html).toContain('custom-panel-class');
     expect(html).toContain('data-testid="custom-side-panel"');
+  });
+
+  it('renders PEG brand mark, THE NIGHT GUIDE micro-label, and home Link when inside Router', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <SidePanel title="PEG" />
+      </MemoryRouter>
+    );
+
+    expect(html).toContain('href="/"');
+    expect(html).toContain('aria-label="Back to PEG home"');
+    expect(html).toContain('PEG');
+    expect(html).toContain('THE NIGHT GUIDE');
+    expect(html).toContain('<svg');
   });
 });
 

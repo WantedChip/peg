@@ -16,7 +16,34 @@
 .header {
   display: flex;
   flex-direction: column;
+  gap: 6px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--app-text-muted, #9ba092);
+  line-height: 1.2;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--acid, #d7ff58);
+  flex: 0 0 auto;
+}
+
+:global([data-theme='light']) .eyebrow::before,
+:global(.theme-light) .eyebrow::before {
+  background: var(--coral-accessible, #b93217);
 }
 
 .badgeRow {
@@ -48,10 +75,26 @@
 .title {
   margin: 0;
   font-family: var(--display, Impact, sans-serif);
-  font-size: clamp(22px, 3.5vw, 28px);
+  font-size: clamp(28px, 4vw, 34px);
+  font-weight: 900;
+  text-transform: uppercase;
   color: var(--app-text, #fbfaf4);
-  letter-spacing: 0.03em;
-  line-height: 1.1;
+  letter-spacing: 0.02em;
+  line-height: 0.98;
+}
+
+.titleAccent {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  color: var(--acid, #d7ff58);
+}
+
+:global([data-theme='light']) .titleAccent,
+:global(.theme-light) .titleAccent {
+  color: var(--coral-accessible, #b93217);
 }
 
 .description {
@@ -72,7 +115,7 @@
   box-sizing: border-box;
   background-color: var(--app-surface, #171b15);
   border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
-  border-radius: var(--app-radius-md, 12px);
+  border-radius: var(--app-radius-md, 6px);
 }
 
 .sectionTitleRow {
@@ -99,18 +142,32 @@
   padding: 8px 14px;
   background-color: var(--app-surface-elevated, #22281e);
   border: 1px solid var(--acid, #d7ff58);
-  border-radius: var(--app-radius-sm, 6px);
+  border-radius: var(--app-radius-sm, 4px);
   font-family: var(--sans, sans-serif);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--acid, #d7ff58);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
 .rollRandomButton:hover {
   background-color: var(--acid, #d7ff58);
   color: var(--ink, #11140f);
+  transform: translateY(-1px);
+}
+
+:global([data-theme='light']) .rollRandomButton,
+:global(.theme-light) .rollRandomButton {
+  background-color: transparent;
+  border-color: var(--ink, #11140f);
+  color: var(--ink, #11140f);
+}
+
+:global([data-theme='light']) .rollRandomButton:hover,
+:global(.theme-light) .rollRandomButton:hover {
+  background-color: var(--ink, #11140f);
+  color: var(--acid, #d7ff58);
 }
 
 .presetSelect {
@@ -207,18 +264,23 @@
   align-items: center;
   justify-content: center;
   min-height: var(--touch-min, 44px);
-  padding: 8px 14px;
+  padding: 8px 16px;
   background-color: var(--acid, #d7ff58);
   color: var(--ink, #11140f);
-  border: none;
-  border-radius: var(--app-radius-sm, 6px);
+  border: 1px solid var(--acid-dark, #a7d529);
+  border-radius: var(--app-radius-sm, 4px);
   font-family: var(--sans, sans-serif);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
   box-sizing: border-box;
-  transition: opacity 0.15s ease;
+  transition: transform 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.addButton:hover:not(:disabled) {
+  background-color: #e4ff8c;
+  transform: translateY(-1px);
 }
 
 .addButton:disabled {
@@ -309,20 +371,22 @@
   padding: 12px 20px;
   background-color: var(--acid, #d7ff58);
   color: var(--ink, #11140f);
-  border: none;
-  border-radius: var(--app-radius-sm, 6px);
+  border: 1px solid var(--acid-dark, #a7d529);
+  border-radius: var(--app-radius-sm, 4px);
   font-family: var(--sans, sans-serif);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   text-decoration: none;
   text-align: center;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .openMapsButton:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(215, 255, 88, 0.3);
+  background-color: #e4ff8c;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(215, 255, 88, 0.25);
 }
 
 .openMapsButtonDisabled {
@@ -350,7 +414,7 @@
   padding: 16px;
   background-color: var(--app-surface, #171b15);
   border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
-  border-radius: var(--app-radius-md, 12px);
+  border-radius: var(--app-radius-md, 6px);
 }
 
 .rideHomeHeader {
@@ -360,10 +424,13 @@
 }
 
 .rideHomeTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   margin: 0;
   font-family: var(--sans, sans-serif);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--app-text, #fbfaf4);
 }
 

@@ -4,6 +4,7 @@ import {
   isAgeGateAccepted,
   setAgeGateAccepted,
 } from './ageGateUtils';
+import { AlertIcon, ScaleIcon } from './icons';
 import styles from './AgeGateModal.module.css';
 
 export interface AgeGateModalProps {
@@ -174,7 +175,7 @@ export const AgeGateModal: React.FC<AgeGateModalProps> = ({
           <div className={styles.restrictedContent} data-testid="age-gate-underage-screen">
             <div className={styles.restrictedHeader}>
               <div className={styles.restrictedBadge} aria-hidden="true">
-                ⚠️
+                <AlertIcon size={28} />
               </div>
               <h2 id="age-gate-title" className={styles.restrictedTitle}>
                 Access Restricted
@@ -238,7 +239,8 @@ export const AgeGateModal: React.FC<AgeGateModalProps> = ({
             <div className={styles.modalBody} id="age-gate-description">
               <div className={styles.callout}>
                 <div className={styles.calloutTitle}>
-                  <span aria-hidden="true">⚖️</span> Legal Notice (Maharashtra)
+                  <ScaleIcon size={14} />
+                  <span>Legal Notice (Maharashtra)</span>
                 </div>
                 <div className={styles.calloutText}>
                   In Maharashtra, the legal drinking age is <strong>21 years of age</strong> for mild
