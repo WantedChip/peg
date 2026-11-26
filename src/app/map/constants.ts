@@ -121,4 +121,4 @@ export const HOP_STOP_LABEL_COLOR = '#0d0f0c';
  */
 export const OUTSIDE_ZONE_TOAST_MESSAGE =
   'Not covered yet — PEG is currently live in 16 MMR zones.';
-export const TOAST_AUTO_DISMISS_MS = 4000;
+export const TOAST_AUTO_DISMISS_MS = 1500;

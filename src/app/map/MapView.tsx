@@ -156,6 +156,28 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     onStopClickRef.current = onStopClick;
     const showHopRouteRef = useRef(showHopRoute);
     showHopRouteRef.current = showHopRoute;
+    const referenceDateRef = useRef(referenceDate);
+    referenceDateRef.current = referenceDate;
+    const dryDaysRef = useRef(dryDays);
+    dryDaysRef.current = dryDays;
+    const onMapReadyRef = useRef(onMapReady);
+    onMapReadyRef.current = onMapReady;
+    const onMapErrorRef = useRef(onMapError);
+    onMapErrorRef.current = onMapError;
+    const onOutsideZoneClickRef = useRef(onOutsideZoneClick);
+    onOutsideZoneClickRef.current = onOutsideZoneClick;
+    const onZoneClickRef = useRef(onZoneClick);
+    onZoneClickRef.current = onZoneClick;
+    const setActiveZoneIdRef = useRef(setActiveZoneId);
+    setActiveZoneIdRef.current = setActiveZoneId;
+    const initialStyleUrlRef = useRef(styleUrl);
+    const prevStyleUrlRef = useRef(styleUrl);
+    const initialCenterRef = useRef(center);
+    const initialZoomRef = useRef(zoom);
+    const initialMinZoomRef = useRef(minZoom);
+    const initialMaxZoomRef = useRef(maxZoom);
+    const initialMaxBoundsRef = useRef(maxBounds);
+    const isMapLoadedRef = useRef(false);
 
     const prevSelectedVenueIdRef = useRef<string | null>(selectedVenueId);
     const prevActiveZoneIdRef = useRef<string | null>(effectiveActiveZoneId);
@@ -184,6 +206,11 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       [toastTimeoutMs]
     );
 
+    const hideToastRef = useRef(hideToast);
+    hideToastRef.current = hideToast;
+    const showToastRef = useRef(showToast);
+    showToastRef.current = showToast;
+
     useImperativeHandle(ref, () => ({
       getMap: () => mapRef.current,
       getContainer: () => containerRef.current,
@@ -205,21 +232,92 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     // Attach resize observer hook to the active map instance and container
     useMapResizeObserver(mapRef.current, containerRef);
 
+    const registerMapOverlays = useCallback((mapInstance: Map) => {
+      // Explicitly enforce flat Web Mercator projection
+      try {
+        mapInstance.setProjection({ type: 'mercator' });
+      } catch {
+        // Projection already defaults to mercator
+      }
+
+      if (cleanupLayersRef.current) {
+        cleanupLayersRef.current();
+        cleanupLayersRef.current = null;
+      }
+      if (searchedAreaLayersRef.current) {
+        searchedAreaLayersRef.current.cleanup();
+        searchedAreaLayersRef.current = null;
+      }
+      if (venuePinsLayersRef.current) {
+        venuePinsLayersRef.current.cleanup();
+        venuePinsLayersRef.current = null;
+      }
+      if (hopLayersRef.current) {
+        hopLayersRef.current.cleanup();
+        hopLayersRef.current = null;
+      }
+
+      if (showCoverageLayers) {
+        cleanupLayersRef.current = setupCoverageLayers(mapInstance, {
+          onOutsideZoneClick: (coords) => {
+            setActiveZoneIdRef.current(null);
+            showToastRef.current(OUTSIDE_ZONE_TOAST_MESSAGE);
+            onOutsideZoneClickRef.current?.(coords);
+          },
+          onZoneClick: (zone) => {
+            if (zone.isInside && zone.zoneId) {
+              setActiveZoneIdRef.current(zone.zoneId);
+            }
+            hideToastRef.current();
+            onZoneClickRef.current?.(zone);
+          },
+        });
+
+        if (activeZoneIdRef.current) {
+          updateActiveZoneHighlight(mapInstance, activeZoneIdRef.current, {
+            fitToZone: false,
+          });
+        }
+      }
+
+      searchedAreaLayersRef.current = setupSearchedAreaLayers(
+        mapInstance,
+        selectedAreaRef.current
+      );
+
+      if (venuesRef.current) {
+        venuePinsLayersRef.current = setupVenuePinsLayers(mapInstance, venuesRef.current, {
+          selectedVenueId: selectedVenueIdRef.current,
+          referenceDate: referenceDateRef.current,
+          dryDays: dryDaysRef.current,
+          onVenueClick: (venue) => onVenueClickRef.current?.(venue),
+          onVenueHover: (info) => setHoveredVenue(info),
+        });
+      }
+
+      if (showHopRouteRef.current && hopStopsRef.current && hopStopsRef.current.length > 0) {
+        hopLayersRef.current = setupHopRouteLayers(mapInstance, hopStopsRef.current, {
+          onStopClick: onStopClickRef.current,
+        });
+      }
+    }, [showCoverageLayers]);
+
     useEffect(() => {
       // Guard against SSR / non-DOM environments
       if (typeof window === 'undefined' || !containerRef.current) return;
 
       let mapInstance: Map | null = null;
+      isMapLoadedRef.current = false;
 
       try {
         mapInstance = new Map({
           container: containerRef.current,
-          style: styleUrl,
-          center,
-          zoom,
-          minZoom,
-          maxZoom,
-          maxBounds,
+          style: initialStyleUrlRef.current,
+          center: initialCenterRef.current,
+          zoom: initialZoomRef.current,
+          minZoom: initialMinZoomRef.current,
+          maxZoom: initialMaxZoomRef.current,
+          maxBounds: initialMaxBoundsRef.current,
           interactive,
           pitch: 0,
           dragRotate: false,
@@ -230,67 +328,10 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
         mapRef.current = mapInstance;
 
         const handleMapLoaded = () => {
-          // Explicitly enforce flat Web Mercator projection
-          try {
-            mapInstance?.setProjection({ type: 'mercator' });
-          } catch {
-            // Projection already defaults to mercator
-          }
-
-          if (showCoverageLayers && mapInstance) {
-            cleanupLayersRef.current = setupCoverageLayers(mapInstance, {
-              onOutsideZoneClick: (coords) => {
-                setActiveZoneId(null);
-                showToast(OUTSIDE_ZONE_TOAST_MESSAGE);
-                onOutsideZoneClick?.(coords);
-              },
-              onZoneClick: (zone) => {
-                if (zone.isInside && zone.zoneId) {
-                  setActiveZoneId(zone.zoneId);
-                }
-                hideToast();
-                onZoneClick?.(zone);
-              },
-            });
-
-            if (activeZoneIdRef.current) {
-              updateActiveZoneHighlight(mapInstance, activeZoneIdRef.current, {
-                fitToZone: false,
-              });
-            }
-          }
-
-          if (mapInstance) {
-            searchedAreaLayersRef.current = setupSearchedAreaLayers(
-              mapInstance,
-              selectedAreaRef.current
-            );
-
-            if (venuesRef.current) {
-              venuePinsLayersRef.current = setupVenuePinsLayers(mapInstance, venuesRef.current, {
-                selectedVenueId: selectedVenueIdRef.current,
-                referenceDate,
-                dryDays,
-                onVenueClick: (venue) => onVenueClickRef.current?.(venue),
-                onVenueHover: (info) => setHoveredVenue(info),
-              });
-            }
-          }
-
-          if (
-            showHopRouteRef.current &&
-            hopStopsRef.current &&
-            hopStopsRef.current.length > 0 &&
-            mapInstance
-          ) {
-            hopLayersRef.current = setupHopRouteLayers(mapInstance, hopStopsRef.current, {
-              onStopClick: onStopClickRef.current,
-            });
-          }
-
-          if (mapInstance) {
-            onMapReady?.(mapInstance);
-          }
+          if (!mapInstance) return;
+          isMapLoadedRef.current = true;
+          registerMapOverlays(mapInstance);
+          onMapReadyRef.current?.(mapInstance);
         };
 
         mapInstance.on('load', handleMapLoaded);
@@ -299,16 +340,17 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           // Non-fatal tile fetch warnings are ignored; fatal context losses report error
           if (e.error) {
             const err = e.error instanceof Error ? e.error : new Error(e.error.message);
-            onMapError?.(err);
+            onMapErrorRef.current?.(err);
           }
         });
       } catch (err) {
         const error = err instanceof Error ? err : new Error(String(err));
         setMapError(error.message);
-        onMapError?.(error);
+        onMapErrorRef.current?.(error);
       }
 
       return () => {
+        isMapLoadedRef.current = false;
         if (hopLayersRef.current) {
           hopLayersRef.current.cleanup();
           hopLayersRef.current = null;
@@ -330,25 +372,24 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           mapRef.current = null;
         }
       };
-    }, [
-      styleUrl,
-      center,
-      zoom,
-      minZoom,
-      maxZoom,
-      maxBounds,
-      interactive,
-      showCoverageLayers,
-      onMapReady,
-      onMapError,
-      onOutsideZoneClick,
-      onZoneClick,
-      showToast,
-      hideToast,
-      setActiveZoneId,
-      referenceDate,
-      dryDays,
-    ]);
+    }, [interactive, registerMapOverlays]);
+
+    // Switch base map style cleanly without tearing down WebGL context or worker
+    useEffect(() => {
+      const map = mapRef.current;
+      if (!map || prevStyleUrlRef.current === styleUrl) return;
+      prevStyleUrlRef.current = styleUrl;
+
+      if (typeof map.setStyle === 'function') {
+        const handleStyleLoad = () => {
+          if (mapRef.current === map) {
+            registerMapOverlays(map);
+          }
+        };
+        map.once('style.load', handleStyleLoad);
+        map.setStyle(styleUrl);
+      }
+    }, [styleUrl, registerMapOverlays]);
 
     // Dynamically update venue pins and ease camera when selectedVenueId changes
     useEffect(() => {
