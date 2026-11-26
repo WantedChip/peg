@@ -55,7 +55,10 @@ export const COMING_SOON_SOURCE_ID = 'coming-soon-source';
  */
 export const GREY_MASK_LAYER_ID = 'grey-mask-fill';
 export const ZONE_FILL_LAYER_ID = 'zone-fill';
+export const ZONE_BORDER_CASING_LAYER_ID = 'zone-borders-casing';
 export const ZONE_BORDERS_LAYER_ID = 'zone-borders';
+export const ZONE_ACTIVE_FILL_LAYER_ID = 'zone-active-fill';
+export const ZONE_ACTIVE_BORDER_LAYER_ID = 'zone-active-border';
 export const ZONE_LABELS_LAYER_ID = 'zone-labels';
 export const COMING_SOON_LAYER_ID = 'coming-soon-markers';
 
@@ -63,11 +66,29 @@ export const COMING_SOON_LAYER_ID = 'coming-soon-markers';
  * Visual styling constants
  */
 export const GREY_MASK_OPACITY = 0.3;
-export const ZONE_FILL_OPACITY = 0.06;
+export const ZONE_FILL_OPACITY = 0.05;
 export const ZONE_BORDER_COLOR = '#d7ff58';
+export const ZONE_BORDER_CASING_COLOR = 'rgba(215, 255, 88, 0.16)';
 export const ZONE_FILL_COLOR = '#d7ff58';
+export const ZONE_ACTIVE_FILL_OPACITY = 0.12;
 export const ZONE_LABEL_COLOR = '#fbfaf4';
 export const COMING_SOON_COLOR = '#9ba092';
+
+/**
+ * Searched Area Boundary GeoJSON source & layer IDs (Google-Maps-style outline)
+ */
+export const SEARCHED_AREA_SOURCE_ID = 'searched-area-source';
+export const SEARCHED_AREA_FILL_LAYER_ID = 'searched-area-fill';
+export const SEARCHED_AREA_CASING_LAYER_ID = 'searched-area-casing';
+export const SEARCHED_AREA_BORDER_LAYER_ID = 'searched-area-border';
+
+/**
+ * Venue Pins GeoJSON source & layer IDs
+ */
+export const VENUE_PINS_SOURCE_ID = 'venue-pins-source';
+export const VENUE_PINS_SELECTED_RING_LAYER_ID = 'venue-pins-selected-ring';
+export const VENUE_PINS_CIRCLE_LAYER_ID = 'venue-pins-circle';
+export const VENUE_PINS_LABEL_LAYER_ID = 'venue-pins-label';
 
 /**
  * Hop Route & Stops GeoJSON source IDs

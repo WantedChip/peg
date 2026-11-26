@@ -392,6 +392,12 @@ export const AppShell: React.FC<AppShellProps> = ({
         {showMap && (
           <MapView
             styleUrl={mapStyleUrl}
+            venues={venues}
+            selectedVenueId={effectiveSelectedVenueId}
+            activeZoneId={activeZoneId}
+            onVenueClick={handleSelectVenue}
+            referenceDate={referenceDate}
+            dryDays={dryDays}
             hopStops={activeTab === 'hop' || hopStops.length > 0 ? hopStops : undefined}
             onStopClick={(_idx, venueId) => {
               if (venueId) {

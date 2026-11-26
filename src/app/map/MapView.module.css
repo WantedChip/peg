@@ -132,7 +132,7 @@
 /* Toast notification banner displayed when tapping outside live zones */
 .toast {
   position: absolute;
-  top: calc(var(--safe-area-top, 0px) + 16px);
+  top: calc(var(--safe-area-top, 0px) + 72px);
   left: 50%;
   transform: translateX(-50%);
   z-index: var(--app-z-toast, 100);
@@ -163,7 +163,10 @@
 }
 
 .toastIcon {
-  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--coral, #ff7659);
   line-height: 1;
   flex-shrink: 0;
 }
@@ -264,4 +267,130 @@
 
 :global(.maplibregl-ctrl-attrib-button) {
   display: none !important;
+}
+
+/* Floating zoom and reset view controls above attribution bar */
+.mapControls {
+  position: absolute;
+  right: 8px;
+  bottom: calc(var(--safe-area-bottom, 0px) + 42px);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  background-color: var(--app-surface-overlay, rgba(13, 15, 12, 0.88));
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
+  border-radius: var(--app-radius-md, 12px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.controlButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--app-radius-sm, 6px);
+  background: transparent;
+  color: var(--app-text, #fbfaf4);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.controlButton:hover {
+  background-color: var(--app-chip-hover-bg, rgba(251, 250, 244, 0.12));
+  color: var(--acid, #d7ff58);
+}
+
+.controlButton:focus-visible {
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 2px;
+}
+
+/* Venue pin hover tooltip card */
+.venueTooltip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 14px));
+  z-index: 12;
+  pointer-events: none;
+  min-width: 190px;
+  max-width: 260px;
+  padding: 8px 11px;
+  background-color: var(--app-surface-overlay, rgba(13, 15, 12, 0.94));
+  border: 1px solid var(--app-border-strong, rgba(251, 250, 244, 0.2));
+  border-radius: var(--app-radius-md, 12px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tooltipHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.tooltipName {
+  font-family: var(--sans, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-text, #fbfaf4);
+  line-height: 1.25;
+}
+
+.tooltipZone {
+  font-family: var(--mono, monospace);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--app-text-muted, #9ba092);
+}
+
+.tooltipMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.tooltipStatus {
+  font-family: var(--mono, monospace);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: var(--app-radius-full, 9999px);
+}
+
+.tooltipStatusOpen {
+  background-color: var(--app-badge-open-bg, rgba(167, 213, 41, 0.18));
+  color: var(--app-badge-open-text, #b9ea3c);
+}
+
+.tooltipStatusClosed {
+  background-color: var(--app-badge-closed-bg, rgba(119, 121, 111, 0.18));
+  color: var(--app-badge-closed-text, #9da095);
+}
+
+.tooltipCost {
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  color: var(--app-text-muted, #9ba092);
+  white-space: nowrap;
+}
+
+@media (max-width: 639.98px) {
+  .mapControls {
+    top: calc(var(--safe-area-top, 0px) + 64px);
+    right: 12px;
+    bottom: auto;
+  }
 }

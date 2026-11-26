@@ -500,11 +500,11 @@ describe('Stage S0 Pipeline — Unit & Integration Test Suite', () => {
       };
 
       let fetchCallCount = 0;
-      const mockFetch = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+      const mockFetch = vi.fn().mockImplementation((_url: string, init?: RequestInit) => {
         fetchCallCount++;
         const body = (init?.body as string) || '';
-        // If Bandra coords are in body
-        if (body.includes('19.043')) {
+        // Bandra bbox minLat is ~19.04 vs Lower Parel ~18.98
+        if (body.includes('19.04')) {
           return Promise.resolve({
             ok: true,
             status: 200,

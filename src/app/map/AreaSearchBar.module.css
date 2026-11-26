@@ -1,0 +1,276 @@
+/**
+ * src/app/map/AreaSearchBar.module.css
+ * Floating Google-Maps-style area/town/city boundary search bar.
+ */
+
+.wrapper {
+  position: absolute;
+  top: calc(var(--safe-area-top, 0px) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: min(400px, calc(100% - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.searchBar {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch-min, 44px);
+  padding: 0 8px 0 12px;
+  background-color: var(--app-surface-overlay, rgba(13, 15, 12, 0.9));
+  border: 1px solid var(--app-border-strong, rgba(251, 250, 244, 0.2));
+  border-radius: var(--app-radius-full, 9999px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.searchBar:focus-within {
+  border-color: var(--acid, #d7ff58);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.52);
+}
+
+.searchIcon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--app-text-muted, #9ba092);
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+  border: none;
+  background: transparent;
+  color: var(--app-text, #fbfaf4);
+  font-family: var(--sans, sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--app-text-muted, #9ba092);
+}
+
+.input:focus-visible {
+  outline: none;
+}
+
+.spinner {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  border: 2px solid var(--app-border, rgba(251, 250, 244, 0.15));
+  border-top-color: var(--acid, #d7ff58);
+  border-radius: 50%;
+  animation: areaSpin 0.7s linear infinite;
+}
+
+@keyframes areaSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.clearButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: var(--app-radius-full, 9999px);
+  background: transparent;
+  color: var(--app-text-muted, #9ba092);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.clearButton:hover {
+  color: var(--app-text, #fbfaf4);
+  background-color: var(--app-chip-bg, rgba(251, 250, 244, 0.08));
+}
+
+.clearButton:focus-visible {
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 2px;
+}
+
+.dropdown {
+  pointer-events: auto;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+  background-color: var(--app-surface-overlay, rgba(13, 15, 12, 0.94));
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.14));
+  border-radius: var(--app-radius-md, 12px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--app-radius-sm, 6px);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.option:hover,
+.optionActive {
+  background-color: var(--app-chip-hover-bg, rgba(251, 250, 244, 0.1));
+}
+
+.optionMain {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.optionName {
+  font-family: var(--sans, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-text, #fbfaf4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.optionSub {
+  font-family: var(--sans, sans-serif);
+  font-size: 11px;
+  color: var(--app-text-muted, #9ba092);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.optionBadge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: var(--app-radius-full, 9999px);
+  font-family: var(--mono, monospace);
+  font-size: 10px;
+  font-weight: 500;
+  background-color: var(--app-chip-bg, rgba(251, 250, 244, 0.08));
+  color: var(--app-text-muted, #9ba092);
+  border: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.1));
+}
+
+.optionBadgeLive {
+  background-color: var(--app-badge-verified-bg, rgba(215, 255, 88, 0.15));
+  color: var(--app-badge-verified-text, #d7ff58);
+  border-color: var(--app-badge-verified-border, rgba(215, 255, 88, 0.35));
+}
+
+.emptyOption {
+  padding: 10px 12px;
+  font-family: var(--sans, sans-serif);
+  font-size: 12px;
+  color: var(--app-text-muted, #9ba092);
+  text-align: center;
+}
+
+.statusPill {
+  pointer-events: auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 5px 10px 5px 12px;
+  border-radius: var(--app-radius-full, 9999px);
+  background-color: var(--app-surface-overlay, rgba(13, 15, 12, 0.92));
+  border: 1px solid var(--app-border, rgba(251, 250, 244, 0.14));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  font-family: var(--sans, sans-serif);
+  font-size: 12px;
+  color: var(--app-text, #fbfaf4);
+}
+
+.statusPillLive {
+  border-color: var(--app-badge-verified-border, rgba(215, 255, 88, 0.4));
+}
+
+.statusPillOutside {
+  border-color: rgba(255, 118, 89, 0.45);
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-color: var(--coral, #ff7659);
+}
+
+.statusPillLive .statusDot {
+  background-color: var(--acid, #d7ff58);
+}
+
+.statusText {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statusClearBtn {
+  flex-shrink: 0;
+  border: none;
+  background: var(--app-chip-bg, rgba(251, 250, 244, 0.08));
+  color: var(--app-text, #fbfaf4);
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--app-radius-full, 9999px);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.statusClearBtn:hover {
+  background-color: var(--coral, #ff7659);
+  color: var(--ink, #11140f);
+}
+
+.statusClearBtn:focus-visible {
+  outline: var(--app-focus-ring, 3px solid var(--acid));
+  outline-offset: 2px;
+}
+
+/* On mobile (<640px), leave room on the right for the floating ThemeToggle */
+@media (max-width: 639.98px) {
+  .wrapper {
+    left: 12px;
+    transform: none;
+    width: calc(100% - 76px);
+  }
+
+  .statusPill {
+    align-self: flex-start;
+  }
+}

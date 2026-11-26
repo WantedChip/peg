@@ -9,6 +9,8 @@ import React, {
 import { Map, setWorkerUrl, type LngLatBoundsLike } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import type { Venue, DryDayItem } from '../../core/types';
+import type { AreaSearchResult } from '../api/geocoder';
 import {
   DEFAULT_CENTER,
   DEFAULT_ZOOM,
@@ -22,12 +24,19 @@ import {
 import { useMapResizeObserver } from './useMapResizeObserver';
 import {
   setupCoverageLayers,
+  updateActiveZoneHighlight,
+  setupSearchedAreaLayers,
+  setupVenuePinsLayers,
   setupHopRouteLayers,
   type HopStopLocation,
   type HopRouteLayersController,
+  type SearchedAreaLayersController,
+  type VenuePinsLayersController,
+  type VenueHoverInfo,
 } from './layers';
 import type { ZoneMatchResult } from './mask';
 import { useAppStore } from '../state/store';
+import { AreaSearchBar } from './AreaSearchBar';
 import styles from './MapView.module.css';
 
 if (typeof window !== 'undefined' && typeof setWorkerUrl === 'function' && maplibreWorkerUrl) {
@@ -44,12 +53,19 @@ export interface MapViewProps {
   maxBounds?: LngLatBoundsLike;
   interactive?: boolean;
   showCoverageLayers?: boolean;
+  showAreaSearch?: boolean;
   initialToastMessage?: string | null;
   toastTimeoutMs?: number;
   onMapReady?: (map: Map) => void;
   onMapError?: (error: Error) => void;
   onOutsideZoneClick?: (coords: [number, number]) => void;
   onZoneClick?: (zone: ZoneMatchResult) => void;
+  venues?: Venue[];
+  selectedVenueId?: string | null;
+  activeZoneId?: string | null;
+  onVenueClick?: (venue: Venue) => void;
+  referenceDate?: Date;
+  dryDays?: DryDayItem[];
   hopStops?: HopStopLocation[];
   showHopRoute?: boolean;
   onStopClick?: (stopIndex: number, venueId?: string) => void;
@@ -69,7 +85,8 @@ export interface MapViewRef {
 /**
  * MapView encapsulates the MapLibre GL JS map instance, flat Mercator projection,
  * camera constraints for Mumbai, OpenFreeMap vector styling, 16 MMR zone coverage layers,
- * inverted grey mask layer, coming soon markers, and outside-zone tap feedback toast.
+ * inverted grey mask layer, Google-Maps-style area search overlay, interactive venue pins,
+ * floating map controls, and outside-zone tap feedback toast.
  */
 export const MapView = forwardRef<MapViewRef, MapViewProps>(
   (
@@ -83,12 +100,19 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       maxBounds = DEFAULT_MAX_BOUNDS,
       interactive = true,
       showCoverageLayers = true,
+      showAreaSearch = true,
       initialToastMessage = null,
       toastTimeoutMs = TOAST_AUTO_DISMISS_MS,
       onMapReady,
       onMapError,
       onOutsideZoneClick,
       onZoneClick,
+      venues,
+      selectedVenueId = null,
+      activeZoneId: controlledActiveZoneId,
+      onVenueClick,
+      referenceDate,
+      dryDays,
       hopStops,
       showHopRoute = true,
       onStopClick,
@@ -100,11 +124,32 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     const containerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<Map | null>(null);
     const cleanupLayersRef = useRef<(() => void) | null>(null);
+    const searchedAreaLayersRef = useRef<SearchedAreaLayersController | null>(null);
+    const venuePinsLayersRef = useRef<VenuePinsLayersController | null>(null);
     const hopLayersRef = useRef<HopRouteLayersController | null>(null);
     const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+    const storeActiveZoneId = useAppStore((state) => state.activeZoneId);
     const setActiveZoneId = useAppStore((state) => state.setActiveZoneId);
+    const effectiveActiveZoneId =
+      controlledActiveZoneId !== undefined ? controlledActiveZoneId : storeActiveZoneId;
 
+    const [selectedArea, setSelectedArea] = useState<AreaSearchResult | null>(null);
+    const [hoveredVenue, setHoveredVenue] = useState<VenueHoverInfo | null>(null);
+    const [mapError, setMapError] = useState<string | null>(null);
+    const [toastMessage, setToastMessage] = useState<string | null>(initialToastMessage);
+
+    // Refs to keep map-init effect stable across prop updates
+    const venuesRef = useRef(venues);
+    venuesRef.current = venues;
+    const selectedVenueIdRef = useRef(selectedVenueId);
+    selectedVenueIdRef.current = selectedVenueId;
+    const activeZoneIdRef = useRef(effectiveActiveZoneId);
+    activeZoneIdRef.current = effectiveActiveZoneId;
+    const onVenueClickRef = useRef(onVenueClick);
+    onVenueClickRef.current = onVenueClick;
+    const selectedAreaRef = useRef(selectedArea);
+    selectedAreaRef.current = selectedArea;
     const hopStopsRef = useRef(hopStops);
     hopStopsRef.current = hopStops;
     const onStopClickRef = useRef(onStopClick);
@@ -112,8 +157,9 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     const showHopRouteRef = useRef(showHopRoute);
     showHopRouteRef.current = showHopRoute;
 
-    const [mapError, setMapError] = useState<string | null>(null);
-    const [toastMessage, setToastMessage] = useState<string | null>(initialToastMessage);
+    const prevSelectedVenueIdRef = useRef<string | null>(selectedVenueId);
+    const prevActiveZoneIdRef = useRef<string | null>(effectiveActiveZoneId);
+    const skipNextZoneFitRef = useRef<boolean>(false);
 
     const hideToast = useCallback(() => {
       if (toastTimerRef.current) {
@@ -206,9 +252,37 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
                 onZoneClick?.(zone);
               },
             });
+
+            if (activeZoneIdRef.current) {
+              updateActiveZoneHighlight(mapInstance, activeZoneIdRef.current, {
+                fitToZone: false,
+              });
+            }
           }
 
-          if (showHopRouteRef.current && hopStopsRef.current && hopStopsRef.current.length > 0 && mapInstance) {
+          if (mapInstance) {
+            searchedAreaLayersRef.current = setupSearchedAreaLayers(
+              mapInstance,
+              selectedAreaRef.current
+            );
+
+            if (venuesRef.current) {
+              venuePinsLayersRef.current = setupVenuePinsLayers(mapInstance, venuesRef.current, {
+                selectedVenueId: selectedVenueIdRef.current,
+                referenceDate,
+                dryDays,
+                onVenueClick: (venue) => onVenueClickRef.current?.(venue),
+                onVenueHover: (info) => setHoveredVenue(info),
+              });
+            }
+          }
+
+          if (
+            showHopRouteRef.current &&
+            hopStopsRef.current &&
+            hopStopsRef.current.length > 0 &&
+            mapInstance
+          ) {
             hopLayersRef.current = setupHopRouteLayers(mapInstance, hopStopsRef.current, {
               onStopClick: onStopClickRef.current,
             });
@@ -239,6 +313,14 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           hopLayersRef.current.cleanup();
           hopLayersRef.current = null;
         }
+        if (venuePinsLayersRef.current) {
+          venuePinsLayersRef.current.cleanup();
+          venuePinsLayersRef.current = null;
+        }
+        if (searchedAreaLayersRef.current) {
+          searchedAreaLayersRef.current.cleanup();
+          searchedAreaLayersRef.current = null;
+        }
         if (cleanupLayersRef.current) {
           cleanupLayersRef.current();
           cleanupLayersRef.current = null;
@@ -264,7 +346,73 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       showToast,
       hideToast,
       setActiveZoneId,
+      referenceDate,
+      dryDays,
     ]);
+
+    // Dynamically update venue pins and ease camera when selectedVenueId changes
+    useEffect(() => {
+      const map = mapRef.current;
+      if (!map) return;
+
+      if (venues) {
+        if (venuePinsLayersRef.current) {
+          venuePinsLayersRef.current.updateVenues(venues, selectedVenueId);
+        } else {
+          venuePinsLayersRef.current = setupVenuePinsLayers(map, venues, {
+            selectedVenueId,
+            referenceDate,
+            dryDays,
+            onVenueClick: (venue) => onVenueClickRef.current?.(venue),
+            onVenueHover: (info) => setHoveredVenue(info),
+          });
+        }
+      }
+
+      if (selectedVenueId && selectedVenueId !== prevSelectedVenueIdRef.current && venues) {
+        const target = venues.find((v) => v.id === selectedVenueId);
+        if (
+          target &&
+          typeof target.lat === 'number' &&
+          typeof target.lng === 'number' &&
+          Number.isFinite(target.lat) &&
+          Number.isFinite(target.lng)
+        ) {
+          try {
+            const bounds = typeof map.getBounds === 'function' ? map.getBounds() : null;
+            const currentZoom = typeof map.getZoom === 'function' ? map.getZoom() : DEFAULT_ZOOM;
+            const isInView = bounds ? bounds.contains([target.lng, target.lat]) : false;
+
+            if ((!isInView || currentZoom < 12) && typeof map.flyTo === 'function') {
+              map.flyTo({
+                center: [target.lng, target.lat],
+                zoom: Math.max(currentZoom, 13.5),
+                duration: 750,
+              });
+            }
+          } catch {
+            // Ignore in mock environments
+          }
+        }
+      }
+      prevSelectedVenueIdRef.current = selectedVenueId;
+    }, [venues, selectedVenueId, referenceDate, dryDays]);
+
+    // Highlight active zone and smoothly fit bounds when activeZoneId changes
+    useEffect(() => {
+      const map = mapRef.current;
+      if (!map || !showCoverageLayers) return;
+
+      const zoneChanged = effectiveActiveZoneId !== prevActiveZoneIdRef.current;
+      prevActiveZoneIdRef.current = effectiveActiveZoneId;
+
+      const shouldFit = zoneChanged && Boolean(effectiveActiveZoneId) && !skipNextZoneFitRef.current;
+      skipNextZoneFitRef.current = false;
+
+      updateActiveZoneHighlight(map, effectiveActiveZoneId, {
+        fitToZone: shouldFit,
+      });
+    }, [effectiveActiveZoneId, showCoverageLayers]);
 
     // Dynamically update hop route lines and pins when hopStops change
     useEffect(() => {
@@ -284,6 +432,73 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       }
     }, [hopStops, showHopRoute, onStopClick]);
 
+    const handleSelectArea = useCallback(
+      (area: AreaSearchResult) => {
+        setSelectedArea(area);
+        hideToast();
+        searchedAreaLayersRef.current?.updateArea(area);
+
+        const map = mapRef.current;
+        if (map && typeof map.fitBounds === 'function') {
+          try {
+            map.fitBounds(
+              [
+                [area.bbox[0], area.bbox[1]],
+                [area.bbox[2], area.bbox[3]],
+              ],
+              { padding: 70, maxZoom: 14, duration: 900 }
+            );
+          } catch {
+            // Ignore in mock environments
+          }
+        }
+
+        if (area.isLiveZone && area.zoneId) {
+          skipNextZoneFitRef.current = true;
+          setActiveZoneId(area.zoneId);
+        }
+      },
+      [hideToast, setActiveZoneId]
+    );
+
+    const handleClearArea = useCallback(() => {
+      setSelectedArea((prev) => {
+        if (prev?.isLiveZone && prev.zoneId && effectiveActiveZoneId === prev.zoneId) {
+          setActiveZoneId(null);
+        }
+        return null;
+      });
+      searchedAreaLayersRef.current?.updateArea(null);
+    }, [effectiveActiveZoneId, setActiveZoneId]);
+
+    const handleZoomIn = useCallback(() => {
+      try {
+        mapRef.current?.zoomIn?.({ duration: 250 });
+      } catch {
+        // Ignore in mock environments
+      }
+    }, []);
+
+    const handleZoomOut = useCallback(() => {
+      try {
+        mapRef.current?.zoomOut?.({ duration: 250 });
+      } catch {
+        // Ignore in mock environments
+      }
+    }, []);
+
+    const handleResetView = useCallback(() => {
+      try {
+        mapRef.current?.flyTo?.({
+          center,
+          zoom,
+          duration: 700,
+        });
+      } catch {
+        // Ignore in mock environments
+      }
+    }, [center, zoom]);
+
     return (
       <div
         className={`${styles.mapContainer} ${className}`.trim()}
@@ -299,6 +514,49 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           aria-label="Map Canvas"
         />
 
+        {/* Google-Maps-style area, town, and city boundary search bar */}
+        {showAreaSearch && (
+          <AreaSearchBar
+            selectedArea={selectedArea}
+            onSelectArea={handleSelectArea}
+            onClearArea={handleClearArea}
+          />
+        )}
+
+        {/* Venue pin hover tooltip card */}
+        {hoveredVenue && (
+          <div
+            className={styles.venueTooltip}
+            style={{
+              left: `${hoveredVenue.x}px`,
+              top: `${hoveredVenue.y}px`,
+            }}
+            data-testid="venue-pin-tooltip"
+            role="tooltip"
+          >
+            <div className={styles.tooltipHeader}>
+              <span className={styles.tooltipName}>{hoveredVenue.venue.name}</span>
+              <span className={styles.tooltipZone}>{hoveredVenue.zoneName}</span>
+            </div>
+            <div className={styles.tooltipMeta}>
+              <span
+                className={`${styles.tooltipStatus} ${
+                  hoveredVenue.isOpen && !hoveredVenue.isDryDay
+                    ? styles.tooltipStatusOpen
+                    : styles.tooltipStatusClosed
+                }`}
+              >
+                {hoveredVenue.statusLabel}
+              </span>
+              {hoveredVenue.venue.cost_for_two_inr !== null && (
+                <span className={styles.tooltipCost}>
+                  ₹{hoveredVenue.venue.cost_for_two_inr.toLocaleString('en-IN')} for two
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Outside-zone "Not covered yet" notification toast */}
         {toastMessage && (
           <div
@@ -309,7 +567,19 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           >
             <div className={styles.toastContent}>
               <span className={styles.toastIcon} aria-hidden="true">
-                📍
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  width="18"
+                  height="18"
+                >
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
               </span>
               <div className={styles.toastText}>
                 <p className={styles.toastTitle}>Not covered yet</p>
@@ -334,6 +604,87 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
             <p className={styles.errorMessage}>{mapError}</p>
           </div>
         )}
+
+        {/* Minimal floating map zoom & reset controls */}
+        <div
+          className={styles.mapControls}
+          role="group"
+          aria-label="Map zoom and view controls"
+          data-testid="map-controls"
+        >
+          <button
+            type="button"
+            className={styles.controlButton}
+            onClick={handleZoomIn}
+            aria-label="Zoom in"
+            title="Zoom in"
+            data-testid="map-zoom-in"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              width="16"
+              height="16"
+              aria-hidden="true"
+            >
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className={styles.controlButton}
+            onClick={handleZoomOut}
+            aria-label="Zoom out"
+            title="Zoom out"
+            data-testid="map-zoom-out"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              width="16"
+              height="16"
+              aria-hidden="true"
+            >
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className={styles.controlButton}
+            onClick={handleResetView}
+            aria-label="Reset Mumbai view"
+            title="Reset Mumbai view"
+            data-testid="map-reset-view"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              width="16"
+              height="16"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="7" />
+              <circle cx="12" cy="12" r="2" />
+              <line x1="12" y1="2" x2="12" y2="5" />
+              <line x1="12" y1="19" x2="12" y2="22" />
+              <line x1="2" y1="12" x2="5" y2="12" />
+              <line x1="19" y1="12" x2="22" y2="12" />
+            </svg>
+          </button>
+        </div>
 
         {/* Permanently visible map attribution for OpenFreeMap, OpenStreetMap contributors & MapLibre */}
         <div

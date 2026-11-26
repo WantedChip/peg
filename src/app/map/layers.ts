@@ -1,21 +1,38 @@
-import type { Map, MapMouseEvent } from 'maplibre-gl';
-import type { FeatureCollection, Polygon } from 'geojson';
+import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
+import type { FeatureCollection, Polygon, MultiPolygon } from 'geojson';
 import rawZonesData from './zones.geojson';
+import type { Venue, DryDayItem } from '../../core/types';
+import { MOCK_ZONES } from '../../../fixtures';
+import { getTimingStatus, isDryDay } from '../ui/timingUtils';
+import { computeGeometryBbox, type AreaSearchResult } from '../api/geocoder';
 import {
   COVERAGE_MASK_SOURCE_ID,
   ZONES_SOURCE_ID,
   COMING_SOON_SOURCE_ID,
   GREY_MASK_LAYER_ID,
   ZONE_FILL_LAYER_ID,
+  ZONE_BORDER_CASING_LAYER_ID,
   ZONE_BORDERS_LAYER_ID,
+  ZONE_ACTIVE_FILL_LAYER_ID,
+  ZONE_ACTIVE_BORDER_LAYER_ID,
   ZONE_LABELS_LAYER_ID,
   COMING_SOON_LAYER_ID,
   GREY_MASK_OPACITY,
   ZONE_FILL_OPACITY,
   ZONE_BORDER_COLOR,
+  ZONE_BORDER_CASING_COLOR,
   ZONE_FILL_COLOR,
+  ZONE_ACTIVE_FILL_OPACITY,
   ZONE_LABEL_COLOR,
   COMING_SOON_COLOR,
+  SEARCHED_AREA_SOURCE_ID,
+  SEARCHED_AREA_FILL_LAYER_ID,
+  SEARCHED_AREA_CASING_LAYER_ID,
+  SEARCHED_AREA_BORDER_LAYER_ID,
+  VENUE_PINS_SOURCE_ID,
+  VENUE_PINS_SELECTED_RING_LAYER_ID,
+  VENUE_PINS_CIRCLE_LAYER_ID,
+  VENUE_PINS_LABEL_LAYER_ID,
   HOP_ROUTE_SOURCE_ID,
   HOP_STOPS_SOURCE_ID,
   HOP_ROUTE_CASING_LAYER_ID,
@@ -49,7 +66,7 @@ export interface CoverageLayersOptions {
  * onto an active MapLibre GL instance.
  */
 export function setupCoverageLayers(
-  map: Map,
+  map: MapLibreMap,
   options: CoverageLayersOptions = {}
 ): () => void {
   try {
@@ -83,7 +100,7 @@ export function setupCoverageLayers(
     });
   }
 
-  // 2. 16 Live Zones Source, Subtle Fill, Outline Borders, and Labels
+  // 2. 16 Live Zones Source, Subtle Fill, Refined Casing + Dashed Outline Borders, Active Highlight, and Labels
   if (!map.getSource(ZONES_SOURCE_ID)) {
     map.addSource(ZONES_SOURCE_ID, {
       type: 'geojson',
@@ -103,11 +120,54 @@ export function setupCoverageLayers(
     });
   }
 
+  if (!map.getLayer(ZONE_ACTIVE_FILL_LAYER_ID)) {
+    map.addLayer({
+      id: ZONE_ACTIVE_FILL_LAYER_ID,
+      type: 'fill',
+      source: ZONES_SOURCE_ID,
+      filter: ['==', ['get', 'id'], ''],
+      paint: {
+        'fill-color': ZONE_FILL_COLOR,
+        'fill-opacity': ZONE_ACTIVE_FILL_OPACITY,
+      },
+    });
+  }
+
+  if (!map.getLayer(ZONE_BORDER_CASING_LAYER_ID)) {
+    map.addLayer({
+      id: ZONE_BORDER_CASING_LAYER_ID,
+      type: 'line',
+      source: ZONES_SOURCE_ID,
+      layout: {
+        'line-cap': 'round',
+        'line-join': 'round',
+      },
+      paint: {
+        'line-color': ZONE_BORDER_CASING_COLOR,
+        'line-width': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          8,
+          2.5,
+          12,
+          4,
+          16,
+          6,
+        ],
+      },
+    });
+  }
+
   if (!map.getLayer(ZONE_BORDERS_LAYER_ID)) {
     map.addLayer({
       id: ZONE_BORDERS_LAYER_ID,
       type: 'line',
       source: ZONES_SOURCE_ID,
+      layout: {
+        'line-cap': 'round',
+        'line-join': 'round',
+      },
       paint: {
         'line-color': ZONE_BORDER_COLOR,
         'line-width': [
@@ -117,11 +177,40 @@ export function setupCoverageLayers(
           8,
           1,
           12,
-          1.5,
+          1.4,
           16,
-          2.5,
+          2.2,
         ],
-        'line-opacity': 0.8,
+        'line-opacity': 0.65,
+        'line-dasharray': [3, 2],
+      },
+    });
+  }
+
+  if (!map.getLayer(ZONE_ACTIVE_BORDER_LAYER_ID)) {
+    map.addLayer({
+      id: ZONE_ACTIVE_BORDER_LAYER_ID,
+      type: 'line',
+      source: ZONES_SOURCE_ID,
+      filter: ['==', ['get', 'id'], ''],
+      layout: {
+        'line-cap': 'round',
+        'line-join': 'round',
+      },
+      paint: {
+        'line-color': ZONE_BORDER_COLOR,
+        'line-width': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          8,
+          1.8,
+          12,
+          2.4,
+          16,
+          3.2,
+        ],
+        'line-opacity': 0.95,
       },
     });
   }
@@ -207,6 +296,24 @@ export function setupCoverageLayers(
 
   // 5. Global click handler detecting taps inside vs. outside live coverage
   const onMapClick = (e: MapMouseEvent) => {
+    // Yield to venue pin clicks when a pin sits directly under the pointer
+    try {
+      if (
+        typeof map.queryRenderedFeatures === 'function' &&
+        map.getLayer(VENUE_PINS_CIRCLE_LAYER_ID) &&
+        e.point
+      ) {
+        const pinHits = map.queryRenderedFeatures(e.point, {
+          layers: [VENUE_PINS_CIRCLE_LAYER_ID],
+        });
+        if (pinHits && pinHits.length > 0) {
+          return;
+        }
+      }
+    } catch {
+      // Ignore if layer not mounted
+    }
+
     const coords: [number, number] = [e.lngLat.lng, e.lngLat.lat];
     const match = findZoneAtPoint(coords, zonesData);
 
@@ -228,6 +335,522 @@ export function setupCoverageLayers(
     } catch {
       // Clean up silently if map is already destroyed
     }
+  };
+}
+
+/**
+ * Highlights the active zone polygon and optionally fits camera bounds to it.
+ */
+export function updateActiveZoneHighlight(
+  map: MapLibreMap,
+  activeZoneId: string | null,
+  options: { fitToZone?: boolean; zones?: FeatureCollection<Polygon | MultiPolygon> } = {}
+): void {
+  const filterExpr: ['==', ['get', string], string] = ['==', ['get', 'id'], activeZoneId || ''];
+  try {
+    if (typeof map.setFilter === 'function') {
+      if (map.getLayer(ZONE_ACTIVE_FILL_LAYER_ID)) {
+        map.setFilter(ZONE_ACTIVE_FILL_LAYER_ID, filterExpr);
+      }
+      if (map.getLayer(ZONE_ACTIVE_BORDER_LAYER_ID)) {
+        map.setFilter(ZONE_ACTIVE_BORDER_LAYER_ID, filterExpr);
+      }
+    }
+  } catch {
+    // Ignore non-fatal style race
+  }
+
+  if (options.fitToZone && activeZoneId) {
+    const zonesCollection = (options.zones || rawZonesData) as FeatureCollection<
+      Polygon | MultiPolygon
+    >;
+    const feature = zonesCollection.features.find(
+      (f) => String(f.properties?.id || f.id || '') === activeZoneId
+    );
+    if (feature?.geometry && typeof map.fitBounds === 'function') {
+      const [minLng, minLat, maxLng, maxLat] = computeGeometryBbox(feature.geometry);
+      try {
+        map.fitBounds(
+          [
+            [minLng, minLat],
+            [maxLng, maxLat],
+          ],
+          { padding: 64, maxZoom: 14, duration: 750 }
+        );
+      } catch {
+        // Ignore in mock environments
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Google-Maps-Style Searched Area Boundary Overlay
+// ---------------------------------------------------------------------------
+
+export interface SearchedAreaLayersController {
+  updateArea: (area: AreaSearchResult | null) => void;
+  cleanup: () => void;
+}
+
+/**
+ * Creates a GeoJSON FeatureCollection for the currently searched area boundary.
+ */
+export function createSearchedAreaGeoJson(area: AreaSearchResult | null): FeatureCollection {
+  if (!area) {
+    return {
+      type: 'FeatureCollection',
+      features: [],
+    };
+  }
+
+  return {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        id: area.id,
+        geometry: area.geometry,
+        properties: {
+          id: area.id,
+          name: area.name,
+          isLiveZone: area.isLiveZone,
+          zoneId: area.zoneId ?? '',
+        },
+      },
+    ],
+  };
+}
+
+/**
+ * Registers Google-Maps-style boundary highlight layers for searched areas/towns/cities.
+ */
+export function setupSearchedAreaLayers(
+  map: MapLibreMap,
+  initialArea: AreaSearchResult | null = null
+): SearchedAreaLayersController {
+  const ensureLayers = (area: AreaSearchResult | null) => {
+    try {
+      if (typeof map.isStyleLoaded === 'function' && !map.isStyleLoaded()) {
+        const onStyleData = () => {
+          if (map.isStyleLoaded()) {
+            map.off('styledata', onStyleData);
+            ensureLayers(area);
+          }
+        };
+        map.on('styledata', onStyleData);
+        return;
+      }
+    } catch {
+      // Ignore in mock/non-DOM environments
+    }
+
+    try {
+      const geojson = createSearchedAreaGeoJson(area);
+      const existingSource = map.getSource(SEARCHED_AREA_SOURCE_ID) as
+        | { setData: (data: unknown) => void }
+        | undefined;
+      if (existingSource && typeof existingSource.setData === 'function') {
+        existingSource.setData(geojson);
+      } else if (!map.getSource(SEARCHED_AREA_SOURCE_ID)) {
+        map.addSource(SEARCHED_AREA_SOURCE_ID, {
+          type: 'geojson',
+          data: geojson,
+        });
+      }
+
+      if (!map.getLayer(SEARCHED_AREA_FILL_LAYER_ID) && map.getSource(SEARCHED_AREA_SOURCE_ID)) {
+        map.addLayer({
+          id: SEARCHED_AREA_FILL_LAYER_ID,
+          type: 'fill',
+          source: SEARCHED_AREA_SOURCE_ID,
+          paint: {
+            'fill-color': 'rgba(255, 118, 89, 0.09)',
+            'fill-opacity': 1,
+          },
+        });
+      }
+
+      if (!map.getLayer(SEARCHED_AREA_CASING_LAYER_ID) && map.getSource(SEARCHED_AREA_SOURCE_ID)) {
+        map.addLayer({
+          id: SEARCHED_AREA_CASING_LAYER_ID,
+          type: 'line',
+          source: SEARCHED_AREA_SOURCE_ID,
+          layout: {
+            'line-cap': 'round',
+            'line-join': 'round',
+          },
+          paint: {
+            'line-color': 'rgba(255, 118, 89, 0.28)',
+            'line-width': 6,
+          },
+        });
+      }
+
+      if (!map.getLayer(SEARCHED_AREA_BORDER_LAYER_ID) && map.getSource(SEARCHED_AREA_SOURCE_ID)) {
+        map.addLayer({
+          id: SEARCHED_AREA_BORDER_LAYER_ID,
+          type: 'line',
+          source: SEARCHED_AREA_SOURCE_ID,
+          layout: {
+            'line-cap': 'round',
+            'line-join': 'round',
+          },
+          paint: {
+            'line-color': '#ff7659',
+            'line-width': 2.5,
+            'line-dasharray': [4, 2],
+            'line-opacity': 0.95,
+          },
+        });
+      }
+    } catch {
+      // Ignore non-fatal style races
+    }
+  };
+
+  ensureLayers(initialArea);
+
+  const cleanup = () => {
+    try {
+      if (map.getLayer(SEARCHED_AREA_BORDER_LAYER_ID)) {
+        map.removeLayer(SEARCHED_AREA_BORDER_LAYER_ID);
+      }
+      if (map.getLayer(SEARCHED_AREA_CASING_LAYER_ID)) {
+        map.removeLayer(SEARCHED_AREA_CASING_LAYER_ID);
+      }
+      if (map.getLayer(SEARCHED_AREA_FILL_LAYER_ID)) {
+        map.removeLayer(SEARCHED_AREA_FILL_LAYER_ID);
+      }
+      if (map.getSource(SEARCHED_AREA_SOURCE_ID)) {
+        map.removeSource(SEARCHED_AREA_SOURCE_ID);
+      }
+    } catch {
+      // Ignore during teardown
+    }
+  };
+
+  return {
+    updateArea: (area: AreaSearchResult | null) => ensureLayers(area),
+    cleanup,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Interactive Venue Pins Layers
+// ---------------------------------------------------------------------------
+
+export interface VenueHoverInfo {
+  venue: Venue;
+  zoneName: string;
+  statusLabel: string;
+  isOpen: boolean;
+  isDryDay: boolean;
+  x: number;
+  y: number;
+}
+
+export interface SetupVenuePinsOptions {
+  selectedVenueId?: string | null;
+  referenceDate?: Date;
+  dryDays?: DryDayItem[];
+  onVenueClick?: (venue: Venue) => void;
+  onVenueHover?: (hoverInfo: VenueHoverInfo | null) => void;
+}
+
+export interface VenuePinsLayersController {
+  updateVenues: (venues: Venue[], selectedVenueId?: string | null) => void;
+  cleanup: () => void;
+}
+
+function resolveZoneDisplayName(zoneId: string): string {
+  const match = MOCK_ZONES.find((z) => z.id === zoneId);
+  if (match) return match.name;
+  return zoneId.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/**
+ * Creates a GeoJSON FeatureCollection of venue Point features with status & selection metadata.
+ */
+export function createVenuePinsGeoJson(
+  venues: Venue[],
+  selectedVenueId?: string | null,
+  referenceDate?: Date,
+  dryDays?: DryDayItem[]
+): FeatureCollection {
+  const isDryActive = isDryDay(referenceDate ?? new Date(), dryDays);
+
+  const features = venues
+    .filter(
+      (v) =>
+        typeof v.lat === 'number' &&
+        typeof v.lng === 'number' &&
+        Number.isFinite(v.lat) &&
+        Number.isFinite(v.lng) &&
+        v.lat >= -90 &&
+        v.lat <= 90 &&
+        v.lng >= -180 &&
+        v.lng <= 180
+    )
+    .map((venue) => {
+      const timing = getTimingStatus(venue.hours, referenceDate, 60, isDryActive);
+      const hasHappyHour = Boolean(venue.happy_hours && venue.happy_hours.length > 0);
+      const pinState =
+        timing.isOpen || (hasHappyHour && timing.status === 'unknown')
+          ? 'open'
+          : timing.status === 'closed' || timing.isDryDay
+            ? 'closed'
+            : 'unknown';
+
+      return {
+        type: 'Feature' as const,
+        id: venue.id,
+        geometry: {
+          type: 'Point' as const,
+          coordinates: [venue.lng, venue.lat],
+        },
+        properties: {
+          id: venue.id,
+          name: venue.name,
+          zoneId: venue.zone_id,
+          zoneName: resolveZoneDisplayName(venue.zone_id),
+          type: venue.type,
+          costForTwoInr: venue.cost_for_two_inr ?? null,
+          isSelected: venue.id === selectedVenueId,
+          pinState,
+          statusLabel: timing.label,
+          isOpen: timing.isOpen,
+          isDryDay: Boolean(timing.isDryDay),
+        },
+      };
+    });
+
+  return {
+    type: 'FeatureCollection',
+    features,
+  };
+}
+
+/**
+ * Registers interactive venue pin layers (circle markers, selected coral halo, zoom-gated labels)
+ * and click/hover listeners onto an active MapLibre GL instance.
+ */
+export function setupVenuePinsLayers(
+  map: MapLibreMap,
+  initialVenues: Venue[] = [],
+  options: SetupVenuePinsOptions = {}
+): VenuePinsLayersController {
+  let venuesById = new globalThis.Map<string, Venue>(initialVenues.map((v) => [v.id, v]));
+  let currentVenues = [...initialVenues];
+  let currentSelectedId = options.selectedVenueId ?? null;
+  const onVenueClickRef = { current: options.onVenueClick };
+  const onVenueHoverRef = { current: options.onVenueHover };
+
+  const ensureLayers = (venues: Venue[], selectedVenueId: string | null = currentSelectedId) => {
+    currentVenues = [...venues];
+    currentSelectedId = selectedVenueId;
+    venuesById = new globalThis.Map(venues.map((v) => [v.id, v]));
+
+    try {
+      if (typeof map.isStyleLoaded === 'function' && !map.isStyleLoaded()) {
+        const onStyleData = () => {
+          if (map.isStyleLoaded()) {
+            map.off('styledata', onStyleData);
+            ensureLayers(venues, selectedVenueId);
+          }
+        };
+        map.on('styledata', onStyleData);
+        return;
+      }
+    } catch {
+      // Ignore in mock/non-DOM environments
+    }
+
+    try {
+      const pinsData = createVenuePinsGeoJson(
+        venues,
+        selectedVenueId,
+        options.referenceDate,
+        options.dryDays
+      );
+
+      const existingSource = map.getSource(VENUE_PINS_SOURCE_ID) as
+        | { setData: (data: unknown) => void }
+        | undefined;
+      if (existingSource && typeof existingSource.setData === 'function') {
+        existingSource.setData(pinsData);
+      } else if (!map.getSource(VENUE_PINS_SOURCE_ID)) {
+        map.addSource(VENUE_PINS_SOURCE_ID, {
+          type: 'geojson',
+          data: pinsData,
+        });
+      }
+
+      if (
+        !map.getLayer(VENUE_PINS_SELECTED_RING_LAYER_ID) &&
+        map.getSource(VENUE_PINS_SOURCE_ID)
+      ) {
+        map.addLayer({
+          id: VENUE_PINS_SELECTED_RING_LAYER_ID,
+          type: 'circle',
+          source: VENUE_PINS_SOURCE_ID,
+          filter: ['==', ['get', 'isSelected'], true],
+          paint: {
+            'circle-radius': 14,
+            'circle-color': 'rgba(255, 118, 89, 0.26)',
+            'circle-stroke-width': 2,
+            'circle-stroke-color': '#ff7659',
+          },
+        });
+      }
+
+      if (!map.getLayer(VENUE_PINS_CIRCLE_LAYER_ID) && map.getSource(VENUE_PINS_SOURCE_ID)) {
+        map.addLayer({
+          id: VENUE_PINS_CIRCLE_LAYER_ID,
+          type: 'circle',
+          source: VENUE_PINS_SOURCE_ID,
+          paint: {
+            'circle-radius': ['case', ['==', ['get', 'isSelected'], true], 8.5, 6],
+            'circle-color': [
+              'case',
+              ['==', ['get', 'isSelected'], true],
+              '#ff7659',
+              ['==', ['get', 'pinState'], 'open'],
+              '#d7ff58',
+              ['==', ['get', 'pinState'], 'closed'],
+              '#77796f',
+              '#9ba092',
+            ],
+            'circle-stroke-width': 2,
+            'circle-stroke-color': '#0d0f0c',
+            'circle-opacity': 0.96,
+          },
+        });
+      }
+
+      if (!map.getLayer(VENUE_PINS_LABEL_LAYER_ID) && map.getSource(VENUE_PINS_SOURCE_ID)) {
+        map.addLayer({
+          id: VENUE_PINS_LABEL_LAYER_ID,
+          type: 'symbol',
+          source: VENUE_PINS_SOURCE_ID,
+          minzoom: 12.5,
+          layout: {
+            'text-field': ['get', 'name'],
+            'text-font': ['Open Sans Regular', 'Arial Unicode MS Regular'],
+            'text-size': 11,
+            'text-offset': [0, 1.3],
+            'text-anchor': 'top',
+            'text-optional': true,
+          },
+          paint: {
+            'text-color': '#fbfaf4',
+            'text-halo-color': '#0d0f0c',
+            'text-halo-width': 1.5,
+          },
+        });
+      }
+    } catch {
+      // Ignore non-fatal style races
+    }
+  };
+
+  ensureLayers(initialVenues, currentSelectedId);
+
+  const emitHoverFromEvent = (
+    e: MapMouseEvent & { features?: Array<{ properties?: Record<string, unknown> }> }
+  ) => {
+    const feature = e.features?.[0];
+    if (!feature?.properties) return;
+    const id = String(feature.properties.id || '');
+    const venue = venuesById.get(id);
+    if (!venue) return;
+
+    onVenueHoverRef.current?.({
+      venue,
+      zoneName: String(feature.properties.zoneName || resolveZoneDisplayName(venue.zone_id)),
+      statusLabel: String(feature.properties.statusLabel || ''),
+      isOpen: Boolean(feature.properties.isOpen),
+      isDryDay: Boolean(feature.properties.isDryDay),
+      x: e.point?.x ?? 0,
+      y: e.point?.y ?? 0,
+    });
+  };
+
+  const onPinEnter = (
+    e: MapMouseEvent & { features?: Array<{ properties?: Record<string, unknown> }> }
+  ) => {
+    try {
+      map.getCanvas().style.cursor = 'pointer';
+    } catch {
+      // Ignore
+    }
+    emitHoverFromEvent(e);
+  };
+
+  const onPinMove = (
+    e: MapMouseEvent & { features?: Array<{ properties?: Record<string, unknown> }> }
+  ) => {
+    emitHoverFromEvent(e);
+  };
+
+  const onPinLeave = () => {
+    try {
+      map.getCanvas().style.cursor = '';
+    } catch {
+      // Ignore
+    }
+    onVenueHoverRef.current?.(null);
+  };
+
+  const onPinClick = (
+    e: MapMouseEvent & { features?: Array<{ properties?: Record<string, unknown> }> }
+  ) => {
+    const feature = e.features?.[0];
+    if (!feature?.properties) return;
+    const id = String(feature.properties.id || '');
+    const venue = venuesById.get(id) ?? currentVenues.find((v) => v.id === id);
+    if (venue) {
+      onVenueClickRef.current?.(venue);
+    }
+  };
+
+  try {
+    map.on('mouseenter', VENUE_PINS_CIRCLE_LAYER_ID, onPinEnter);
+    map.on('mousemove', VENUE_PINS_CIRCLE_LAYER_ID, onPinMove);
+    map.on('mouseleave', VENUE_PINS_CIRCLE_LAYER_ID, onPinLeave);
+    map.on('click', VENUE_PINS_CIRCLE_LAYER_ID, onPinClick);
+  } catch {
+    // Ignore in mock/non-DOM environments
+  }
+
+  const cleanup = () => {
+    try {
+      map.off('mouseenter', VENUE_PINS_CIRCLE_LAYER_ID, onPinEnter);
+      map.off('mousemove', VENUE_PINS_CIRCLE_LAYER_ID, onPinMove);
+      map.off('mouseleave', VENUE_PINS_CIRCLE_LAYER_ID, onPinLeave);
+      map.off('click', VENUE_PINS_CIRCLE_LAYER_ID, onPinClick);
+
+      if (map.getLayer(VENUE_PINS_LABEL_LAYER_ID)) {
+        map.removeLayer(VENUE_PINS_LABEL_LAYER_ID);
+      }
+      if (map.getLayer(VENUE_PINS_CIRCLE_LAYER_ID)) {
+        map.removeLayer(VENUE_PINS_CIRCLE_LAYER_ID);
+      }
+      if (map.getLayer(VENUE_PINS_SELECTED_RING_LAYER_ID)) {
+        map.removeLayer(VENUE_PINS_SELECTED_RING_LAYER_ID);
+      }
+      if (map.getSource(VENUE_PINS_SOURCE_ID)) {
+        map.removeSource(VENUE_PINS_SOURCE_ID);
+      }
+    } catch {
+      // Ignore during teardown
+    }
+  };
+
+  return {
+    updateVenues: (venues: Venue[], selectedVenueId?: string | null) =>
+      ensureLayers(venues, selectedVenueId),
+    cleanup,
   };
 }
 
@@ -332,7 +955,7 @@ export function createHopStopsGeoJson(stops: HopStopLocation[]): FeatureCollecti
  * Provides updateStops, fitBounds, and cleanup controller handles.
  */
 export function setupHopRouteLayers(
-  map: Map,
+  map: MapLibreMap,
   initialStops: HopStopLocation[] = [],
   options: SetupHopRouteOptions = {}
 ): HopRouteLayersController {

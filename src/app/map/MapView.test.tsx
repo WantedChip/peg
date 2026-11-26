@@ -24,12 +24,27 @@ import {
   GREY_MASK_LAYER_ID,
   ZONE_FILL_LAYER_ID,
   ZONE_BORDERS_LAYER_ID,
+  ZONE_ACTIVE_FILL_LAYER_ID,
+  ZONE_ACTIVE_BORDER_LAYER_ID,
   ZONE_LABELS_LAYER_ID,
   COMING_SOON_LAYER_ID,
   GREY_MASK_OPACITY,
   OUTSIDE_ZONE_TOAST_MESSAGE,
+  SEARCHED_AREA_SOURCE_ID,
+  SEARCHED_AREA_FILL_LAYER_ID,
+  SEARCHED_AREA_CASING_LAYER_ID,
+  SEARCHED_AREA_BORDER_LAYER_ID,
+  VENUE_PINS_SOURCE_ID,
+  VENUE_PINS_SELECTED_RING_LAYER_ID,
+  VENUE_PINS_CIRCLE_LAYER_ID,
+  VENUE_PINS_LABEL_LAYER_ID,
   useMapResizeObserver,
   setupCoverageLayers,
+  updateActiveZoneHighlight,
+  createSearchedAreaGeoJson,
+  setupSearchedAreaLayers,
+  createVenuePinsGeoJson,
+  setupVenuePinsLayers,
   computeInvertedMask,
   findZoneAtPoint,
   isPointInLiveCoverage,
@@ -45,6 +60,7 @@ import {
   setupHopRouteLayers,
 } from './index';
 import { AppContainer } from '../ui/AppContainer';
+import { MOCK_VENUES } from '../../../fixtures';
 
 const zones = rawZonesData as FeatureCollection<Polygon>;
 
@@ -141,7 +157,9 @@ describe('zones.geojson 16 MMR coverage zones dataset integrity', () => {
       const exterior = coords[0];
       // Polygon must be closed (start coord equals end coord)
       expect(exterior[0]).toEqual(exterior[exterior.length - 1]);
-      expect(exterior.length).toBeGreaterThanOrEqual(4);
+      // Simplified OSM boundaries should be detailed (30-100 vertices), not crude 5-6 pt boxes
+      expect(exterior.length).toBeGreaterThanOrEqual(30);
+      expect(exterior.length).toBeLessThanOrEqual(100);
 
       // Verify each point falls inside MMR geographic limits
       for (const [lng, lat] of exterior) {
@@ -150,6 +168,21 @@ describe('zones.geojson 16 MMR coverage zones dataset integrity', () => {
         expect(lat).toBeGreaterThanOrEqual(minLat);
         expect(lat).toBeLessThanOrEqual(maxLat);
       }
+    }
+  });
+
+  it('places every zone center and every fixture venue inside its own zone polygon', () => {
+    for (const feature of zones.features) {
+      const props = feature.properties as { id: string; center: [number, number] };
+      const match = findZoneAtPoint(props.center, zones);
+      expect(match.isInside).toBe(true);
+      expect(match.zoneId).toBe(props.id);
+    }
+
+    for (const venue of MOCK_VENUES) {
+      const match = findZoneAtPoint([venue.lng, venue.lat], zones);
+      expect(match.isInside).toBe(true);
+      expect(match.zoneId).toBe(venue.zone_id);
     }
   });
 });
@@ -537,5 +570,196 @@ describe('Hop route dynamic GeoJSON layers and marker generator', () => {
     expect(mockMap.removeLayer).toHaveBeenCalledWith(HOP_ROUTE_CASING_LAYER_ID);
     expect(mockMap.removeSource).toHaveBeenCalledWith(HOP_STOPS_SOURCE_ID);
     expect(mockMap.removeSource).toHaveBeenCalledWith(HOP_ROUTE_SOURCE_ID);
+  });
+});
+
+describe('AreaSearchBar, map controls, searched area boundary, and interactive venue pins', () => {
+  it('renders floating AreaSearchBar combobox and map zoom/reset controls inside MapView', () => {
+    const html = renderToStaticMarkup(<MapView venues={MOCK_VENUES} />);
+    expect(html).toContain('data-testid="area-search-bar"');
+    expect(html).toContain('data-testid="area-search-input"');
+    expect(html).toContain('role="combobox"');
+    expect(html).toContain('data-testid="map-controls"');
+    expect(html).toContain('data-testid="map-zoom-in"');
+    expect(html).toContain('data-testid="map-zoom-out"');
+    expect(html).toContain('data-testid="map-reset-view"');
+  });
+
+  it('AreaSearchBar.module.css uses zero Tailwind directives', () => {
+    const areaCss = fs.readFileSync('src/app/map/AreaSearchBar.module.css', 'utf-8');
+    expect(areaCss).not.toContain('@tailwind');
+    expect(areaCss).not.toContain('@apply');
+  });
+
+  it('setupSearchedAreaLayers registers Google-Maps-style coral boundary layers and updates/cleans up', () => {
+    const sources: Record<string, { setData: ReturnType<typeof vi.fn> }> = {};
+    const layers: Record<string, { id: string; type: string; paint?: Record<string, unknown> }> = {};
+    const mockMap = {
+      getSource: vi.fn((id: string) => sources[id]),
+      addSource: vi.fn((id: string, source: object) => {
+        sources[id] = { ...source, setData: vi.fn() };
+      }),
+      getLayer: vi.fn((id: string) => layers[id]),
+      addLayer: vi.fn((layer: { id: string; type: string; paint?: Record<string, unknown> }) => {
+        layers[layer.id] = layer;
+      }),
+      removeLayer: vi.fn((id: string) => {
+        delete layers[id];
+      }),
+      removeSource: vi.fn((id: string) => {
+        delete sources[id];
+      }),
+    };
+
+    const controller = setupSearchedAreaLayers(mockMap as never);
+    expect(sources[SEARCHED_AREA_SOURCE_ID]).toBeDefined();
+    expect(layers[SEARCHED_AREA_FILL_LAYER_ID].type).toBe('fill');
+    expect(layers[SEARCHED_AREA_CASING_LAYER_ID].type).toBe('line');
+    expect(layers[SEARCHED_AREA_BORDER_LAYER_ID].type).toBe('line');
+    expect(layers[SEARCHED_AREA_BORDER_LAYER_ID].paint?.['line-color']).toBe('#ff7659');
+
+    const empty = createSearchedAreaGeoJson(null);
+    expect(empty.features).toHaveLength(0);
+
+    controller.updateArea({
+      id: 'osm-pune',
+      name: 'Pune',
+      displayName: 'Pune, Maharashtra, India',
+      category: 'City',
+      bbox: [73.75, 18.42, 73.98, 18.63],
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [73.75, 18.42],
+            [73.98, 18.42],
+            [73.98, 18.63],
+            [73.75, 18.63],
+            [73.75, 18.42],
+          ],
+        ],
+      },
+      isLiveZone: false,
+      zoneId: null,
+    });
+    expect(sources[SEARCHED_AREA_SOURCE_ID].setData).toHaveBeenCalled();
+
+    controller.cleanup();
+    expect(mockMap.removeLayer).toHaveBeenCalledWith(SEARCHED_AREA_BORDER_LAYER_ID);
+    expect(mockMap.removeLayer).toHaveBeenCalledWith(SEARCHED_AREA_CASING_LAYER_ID);
+    expect(mockMap.removeLayer).toHaveBeenCalledWith(SEARCHED_AREA_FILL_LAYER_ID);
+    expect(mockMap.removeSource).toHaveBeenCalledWith(SEARCHED_AREA_SOURCE_ID);
+  });
+
+  it('createVenuePinsGeoJson and setupVenuePinsLayers render pins, handle click/hover, and highlight active zones', () => {
+    const selectedId = MOCK_VENUES[0].id;
+    const pinsGeoJson = createVenuePinsGeoJson(
+      MOCK_VENUES,
+      selectedId,
+      new Date('2026-11-26T14:00:00.000Z')
+    );
+    expect(pinsGeoJson.features).toHaveLength(MOCK_VENUES.length);
+    expect(pinsGeoJson.features[0].properties?.isSelected).toBe(true);
+
+    const sources: Record<string, { setData: ReturnType<typeof vi.fn> }> = {};
+    const layers: Record<string, { id: string; type: string }> = {};
+    const listeners: Record<string, Array<(...args: unknown[]) => void>> = {};
+    const mockCanvas = { style: { cursor: '' } };
+
+    const mockMap = {
+      getSource: vi.fn((id: string) => sources[id]),
+      addSource: vi.fn((id: string, source: object) => {
+        sources[id] = { ...source, setData: vi.fn() };
+      }),
+      getLayer: vi.fn((id: string) => layers[id]),
+      addLayer: vi.fn((layer: { id: string; type: string }) => {
+        layers[layer.id] = layer;
+      }),
+      setFilter: vi.fn(),
+      fitBounds: vi.fn(),
+      on: vi.fn((event: string, ...args: unknown[]) => {
+        const layerOrHandler = args[0];
+        const handler = (args.length === 2 ? args[1] : layerOrHandler) as (
+          ...a: unknown[]
+        ) => void;
+        const key = args.length === 2 ? `${event}:${String(layerOrHandler)}` : event;
+        if (!listeners[key]) listeners[key] = [];
+        listeners[key].push(handler);
+      }),
+      off: vi.fn(),
+      removeLayer: vi.fn((id: string) => {
+        delete layers[id];
+      }),
+      removeSource: vi.fn((id: string) => {
+        delete sources[id];
+      }),
+      getCanvas: vi.fn(() => mockCanvas),
+    };
+
+    const onVenueClick = vi.fn();
+    const onVenueHover = vi.fn();
+
+    const controller = setupVenuePinsLayers(mockMap as never, MOCK_VENUES, {
+      selectedVenueId: selectedId,
+      onVenueClick,
+      onVenueHover,
+    });
+
+    expect(sources[VENUE_PINS_SOURCE_ID]).toBeDefined();
+    expect(layers[VENUE_PINS_SELECTED_RING_LAYER_ID]).toBeDefined();
+    expect(layers[VENUE_PINS_CIRCLE_LAYER_ID]).toBeDefined();
+    expect(layers[VENUE_PINS_LABEL_LAYER_ID]).toBeDefined();
+
+    // Simulate click on first venue pin
+    const pinClick = listeners[`click:${VENUE_PINS_CIRCLE_LAYER_ID}`]?.[0];
+    expect(pinClick).toBeDefined();
+    pinClick({ features: [{ properties: { id: selectedId } }] });
+    expect(onVenueClick).toHaveBeenCalledWith(MOCK_VENUES[0]);
+
+    // Simulate hover enter & leave
+    const pinEnter = listeners[`mouseenter:${VENUE_PINS_CIRCLE_LAYER_ID}`]?.[0];
+    pinEnter({
+      features: [
+        {
+          properties: {
+            id: selectedId,
+            zoneName: 'Bandra',
+            statusLabel: 'Open',
+            isOpen: true,
+            isDryDay: false,
+          },
+        },
+      ],
+      point: { x: 120, y: 80 },
+    });
+    expect(onVenueHover).toHaveBeenCalledWith(
+      expect.objectContaining({
+        venue: MOCK_VENUES[0],
+        zoneName: 'Bandra',
+        x: 120,
+        y: 80,
+      })
+    );
+
+    const pinLeave = listeners[`mouseleave:${VENUE_PINS_CIRCLE_LAYER_ID}`]?.[0];
+    pinLeave();
+    expect(onVenueHover).toHaveBeenLastCalledWith(null);
+
+    // Verify active zone highlight helper
+    layers[ZONE_ACTIVE_FILL_LAYER_ID] = { id: ZONE_ACTIVE_FILL_LAYER_ID, type: 'fill' };
+    layers[ZONE_ACTIVE_BORDER_LAYER_ID] = { id: ZONE_ACTIVE_BORDER_LAYER_ID, type: 'line' };
+    updateActiveZoneHighlight(mockMap as never, 'bandra', { fitToZone: true });
+    expect(mockMap.setFilter).toHaveBeenCalledWith(ZONE_ACTIVE_FILL_LAYER_ID, [
+      '==',
+      ['get', 'id'],
+      'bandra',
+    ]);
+    expect(mockMap.fitBounds).toHaveBeenCalled();
+
+    controller.cleanup();
+    expect(mockMap.removeLayer).toHaveBeenCalledWith(VENUE_PINS_LABEL_LAYER_ID);
+    expect(mockMap.removeLayer).toHaveBeenCalledWith(VENUE_PINS_CIRCLE_LAYER_ID);
+    expect(mockMap.removeLayer).toHaveBeenCalledWith(VENUE_PINS_SELECTED_RING_LAYER_ID);
+    expect(mockMap.removeSource).toHaveBeenCalledWith(VENUE_PINS_SOURCE_ID);
   });
 });

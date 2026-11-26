@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { FeatureCollection, Polygon } from 'geojson';
 import zonesData from './zones.geojson';
+import { MOCK_VENUES } from '../../../fixtures';
 import {
   WORLD_EXTERIOR_RING,
   isClockwise,
@@ -127,6 +128,21 @@ describe('isPointInRing and spatial zone matching', () => {
     const powaiMatch = findZoneAtPoint([72.908, 19.123], zones);
     expect(powaiMatch.isInside).toBe(true);
     expect(powaiMatch.zoneId).toBe('powai');
+  });
+
+  it('matches every zone center and every mock venue coordinate to its exact zone', () => {
+    for (const feature of zones.features) {
+      const props = feature.properties as { id: string; center: [number, number] };
+      const match = findZoneAtPoint(props.center, zones);
+      expect(match.isInside, `Zone center for ${props.id} should be inside`).toBe(true);
+      expect(match.zoneId).toBe(props.id);
+    }
+
+    for (const venue of MOCK_VENUES) {
+      const match = findZoneAtPoint([venue.lng, venue.lat], zones);
+      expect(match.isInside, `Venue ${venue.id} should lie inside ${venue.zone_id}`).toBe(true);
+      expect(match.zoneId).toBe(venue.zone_id);
+    }
   });
 
   it('returns false and empty match for points outside coverage (on grey mask)', () => {
