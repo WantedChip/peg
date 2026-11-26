@@ -223,7 +223,7 @@ export function setupCoverageLayers(
       minzoom: 10,
       layout: {
         'text-field': ['get', 'name'],
-        'text-font': ['Open Sans Regular', 'Arial Unicode MS Regular'],
+        'text-font': ['Noto Sans Regular'],
         'text-size': [
           'interpolate',
           ['linear'],
@@ -261,7 +261,7 @@ export function setupCoverageLayers(
       source: COMING_SOON_SOURCE_ID,
       layout: {
         'text-field': ['get', 'label'],
-        'text-font': ['Open Sans Regular', 'Arial Unicode MS Regular'],
+        'text-font': ['Noto Sans Regular'],
         'text-size': 11,
         'text-anchor': 'center',
         'text-allow-overlap': true,
@@ -736,7 +736,7 @@ export function setupVenuePinsLayers(
           minzoom: 12.5,
           layout: {
             'text-field': ['get', 'name'],
-            'text-font': ['Open Sans Regular', 'Arial Unicode MS Regular'],
+            'text-font': ['Noto Sans Regular'],
             'text-size': 11,
             'text-offset': [0, 1.3],
             'text-anchor': 'top',
@@ -1069,7 +1069,7 @@ export function setupHopRouteLayers(
           source: HOP_STOPS_SOURCE_ID,
           layout: {
             'text-field': ['to-string', ['get', 'stopNumber']],
-            'text-font': ['Open Sans Regular', 'Arial Unicode MS Regular'],
+            'text-font': ['Noto Sans Regular'],
             'text-size': 12,
             'text-anchor': 'center',
             'text-allow-overlap': true,

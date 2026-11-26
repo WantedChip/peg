@@ -267,7 +267,7 @@
   .wrapper {
     left: 12px;
     transform: none;
-    width: calc(100% - 76px);
+    width: calc(100% - 84px);
   }
 
   .statusPill {

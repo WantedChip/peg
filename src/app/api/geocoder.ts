@@ -276,7 +276,7 @@ export async function searchAreaBoundaries(
 
   const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
     trimmed
-  )}&format=geojson&polygon_geojson=1&addressdetails=1&limit=5&countrycodes=in`;
+  )}&format=geojson&polygon_geojson=1&polygon_threshold=0.005&addressdetails=1&limit=8&countrycodes=in`;
 
   try {
     const response = await fetch(url, {
@@ -294,15 +294,24 @@ export async function searchAreaBoundaries(
     const data = (await response.json()) as NominatimGeoJsonResponse;
     const features = Array.isArray(data?.features) ? data.features : [];
 
+    // Prefer features that include real OSM Polygon/MultiPolygon boundaries over Point-only hits
+    const rankedFeatures = [...features].sort((a, b) => {
+      const aHasPoly =
+        a.geometry?.type === 'Polygon' || a.geometry?.type === 'MultiPolygon' ? 0 : 1;
+      const bHasPoly =
+        b.geometry?.type === 'Polygon' || b.geometry?.type === 'MultiPolygon' ? 0 : 1;
+      return aHasPoly - bHasPoly;
+    });
+
     const remoteMatches: AreaSearchResult[] = [];
     const seenKeys = new Set<string>();
 
-    for (const feature of features) {
+    for (const feature of rankedFeatures) {
       const normalized = normalizeNominatimFeature(feature);
       if (!normalized) continue;
 
       const dedupeKey = `${normalized.name.toLowerCase()}|${normalized.bbox
-        .map((n) => n.toFixed(2))
+        .map((n) => n.toFixed(1))
         .join(',')}`;
       if (seenKeys.has(dedupeKey)) continue;
       seenKeys.add(dedupeKey);
@@ -310,7 +319,7 @@ export async function searchAreaBoundaries(
       remoteMatches.push(normalized);
     }
 
-    return [...localMatches, ...remoteMatches];
+    return [...localMatches, ...remoteMatches.slice(0, 5)];
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
       throw err;

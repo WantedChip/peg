@@ -22,10 +22,34 @@ export const ScrollToTop: React.FC = () => {
   React.useEffect(() => {
     if (prevPathnameRef.current !== pathname) {
       prevPathnameRef.current = pathname;
-      if (!hash && typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      if (!hash && typeof window !== 'undefined') {
+        const scrollTopNow = () => {
+          if (typeof window === 'undefined') return;
+          if (typeof document !== 'undefined') {
+            document.documentElement.scrollTop = 0;
+            if (document.body) document.body.scrollTop = 0;
+          }
+          if (typeof window.scrollTo === 'function') {
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+          }
+        };
+        scrollTopNow();
+        let rafId: number | undefined;
+        if (typeof window.requestAnimationFrame === 'function') {
+          rafId = window.requestAnimationFrame(scrollTopNow);
+        }
+        const timerId = typeof setTimeout === 'function' ? setTimeout(scrollTopNow, 0) : undefined;
+        return () => {
+          if (rafId !== undefined && typeof window.cancelAnimationFrame === 'function') {
+            window.cancelAnimationFrame(rafId);
+          }
+          if (timerId !== undefined) {
+            clearTimeout(timerId);
+          }
+        };
       }
     }
+    return undefined;
   }, [pathname, hash]);
 
   return null;
