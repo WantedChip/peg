@@ -50,6 +50,7 @@ export interface BudgetPlannerProps {
   initialPreferenceProfileId?: string;
   initialSelectedVenueId?: string | null;
   onSelectVenue?: (venue: Venue) => void;
+  hideHeader?: boolean;
   className?: string;
   'data-testid'?: string;
 }
@@ -66,6 +67,7 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
   initialPreferenceProfileId = 'all',
   initialSelectedVenueId = null,
   onSelectVenue,
+  hideHeader = false,
   className = '',
   'data-testid': testId = 'budget-planner',
 }) => {
@@ -224,19 +226,24 @@ export const BudgetPlanner: React.FC<BudgetPlannerProps> = ({
   );
 
   return (
-    <div className={`${styles.plannerContainer} ${className}`.trim()} data-testid={testId}>
+    <div
+      className={`${styles.plannerContainer} ${hideHeader ? styles.plannerContainerEmbedded : ''} ${className}`.trim()}
+      data-testid={testId}
+    >
       {/* 1. Header & Overview */}
-      <header className={styles.plannerHeader}>
-        <div className={styles.badgeRow}>
-          <span className={`${styles.pillBadge} ${styles.acidBadge}`}>KNAPSACK DP</span>
-          <span className={styles.pillBadge}>MAHARASHTRA TAX ENGINE</span>
-        </div>
-        <h3 className={styles.plannerTitle}>Budget Planner</h3>
-        <p className={styles.plannerDescription}>
-          Optimize your drink round with bounded knapsack algorithms, verified Maharashtra alcohol
-          VAT & GST calculations, and an itemized receipt.
-        </p>
-      </header>
+      {!hideHeader && (
+        <header className={styles.plannerHeader}>
+          <div className={styles.badgeRow}>
+            <span className={`${styles.pillBadge} ${styles.acidBadge}`}>KNAPSACK DP</span>
+            <span className={styles.pillBadge}>MAHARASHTRA TAX ENGINE</span>
+          </div>
+          <h3 className={styles.plannerTitle}>Budget Planner</h3>
+          <p className={styles.plannerDescription}>
+            Optimize your drink round with bounded knapsack algorithms, verified Maharashtra alcohol
+            VAT & GST calculations, and an itemized receipt.
+          </p>
+        </header>
+      )}
 
       {/* 2. Interactive Budget Controls */}
       <BudgetControls

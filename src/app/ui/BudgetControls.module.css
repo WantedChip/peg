@@ -10,6 +10,8 @@
   flex-direction: column;
   gap: 16px;
   width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 /* Preset Chips Row */
@@ -17,6 +19,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 .sectionLabel {
@@ -29,15 +32,11 @@
 }
 
 .presetChipsRow {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: none;
-}
-
-.presetChipsRow::-webkit-scrollbar {
-  display: none;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .presetChip {
@@ -45,16 +44,27 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  padding: 8px 14px;
+  padding: 8px 10px;
   min-height: var(--touch-min, 44px);
+  min-width: 0;
+  width: 100%;
   background: var(--app-surface, #171b15);
   border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
   border-radius: var(--app-radius-md, 12px);
   color: var(--app-text, #fbfaf4);
   cursor: pointer;
-  white-space: nowrap;
+  white-space: normal;
+  box-sizing: border-box;
   transition: all 0.15s ease-in-out;
   text-align: left;
+}
+
+.presetChip:nth-child(4):last-child {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .presetChip:hover {
@@ -88,8 +98,9 @@
   font-family: var(--sans);
   font-size: 10px;
   font-weight: 500;
+  line-height: 1.2;
   color: var(--app-text-muted, #9ba092);
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 /* Mode Switcher & Group Row */
@@ -381,17 +392,14 @@
 /* Category Preferences Chips */
 .preferencesRow {
   display: flex;
-  gap: 6px;
-  overflow-x: auto;
+  flex-wrap: wrap;
+  gap: 8px;
+  overflow-x: visible;
   padding-bottom: 4px;
-  scrollbar-width: none;
-}
-
-.preferencesRow::-webkit-scrollbar {
-  display: none;
 }
 
 .preferenceChip {
+  flex-shrink: 0;
   font-family: var(--sans);
   font-size: 11px;
   font-weight: 600;

@@ -34,7 +34,9 @@
   min-width: var(--touch-min, 44px);
   min-height: var(--touch-min, 44px);
   height: var(--app-nav-height, 64px);
+  margin: 0;
   padding: 8px 4px;
+  box-sizing: border-box;
   background: transparent;
   border: none;
   color: var(--app-text-muted);
@@ -88,8 +90,9 @@
 .activeIndicator {
   position: absolute;
   top: 0;
-  left: 25%;
-  right: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
   height: 2px;
   background-color: var(--acid);
   border-radius: 0 0 2px 2px;

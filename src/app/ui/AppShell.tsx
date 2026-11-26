@@ -109,6 +109,7 @@ const DefaultTabContent: React.FC<{
             dryDays={dryDays}
             referenceDate={referenceDate}
             initialSelectedVenueId={selectedVenueId}
+            hideHeader
           />
         </div>
       );

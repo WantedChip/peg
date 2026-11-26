@@ -83,6 +83,7 @@
   gap: 16px;
   height: 100%;
   min-height: 0;
+  min-width: 0;
   color: var(--app-text);
   font-family: var(--sans);
 }

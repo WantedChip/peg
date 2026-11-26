@@ -57,6 +57,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .title {
@@ -66,6 +67,7 @@
   font-weight: 700;
   color: var(--app-text);
   line-height: 1.25;
+  word-break: break-word;
 }
 
 .closeButton {
@@ -106,12 +108,16 @@
 /* Modal Body Scroll Container */
 .modalBody {
   flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   padding: 20px 24px;
   display: flex;
   flex-direction: column;
   gap: 20px;
+  box-sizing: border-box;
 }
 
 /* Metadata Bar */
@@ -191,6 +197,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -240,6 +247,8 @@
 
 .tableWrapper {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
 }
 

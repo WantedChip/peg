@@ -10,6 +10,7 @@
   flex-direction: column;
   gap: 20px;
   width: 100%;
+  min-width: 0;
   color: var(--app-text, #fbfaf4);
   font-family: var(--sans);
   box-sizing: border-box;
@@ -23,38 +24,44 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .tabList {
-  display: flex;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  box-sizing: border-box;
   background-color: var(--app-surface-subtle, #121510);
   border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
   border-radius: var(--app-radius-md, 12px);
   padding: 4px;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
 }
 
 .tabBtn {
-  flex: 1;
   min-height: var(--touch-min, 44px);
-  min-width: 100px;
-  padding: 8px 16px;
+  min-width: 0;
+  width: 100%;
+  padding: 8px 6px;
   border: 1px solid transparent;
   border-radius: var(--app-radius-sm, 6px);
   background: transparent;
   color: var(--app-text-muted, #9ba092);
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   transition: all 0.15s ease;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: break-word;
+  box-sizing: border-box;
   user-select: none;
 }
 
@@ -75,6 +82,7 @@
   flex-direction: column;
   gap: 20px;
   width: 100%;
+  min-width: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -89,6 +97,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .sectionHeader {
@@ -202,10 +212,14 @@
   display: flex;
   gap: 8px;
   align-items: center;
+  width: 100%;
+  min-width: 0;
 }
 
 .textInput {
-  flex: 1;
+  flex: 1 1 0%;
+  min-width: 0;
+  width: 100%;
   min-height: var(--touch-min, 44px);
   background: var(--app-surface-subtle, #121510);
   border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
@@ -224,6 +238,7 @@
 }
 
 .addBtn {
+  flex-shrink: 0;
   min-height: var(--touch-min, 44px);
   min-width: var(--touch-min, 44px);
   padding: 0 16px;
@@ -239,6 +254,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
+  box-sizing: border-box;
   transition: all 0.15s ease;
 }
 
@@ -269,6 +285,7 @@
 }
 
 .removeChipBtn {
+  flex-shrink: 0;
   min-width: var(--touch-min, 44px);
   min-height: var(--touch-min, 44px);
   padding: 0;
@@ -297,17 +314,22 @@
 
 .formGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: 14px;
+  min-width: 0;
 }
 
 .formField {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .selectInput {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
   min-height: var(--touch-min, 44px);
   background: var(--app-surface-subtle, #121510);
   border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
@@ -337,17 +359,24 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .itemFormRow {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  min-width: 0;
 }
 
-@media (max-width: 600px) {
+.itemFormRow > :first-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 400px) {
   .itemFormRow {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -526,10 +555,15 @@
   gap: 8px;
   align-items: center;
   flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
 }
 
 .stopPickerSelect {
-  flex: 1;
+  flex: 1 1 0%;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
   min-height: var(--touch-min, 44px);
   background: var(--app-surface-subtle, #121510);
   border: 1px solid var(--app-border, rgba(251, 250, 244, 0.12));
@@ -538,6 +572,7 @@
   color: var(--app-text, #fbfaf4);
   font-family: var(--sans);
   font-size: 14px;
+  box-sizing: border-box;
 }
 
 .selectedStopsList {
@@ -555,10 +590,13 @@
   background: var(--app-surface-subtle, #121510);
   border: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.07));
   border-radius: var(--app-radius-sm, 6px);
+  min-width: 0;
 }
 
 .stopItemName {
   font-size: 13px;
   font-weight: 600;
   color: var(--app-text, #fbfaf4);
+  min-width: 0;
+  word-break: break-word;
 }

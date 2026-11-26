@@ -6,7 +6,9 @@
 .card {
   position: relative;
   width: 100%;
+  min-width: 0;
   min-height: var(--touch-min, 44px);
+  flex-shrink: 0;
   padding: 14px 16px;
   background-color: var(--app-card-bg);
   border: 1px solid var(--app-border);
@@ -49,6 +51,7 @@
 
 .title {
   margin: 0;
+  min-width: 0;
   font-family: var(--sans);
   font-size: 15px;
   font-weight: 600;
