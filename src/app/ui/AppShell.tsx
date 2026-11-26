@@ -1,7 +1,14 @@
 import React, { useState } from 'react';
 import type { Venue, DryDayItem } from '../../core/types';
 import { useAppStore } from '../state/store';
+import {
+  useVenueIndex,
+  useZoneDetail,
+  useDryDays,
+  mergeIndexAndZoneVenues,
+} from '../api/queries';
 import { MapView } from '../map/MapView';
+import { OPENFREEMAP_DARK_STYLE, OPENFREEMAP_POSITRON_STYLE } from '../map/constants';
 import { BottomSheet } from './BottomSheet';
 import { SidePanel } from './SidePanel';
 import { BottomNav } from './BottomNav';
@@ -75,6 +82,7 @@ const DefaultTabContent: React.FC<{
             </p>
           </div>
           <VenueList
+            venues={venues}
             onSelectVenue={onSelectVenue}
             selectedVenueId={selectedVenueId}
             referenceDate={referenceDate}
@@ -97,6 +105,7 @@ const DefaultTabContent: React.FC<{
             </p>
           </div>
           <BudgetPlanner
+            venues={venues}
             dryDays={dryDays}
             referenceDate={referenceDate}
             initialSelectedVenueId={selectedVenueId}
@@ -159,9 +168,9 @@ export const AppShell: React.FC<AppShellProps> = ({
   onSheetSnapChange,
   onSelectVenue,
   selectedVenueId,
-  dryDays,
+  dryDays: dryDaysProp,
   referenceDate,
-  venues = MOCK_VENUES,
+  venues: venuesProp,
   planNotification,
   onDismissNotification,
   ageGateForceShow,
@@ -176,9 +185,62 @@ export const AppShell: React.FC<AppShellProps> = ({
   const setStoreActiveTab = useAppStore((state) => state.setActiveTab);
   const storeSelectedVenueId = useAppStore((state) => state.selectedVenueId);
   const setStoreSelectedVenueId = useAppStore((state) => state.setSelectedVenueId);
+  const activeZoneId = useAppStore((state) => state.activeZoneId);
+  const theme = useAppStore((state) => state.theme);
   const hopVenueIds = useAppStore((state) => state.hopVenueIds);
   const storePlanNotification = useAppStore((state) => state.planLoadNotification);
   const clearPlanNotification = useAppStore((state) => state.clearPlanNotification);
+
+  const [internalTab, setInternalTab] = useState<NavTab>(defaultTab);
+  const activeTab = controlledTab ?? (storeActiveTab || internalTab);
+  const effectiveSelectedVenueId =
+    selectedVenueId !== undefined ? selectedVenueId : storeSelectedVenueId;
+
+  const venueIndexQuery = useVenueIndex({ enabled: venuesProp === undefined });
+  const dryDaysQuery = useDryDays({ enabled: dryDaysProp === undefined });
+  const indexVenues = venueIndexQuery.data?.venues;
+
+  const selectedVenueZoneId = React.useMemo(() => {
+    if (!effectiveSelectedVenueId) return null;
+    const fromIndex = indexVenues?.find((v) => v.id === effectiveSelectedVenueId)?.z;
+    if (fromIndex) return fromIndex;
+    return MOCK_VENUES.find((v) => v.id === effectiveSelectedVenueId)?.zone_id ?? null;
+  }, [effectiveSelectedVenueId, indexVenues]);
+
+  const hasLoadedMenus = React.useMemo(() => {
+    if (!indexVenues || indexVenues.length === 0) return true;
+    return indexVenues.some((iv) =>
+      MOCK_VENUES.some((mv) => mv.id === iv.id && mv.menu.length > 0)
+    );
+  }, [indexVenues]);
+
+  const firstLiveZoneId = React.useMemo(() => {
+    return venueIndexQuery.data?.zones.find((z) => z.status === 'live')?.id ?? null;
+  }, [venueIndexQuery.data]);
+
+  const targetZoneId =
+    activeZoneId ??
+    selectedVenueZoneId ??
+    ((activeTab === 'budget' || activeTab === 'split') && !hasLoadedMenus
+      ? firstLiveZoneId
+      : null);
+
+  const zoneDetailQuery = useZoneDetail(targetZoneId, {
+    enabled: venuesProp === undefined && Boolean(targetZoneId),
+    dataVersion: venueIndexQuery.data?.dataVersion,
+  });
+
+  const venues = React.useMemo(() => {
+    if (venuesProp !== undefined) return venuesProp;
+    return mergeIndexAndZoneVenues(
+      indexVenues,
+      zoneDetailQuery.data?.venues,
+      MOCK_VENUES
+    );
+  }, [venuesProp, indexVenues, zoneDetailQuery.data]);
+
+  const dryDays = dryDaysProp ?? dryDaysQuery.data?.dryDays;
+  const mapStyleUrl = theme === 'light' ? OPENFREEMAP_POSITRON_STYLE : OPENFREEMAP_DARK_STYLE;
 
   const effectiveNotification =
     planNotification !== undefined ? planNotification : storePlanNotification;
@@ -193,11 +255,6 @@ export const AppShell: React.FC<AppShellProps> = ({
       .filter((v): v is Venue => Boolean(v))
       .map((v) => ({ lat: v.lat, lng: v.lng, name: v.name, id: v.id }));
   }, [hopVenueIds, venues]);
-
-  const [internalTab, setInternalTab] = useState<NavTab>(defaultTab);
-  const activeTab = controlledTab ?? (storeActiveTab || internalTab);
-  const effectiveSelectedVenueId =
-    selectedVenueId !== undefined ? selectedVenueId : storeSelectedVenueId;
 
   const [internalSidePanelOpen, setInternalSidePanelOpen] = useState<boolean>(defaultSidePanelOpen);
   const sidePanelOpen =
@@ -325,7 +382,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         }
       >
         <ErrorBoundary data-testid="side-panel-error-boundary">
-          {renderedContent}
+          {isDesktop ? renderedContent : null}
         </ErrorBoundary>
       </SidePanel>
 
@@ -333,6 +390,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       <div className={styles.mapArea} data-testid="app-map-area">
         {showMap && (
           <MapView
+            styleUrl={mapStyleUrl}
             hopStops={activeTab === 'hop' || hopStops.length > 0 ? hopStops : undefined}
             onStopClick={(_idx, venueId) => {
               if (venueId) {
@@ -352,7 +410,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Mobile Draggable Bottom Sheet (<640px) */}
       <BottomSheet snap={sheetSnap} onSnapChange={handleSheetSnapChange}>
         <ErrorBoundary data-testid="sheet-error-boundary">
-          {renderedContent}
+          {!isDesktop ? renderedContent : null}
         </ErrorBoundary>
       </BottomSheet>
 

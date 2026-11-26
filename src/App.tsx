@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Landing from './pages/Landing';
 import About from './pages/About';
 import Data from './pages/Data';
@@ -15,9 +15,26 @@ if (typeof window !== 'undefined') {
   syncPlanFromHash(undefined, { clearHashOnInvalid: true });
 }
 
+export const ScrollToTop: React.FC = () => {
+  const { pathname, hash } = useLocation();
+  const prevPathnameRef = React.useRef<string | null>(null);
+
+  React.useEffect(() => {
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      if (!hash && typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      }
+    }
+  }, [pathname, hash]);
+
+  return null;
+};
+
 export const App: React.FC = () => {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/app/*" element={<AppContainer />} />

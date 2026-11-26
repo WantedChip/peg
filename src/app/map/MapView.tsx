@@ -6,7 +6,8 @@ import React, {
   forwardRef,
   useCallback,
 } from 'react';
-import { Map, type LngLatBoundsLike } from 'maplibre-gl';
+import { Map, setWorkerUrl, type LngLatBoundsLike } from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {
   DEFAULT_CENTER,
@@ -28,6 +29,10 @@ import {
 import type { ZoneMatchResult } from './mask';
 import { useAppStore } from '../state/store';
 import styles from './MapView.module.css';
+
+if (typeof window !== 'undefined' && typeof setWorkerUrl === 'function' && maplibreWorkerUrl) {
+  setWorkerUrl(maplibreWorkerUrl);
+}
 
 export interface MapViewProps {
   className?: string;

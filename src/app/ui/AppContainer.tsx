@@ -6,6 +6,7 @@ import { AppShell } from './AppShell';
 import { ErrorBoundary } from './ErrorBoundary';
 import { usePlanHashSync } from '../hooks/usePlanHashSync';
 import { useAppStore } from '../state/store';
+import { resolveActiveTheme, applyThemeToDocument } from './themeUtils';
 import type { NavTab } from './navTypes';
 import type { Venue } from '../../core/types';
 import './theme.css';
@@ -123,7 +124,7 @@ const RouterBridge: React.FC<RouterBridgeProps> = (props) => {
  */
 export const AppContainer: React.FC<AppContainerProps> = ({
   children,
-  theme = 'dark',
+  theme: themeProp,
   showMap = true,
   className = '',
   onError,
@@ -131,12 +132,33 @@ export const AppContainer: React.FC<AppContainerProps> = ({
   'data-testid': testId = 'app-container',
 }) => {
   usePlanHashSync({ clearHashOnInvalid: true });
+  const storeTheme = useAppStore((state) => state.theme);
+  const setStoreTheme = useAppStore((state) => state.setTheme);
+
+  const activeTheme = themeProp ?? storeTheme;
+
+  React.useEffect(() => {
+    if (themeProp !== undefined) {
+      setStoreTheme(themeProp);
+      applyThemeToDocument(themeProp);
+    } else {
+      const resolved = resolveActiveTheme();
+      if (resolved !== useAppStore.getState().theme) {
+        setStoreTheme(resolved);
+      }
+      if (typeof document !== 'undefined') {
+        document.documentElement.setAttribute('data-theme', resolved);
+        document.documentElement.classList.toggle('theme-light', resolved === 'light');
+        document.documentElement.classList.toggle('theme-dark', resolved === 'dark');
+      }
+    }
+  }, [themeProp, setStoreTheme]);
 
   return (
     <QueryClientProvider client={queryClient}>
       <div
-        className={`${styles.container} ${theme === 'light' ? 'theme-light' : 'theme-dark'} app-container-root ${className}`.trim()}
-        data-theme={theme}
+        className={`${styles.container} ${activeTheme === 'light' ? 'theme-light' : 'theme-dark'} app-container-root ${className}`.trim()}
+        data-theme={activeTheme}
         data-testid={testId}
         role="region"
         aria-label="PEG App Container"

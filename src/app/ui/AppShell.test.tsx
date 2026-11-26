@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { AppShell } from './AppShell';
 
@@ -134,6 +134,47 @@ describe('AppShell responsive coordinator specifications & rendering', () => {
       <AppShell showAgeGate={false} ageGateForceShow={true} />
     );
     expect(html).not.toContain('data-testid="app-age-gate-modal"');
+  });
+
+  describe('single active layout content mounting', () => {
+    const originalWindow = (globalThis as unknown as { window?: unknown }).window;
+
+    afterEach(() => {
+      (globalThis as unknown as { window?: unknown }).window = originalWindow;
+      vi.restoreAllMocks();
+    });
+
+    it('mounts renderedContent only once on mobile (default isDesktop=false)', () => {
+      const html = renderToStaticMarkup(
+        <AppShell>
+          <div data-testid="single-mount-sentinel">Only Once</div>
+        </AppShell>
+      );
+
+      const matches = html.match(/data-testid="single-mount-sentinel"/g) ?? [];
+      expect(matches).toHaveLength(1);
+    });
+
+    it('mounts renderedContent only once on desktop (matchMedia true)', () => {
+      (globalThis as unknown as { window: unknown }).window = {
+        matchMedia: vi.fn().mockImplementation((query: string) => ({
+          matches: query.includes('640px'),
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        })),
+      };
+
+      const html = renderToStaticMarkup(
+        <AppShell>
+          <div data-testid="single-mount-sentinel">Only Once</div>
+        </AppShell>
+      );
+
+      const matches = html.match(/data-testid="single-mount-sentinel"/g) ?? [];
+      expect(matches).toHaveLength(1);
+      expect(html).toContain('data-layout="desktop"');
+    });
   });
 });
 

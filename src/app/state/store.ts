@@ -13,6 +13,7 @@
 
 import { create } from 'zustand';
 import type { NavTab } from '../ui/navTypes';
+import { resolveActiveTheme, type ThemeMode } from '../ui/themeUtils';
 import {
   type HopPreset,
   getHopPresetById,
@@ -29,6 +30,7 @@ export interface AppState {
   selectedVenueId: string | null;
   activeZoneId: string | null;
   activeTab: NavTab;
+  theme: ThemeMode;
 
   // Search and filter state
   searchQuery: string;
@@ -51,6 +53,7 @@ export interface AppState {
   setSelectedVenueId: (id: string | null) => void;
   setActiveZoneId: (zoneId: string | null) => void;
   setActiveTab: (tab: NavTab) => void;
+  setTheme: (theme: ThemeMode) => void;
   setSearchQuery: (query: string) => void;
   setSelectedCategory: (category: string | null) => void;
   setSortBy: (sortBy: string) => void;
@@ -77,6 +80,7 @@ export const initialAppState = {
   selectedVenueId: null as string | null,
   activeZoneId: null as string | null,
   activeTab: 'explore' as NavTab,
+  theme: 'dark' as ThemeMode,
   searchQuery: '',
   selectedCategory: null as string | null,
   sortBy: 'recommended',
@@ -92,10 +96,12 @@ export const initialAppState = {
 
 export const useAppStore = create<AppState>()((set) => ({
   ...initialAppState,
+  theme: resolveActiveTheme(),
 
   setSelectedVenueId: (id) => set({ selectedVenueId: id }),
   setActiveZoneId: (zoneId) => set({ activeZoneId: zoneId }),
   setActiveTab: (tab) => set({ activeTab: tab }),
+  setTheme: (theme) => set({ theme }),
   setSearchQuery: (query) => set({ searchQuery: query }),
   setSelectedCategory: (category) => set({ selectedCategory: category }),
   setSortBy: (sortBy) => set({ sortBy }),

@@ -8,7 +8,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 export default [
   js.configs.recommended,
   {
-    ignores: ['dist', 'node_modules', 'scratchpad'],
+    ignores: ['dist', 'node_modules', 'scratchpad', '.wrangler', 'exports', 'playwright-report', 'test-results'],
   },
   {
     files: ['src/**/*.{ts,tsx}'],

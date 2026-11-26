@@ -6,13 +6,14 @@
  * with system prefers-color-scheme fallback.
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useEffect, useCallback } from 'react';
 import {
   type ThemeMode,
   getStoredTheme,
   resolveActiveTheme,
   applyThemeToDocument,
 } from './themeUtils';
+import { useAppStore } from '../state/store';
 import styles from './ThemeToggle.module.css';
 
 export interface ThemeToggleProps {
@@ -35,24 +36,31 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
   className = '',
   'data-testid': testId = 'theme-toggle',
 }) => {
-  const [internalTheme, setInternalTheme] = useState<ThemeMode>(() => {
-    return controlledTheme ?? resolveActiveTheme();
-  });
+  const storeTheme = useAppStore((state) => state.theme);
+  const setStoreTheme = useAppStore((state) => state.setTheme);
 
-  const activeTheme = controlledTheme ?? internalTheme;
+  const activeTheme = controlledTheme ?? storeTheme;
 
-  // Synchronize internal state if controlledTheme changes
+  // Synchronize store and document root if controlledTheme changes
   useEffect(() => {
     if (controlledTheme !== undefined) {
-      setInternalTheme(controlledTheme);
       applyThemeToDocument(controlledTheme);
     }
   }, [controlledTheme]);
 
-  // Apply theme on initial mount
+  // Ensure uncontrolled toggle picks up resolved browser theme on mount
   useEffect(() => {
-    applyThemeToDocument(activeTheme);
-  }, [activeTheme]);
+    if (controlledTheme !== undefined) return;
+    const resolved = resolveActiveTheme();
+    if (resolved !== useAppStore.getState().theme) {
+      setStoreTheme(resolved);
+    }
+    if (typeof document !== 'undefined') {
+      document.documentElement.setAttribute('data-theme', resolved);
+      document.documentElement.classList.toggle('theme-light', resolved === 'light');
+      document.documentElement.classList.toggle('theme-dark', resolved === 'dark');
+    }
+  }, [controlledTheme, setStoreTheme]);
 
   // Listen to system color scheme changes if user hasn't explicitly set a preference
   useEffect(() => {
@@ -63,26 +71,30 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
       // Only auto-switch if no explicit user preference in localStorage
       if (!getStoredTheme() && controlledTheme === undefined) {
         const nextTheme = e.matches ? 'light' : 'dark';
-        setInternalTheme(nextTheme);
-        applyThemeToDocument(nextTheme);
+        setStoreTheme(nextTheme);
+        if (typeof document !== 'undefined') {
+          document.documentElement.setAttribute('data-theme', nextTheme);
+          document.documentElement.classList.toggle('theme-light', nextTheme === 'light');
+          document.documentElement.classList.toggle('theme-dark', nextTheme === 'dark');
+        }
         onThemeChange?.(nextTheme);
       }
     };
 
     mediaQuery.addEventListener('change', handleChange);
     return () => mediaQuery.removeEventListener('change', handleChange);
-  }, [controlledTheme, onThemeChange]);
+  }, [controlledTheme, onThemeChange, setStoreTheme]);
 
   const handleToggle = useCallback(() => {
     const nextTheme: ThemeMode = activeTheme === 'dark' ? 'light' : 'dark';
 
     if (controlledTheme === undefined) {
-      setInternalTheme(nextTheme);
+      setStoreTheme(nextTheme);
     }
 
     applyThemeToDocument(nextTheme);
     onThemeChange?.(nextTheme);
-  }, [activeTheme, controlledTheme, onThemeChange]);
+  }, [activeTheme, controlledTheme, onThemeChange, setStoreTheme]);
 
   const isDark = activeTheme === 'dark';
 

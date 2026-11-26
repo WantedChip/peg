@@ -71,7 +71,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+        globPatterns: ['**/*.{js,mjs,css,html,ico,png,svg,woff,woff2}'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api/],
         runtimeCaching: [
@@ -126,10 +126,23 @@ export default defineConfig({
   ],
   base: '/',
   server: {
+    watch: {
+      ignored: ['**/.wrangler/**'],
+    },
     proxy: {
       '/api': {
-        target: 'http://localhost:8787',
+        target: 'http://127.0.0.1:8787',
         changeOrigin: true,
+        configure: (proxy) => {
+          proxy.on('error', (err, _req, res) => {
+            const code = (err as NodeJS.ErrnoException).code ?? 'PROXY_ERROR';
+            console.warn(`[vite] /api proxy error (${code}): Worker offline at http://127.0.0.1:8787`);
+            if (res && 'writeHead' in res && typeof res.writeHead === 'function' && !res.headersSent) {
+              res.writeHead(503, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ error: 'Worker offline' }));
+            }
+          });
+        },
       },
     },
   },

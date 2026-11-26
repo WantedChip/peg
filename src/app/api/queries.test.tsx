@@ -23,6 +23,7 @@ import {
   useZoneDetail,
   useDryDays,
   useSubmitCorrection,
+  mergeIndexAndZoneVenues,
   INDEX_STALE_TIME,
   ZONE_STALE_TIME,
   DRY_DAYS_STALE_TIME,
@@ -32,6 +33,7 @@ import {
   getMockIndexResponse,
   getMockZoneResponse,
   getMockDryDaysResponse,
+  MOCK_VENUES,
 } from '../../../fixtures';
 
 describe('client.ts API fetchers', () => {
@@ -516,6 +518,87 @@ describe('TanStack Query caching, deduplication, and hooks', () => {
 
       expect(html).toContain('data-testid="mutation-status"');
       expect(html).toContain('idle');
+    });
+  });
+
+  describe('mergeIndexAndZoneVenues', () => {
+    it('falls back to fallbackVenues when indexVenues is empty or undefined', () => {
+      expect(mergeIndexAndZoneVenues(undefined, undefined, MOCK_VENUES)).toEqual(MOCK_VENUES);
+      expect(mergeIndexAndZoneVenues([], undefined, MOCK_VENUES)).toEqual(MOCK_VENUES);
+    });
+
+    it('merges live IndexVenue with ZoneDetailVenue menus, happy hours, and metadata', () => {
+      const merged = mergeIndexAndZoneVenues(
+        [
+          {
+            id: 'live_v1',
+            z: 'bandra',
+            n: 'Live Taproom',
+            t: 'brewery',
+            lat: 19.055,
+            lng: 72.836,
+            pb: 2,
+            h: [
+              [[720, 1440]],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+            ],
+            hh: true,
+            tg: ['craft_beer'],
+            vd: '2026-11-25T10:00:00.000Z',
+          },
+        ],
+        [
+          {
+            id: 'live_v1',
+            address: '14th Road, Bandra West',
+            website: 'https://live.example.com',
+            instagram: null,
+            costForTwoInr: 1800,
+            menu: [
+              {
+                id: 'm1',
+                cat: 'beer',
+                name: 'House Lager',
+                serving: 'pint',
+                volumeMl: 330,
+                priceInr: 300,
+                inclTax: false,
+                signature: true,
+                verifiedAt: '2026-11-25T10:00:00.000Z',
+              },
+            ],
+            happyHours: [
+              {
+                dowMask: 31,
+                start: 960,
+                end: 1140,
+                rule: { type: 'bogo' },
+                summary: 'BOGO Pints',
+              },
+            ],
+            tags: [{ id: 'craft_beer', label: 'Craft Beer' }],
+          },
+        ]
+      );
+
+      expect(merged).toHaveLength(1);
+      expect(merged[0].id).toBe('live_v1');
+      expect(merged[0].name).toBe('Live Taproom');
+      expect(merged[0].address).toBe('14th Road, Bandra West');
+      expect(merged[0].cost_for_two_inr).toBe(1800);
+      expect(merged[0].hours).toEqual([
+        { dow: 0, open_min: 720, close_min: 1440, verified_at: '2026-11-25T10:00:00.000Z' },
+      ]);
+      expect(merged[0].menu).toHaveLength(1);
+      expect(merged[0].menu[0].price_inr).toBe(300);
+      expect(merged[0].happy_hours).toHaveLength(1);
+      expect(merged[0].happy_hours[0].summary).toBe('BOGO Pints');
+      expect(merged[0].tags).toEqual([{ id: 'craft_beer', label: 'Craft Beer' }]);
     });
   });
 });

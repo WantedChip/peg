@@ -1,7 +1,8 @@
 import fs from 'node:fs';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { AppContainer } from './AppContainer';
+import { useAppStore } from '../state/store';
 
 describe('AppContainer component', () => {
   it('mounts cleanly and renders default dark theme layout', () => {
@@ -47,10 +48,24 @@ describe('AppContainer component', () => {
     expect(html).toContain('data-testid="bottom-nav"');
   });
 
+  afterEach(() => {
+    useAppStore.getState().resetAll();
+  });
+
   it('wraps application shell inside ErrorBoundary layout protection', () => {
     // When no error occurs, regular shell mounts
     const safeHtml = renderToStaticMarkup(<AppContainer />);
     expect(safeHtml).toContain('data-testid="app-shell"');
+  });
+
+  it('updates Zustand store theme cleanly and syncs document theme on mount', () => {
+    expect(useAppStore.getState().theme).toBe('dark');
+    useAppStore.getState().setTheme('light');
+    expect(useAppStore.getState().theme).toBe('light');
+
+    const appContainerCode = fs.readFileSync('src/app/ui/AppContainer.tsx', 'utf-8');
+    expect(appContainerCode).toContain('useAppStore((state) => state.theme)');
+    expect(appContainerCode).toContain('data-theme={activeTheme}');
   });
 });
 

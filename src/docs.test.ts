@@ -64,27 +64,29 @@ describe('Documentation and Deployment Runbook Verification', () => {
     expect(archContent).not.toContain('.agents');
   });
 
-  it('validates .agents/deployment-guide.md contains complete runbook for Soham', () => {
+  it('validates .agents/deployment-guide.md contains simplified dashboard runbook for Soham', () => {
     const deployGuidePath = path.resolve('.agents/deployment-guide.md');
     expect(fs.existsSync(deployGuidePath)).toBe(true);
 
     const guideContent = fs.readFileSync(deployGuidePath, 'utf-8');
     expect(guideContent.length).toBeGreaterThan(500);
 
-    // Human operator designation
+    // Human operator designation & dashboard URL
     expect(guideContent).toContain('Soham');
+    expect(guideContent).toContain('dash.cloudflare.com');
 
-    // Local and remote D1 operations
-    expect(guideContent).toContain('wrangler d1 migrations apply DB --local');
-    expect(guideContent).toContain('wrangler d1 migrations apply DB --remote');
-    expect(guideContent).toContain('wrangler d1 execute');
+    // Dashboard D1 & Worker setup
+    expect(guideContent).toContain('0001_init.sql');
+    expect(guideContent).toContain('exports/production_d1.sql');
+    expect(guideContent).toContain('D1 SQL Database');
 
-    // Secrets configuration
-    expect(guideContent).toContain('wrangler secret put');
+    // Secrets & Turnstile configuration
+    expect(guideContent).toContain('Turnstile');
+    expect(guideContent).toContain('TURNSTILE_SITE_KEY');
     expect(guideContent).toContain('TURNSTILE_SECRET_KEY');
 
     // Rollback procedures
     expect(guideContent).toMatch(/rollback/i);
-    expect(guideContent).toContain('wrangler d1 backup');
+    expect(guideContent).toContain('Time Travel');
   });
 });

@@ -7,6 +7,7 @@
     "dev": "vite",
     "dev:runner": "node scripts/runner.js vite",
     "dev:local": "node scripts/runner.js vite",
+    "dev:all": "node scripts/dev-all.js",
     "build": "tsc && vite build",
     "build:runner": "tsc && node scripts/runner.js vite build",
     "preview": "vite preview",

@@ -77,10 +77,12 @@ export const VenueList: React.FC<VenueListProps> = ({
 
   // Connect to Zustand store for selection and search synchronization
   const storeVenueId = useAppStore((state) => state.selectedVenueId);
+  const storeActiveZoneId = useAppStore((state) => state.activeZoneId);
   const storeCategory = useAppStore((state) => state.selectedCategory);
   const storeSearch = useAppStore((state) => state.searchQuery);
   const storeSort = useAppStore((state) => state.sortBy);
   const setStoreVenueId = useAppStore((state) => state.setSelectedVenueId);
+  const setStoreActiveZoneId = useAppStore((state) => state.setActiveZoneId);
   const setStoreCategory = useAppStore((state) => state.setSelectedCategory);
   const setStoreSearch = useAppStore((state) => state.setSearchQuery);
   const setStoreSort = useAppStore((state) => state.setSortBy);
@@ -98,6 +100,7 @@ export const VenueList: React.FC<VenueListProps> = ({
 
   const [filterCriteria, setFilterCriteria] = useState<VenueFilterCriteria>(() => ({
     ...DEFAULT_FILTER_CRITERIA,
+    zoneId: storeActiveZoneId,
     types:
       initialCategory !== 'all' && initialCategory !== 'happy_hour'
         ? [initialCategory]
@@ -125,6 +128,13 @@ export const VenueList: React.FC<VenueListProps> = ({
       setUserCoordinates(userCoordinatesProp);
     }
   }, [userCoordinatesProp]);
+
+  // Keep zone filter synchronized when map selection updates store activeZoneId
+  React.useEffect(() => {
+    setFilterCriteria((prev) =>
+      prev.zoneId === storeActiveZoneId ? prev : { ...prev, zoneId: storeActiveZoneId }
+    );
+  }, [storeActiveZoneId]);
 
   // Combined filter and sort execution over venue list
   const processedVenues = useMemo(() => {
@@ -182,6 +192,11 @@ export const VenueList: React.FC<VenueListProps> = ({
 
   const handleCriteriaChange = (newCriteria: VenueFilterCriteria) => {
     setFilterCriteria(newCriteria);
+
+    const nextZoneId = newCriteria.zoneId ?? null;
+    if (nextZoneId !== storeActiveZoneId) {
+      setStoreActiveZoneId(nextZoneId);
+    }
 
     if (newCriteria.hasHappyHour) {
       setActiveCategory('happy_hour');

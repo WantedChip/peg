@@ -35,10 +35,18 @@ import {
 import type {
   MetaResponse,
   IndexResponse,
+  IndexVenue,
   ZoneResponse,
+  ZoneDetailVenue,
   DryDaysResponse,
   CorrectionSubmission,
   CorrectionResponse,
+  Venue,
+  PriceBand,
+  VenueHoursBlock,
+  HappyHour,
+  MenuItem,
+  Tag,
 } from '../../core/types';
 import {
   queryClient as defaultQueryClient,
@@ -195,11 +203,123 @@ export function useSubmitCorrection(
   );
 }
 
+/**
+ * Merges compact GET /api/index venues with on-demand GET /api/zones/:id details
+ * and optional fixture fallbacks into canonical Venue objects for UI planners and lists.
+ */
+export function mergeIndexAndZoneVenues(
+  indexVenues: IndexVenue[] | undefined,
+  zoneDetailVenues: ZoneDetailVenue[] | undefined,
+  fallbackVenues: Venue[] = []
+): Venue[] {
+  if (!indexVenues || indexVenues.length === 0) {
+    return fallbackVenues;
+  }
+
+  const detailMap = new Map<string, ZoneDetailVenue>();
+  if (zoneDetailVenues) {
+    for (const dv of zoneDetailVenues) {
+      detailMap.set(dv.id, dv);
+    }
+  }
+
+  const fallbackMap = new Map<string, Venue>();
+  for (const fv of fallbackVenues) {
+    fallbackMap.set(fv.id, fv);
+  }
+
+  return indexVenues.map((iv) => {
+    const detail = detailMap.get(iv.id);
+    const fb = fallbackMap.get(iv.id);
+
+    const hours: VenueHoursBlock[] = [];
+    if (iv.h && Array.isArray(iv.h)) {
+      iv.h.forEach((blocks, dow) => {
+        if (Array.isArray(blocks)) {
+          for (const [open_min, close_min] of blocks) {
+            hours.push({
+              dow,
+              open_min,
+              close_min,
+              ...(iv.vd ? { verified_at: iv.vd } : {}),
+            });
+          }
+        }
+      });
+    } else if (fb?.hours) {
+      hours.push(...fb.hours);
+    }
+
+    const tags: Tag[] = detail?.tags?.length
+      ? detail.tags.map((t) => ({
+          id: t.id,
+          label: t.label,
+        }))
+      : iv.tg.map((id) => {
+          const matchedFbTag = fb?.tags.find((t) => t.id === id);
+          return matchedFbTag ?? { id, label: id.replace(/_/g, ' ') };
+        });
+
+    const happy_hours: HappyHour[] = detail
+      ? detail.happyHours.map((hh, idx) => ({
+          id: `${iv.id}_hh_${idx}`,
+          venue_id: iv.id,
+          dow_mask: hh.dowMask,
+          start_min: hh.start,
+          end_min: hh.end,
+          rule_type: hh.rule.type,
+          rule_json: JSON.stringify(hh.rule),
+          summary: hh.summary,
+          verified_at: iv.vd ?? '',
+        }))
+      : fb?.happy_hours ?? [];
+
+    const menu: MenuItem[] = detail
+      ? detail.menu.map((m) => ({
+          id: m.id,
+          venue_id: iv.id,
+          category: m.cat,
+          name: m.name,
+          brand: null,
+          serving: m.serving,
+          volume_ml: m.volumeMl,
+          price_inr: m.priceInr,
+          price_includes_tax: m.inclTax,
+          is_signature: m.signature,
+          verified_at: m.verifiedAt,
+        }))
+      : fb?.menu ?? [];
+
+    return {
+      id: iv.id,
+      zone_id: iv.z,
+      type: iv.t,
+      name: iv.n,
+      lat: iv.lat,
+      lng: iv.lng,
+      address: detail ? detail.address : (fb?.address ?? null),
+      osm_type: fb?.osm_type ?? null,
+      osm_id: fb?.osm_id ?? null,
+      website: detail ? detail.website : (fb?.website ?? null),
+      instagram: detail ? detail.instagram : (fb?.instagram ?? null),
+      price_band: (iv.pb as PriceBand | null) ?? fb?.price_band ?? null,
+      cost_for_two_inr: detail ? detail.costForTwoInr : (fb?.cost_for_two_inr ?? null),
+      tax_profile: fb?.tax_profile ?? 'standalone',
+      status: 'published',
+      tags,
+      hours,
+      happy_hours,
+      menu,
+    };
+  });
+}
+
 export default {
   useMeta,
   useVenueIndex,
   useZoneDetail,
   useDryDays,
   useSubmitCorrection,
+  mergeIndexAndZoneVenues,
   queryKeys,
 };

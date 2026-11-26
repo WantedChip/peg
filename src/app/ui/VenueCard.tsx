@@ -71,7 +71,10 @@ export const VenueCard: React.FC<VenueCardProps> = ({
   const tags = !isIndex ? venue.tags : [];
   const verifiedAt = isIndex
     ? venue.vd
-    : venue.menu?.[0]?.verified_at || venue.happy_hours?.[0]?.verified_at || null;
+    : venue.menu?.[0]?.verified_at ||
+      venue.happy_hours?.[0]?.verified_at ||
+      venue.hours?.[0]?.verified_at ||
+      null;
 
   // Determine dry-day status (explicit prop takes precedence over date check)
   const isDryActive =

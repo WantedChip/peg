@@ -16,6 +16,15 @@ describe('Zustand AppState Store', () => {
     expect(state.searchQuery).toBe('');
     expect(state.selectedCategory).toBeNull();
     expect(state.sortBy).toBe('recommended');
+    expect(state.theme).toBe('dark');
+  });
+
+  it('updates theme between dark and light via setTheme', () => {
+    expect(useAppStore.getState().theme).toBe('dark');
+    useAppStore.getState().setTheme('light');
+    expect(useAppStore.getState().theme).toBe('light');
+    useAppStore.getState().setTheme('dark');
+    expect(useAppStore.getState().theme).toBe('dark');
   });
 
   it('updates selectedVenueId via setSelectedVenueId', () => {

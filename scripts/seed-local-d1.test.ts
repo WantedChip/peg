@@ -461,12 +461,12 @@ describe('Local D1 Seeding Utility (scripts/seed-local-d1.ts)', () => {
       expect(config.d1_databases[0].migrations_dir).toBe('database/migrations');
     });
 
-    it('validates vite.config.ts configures dev proxy forwarding /api/* to localhost:8787', () => {
+    it('validates vite.config.ts configures dev proxy forwarding /api/* to 127.0.0.1:8787', () => {
       const viteConfigPath = path.resolve(process.cwd(), 'vite.config.ts');
       const viteConfig = fs.readFileSync(viteConfigPath, 'utf-8');
 
       expect(viteConfig).toContain("'/api'");
-      expect(viteConfig).toContain('http://localhost:8787');
+      expect(viteConfig).toContain('http://127.0.0.1:8787');
       expect(viteConfig).toContain('changeOrigin: true');
     });
   });
