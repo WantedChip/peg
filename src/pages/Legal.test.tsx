@@ -47,7 +47,6 @@ describe('Legal & Disclaimers Page (v0.9.3)', () => {
     expect(html).toContain('OpenStreetMap');
     expect(html).toContain('Open Database License (ODbL)');
     expect(html).toContain('MapLibre GL');
-    expect(html).toContain('OpenFreeMap');
     expect(html).toContain('Open Typography');
     expect(html).toContain('SIL Open Font License');
   });

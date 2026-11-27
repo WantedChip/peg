@@ -67,7 +67,7 @@
   line-height: 1.5;
 }
 
-/* Permanent attribution bar guaranteeing OpenFreeMap & OpenStreetMap credits */
+/* Permanent attribution bar guaranteeing OpenStreetMap & MapLibre credits */
 .attribution {
   position: absolute;
   right: 8px;

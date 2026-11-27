@@ -136,12 +136,12 @@ export const Data: React.FC = () => {
             </p>
             <ul>
               <li>
-                <strong>OpenStreetMap:</strong> Map data is &copy; OpenStreetMap contributors, licensed
-                under the Open Database License (ODbL).
+                <strong>OpenStreetMap:</strong> Map tiles and geographic data are &copy; OpenStreetMap
+                contributors, licensed under the Open Database License (ODbL).
               </li>
               <li>
-                <strong>MapLibre GL &amp; OpenFreeMap:</strong> Vector map rendering and global basemap tile
-                infrastructure.
+                <strong>MapLibre GL:</strong> Hardware-accelerated map rendering and interactive coverage
+                layers.
               </li>
               <li>
                 <strong>Community Volunteers:</strong> Local Mumbaikars who photograph menu boards, share

@@ -107,16 +107,30 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /^https:\/\/tiles\.openfreemap\.org\/.*/i,
+            urlPattern: /^https:\/\/tile\.openstreetmap\.org\/.*/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'peg-map-tiles',
               expiration: {
-                maxEntries: 200,
+                maxEntries: 250,
                 maxAgeSeconds: 60 * 60 * 24 * 14, // 14 days
               },
               cacheableResponse: {
-                statuses: [0, 200],
+                statuses: [200],
+              },
+            },
+          },
+          {
+            urlPattern: /^https:\/\/demotiles\.maplibre\.org\/font\/.*/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'peg-map-glyphs',
+              expiration: {
+                maxEntries: 50,
+                maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
+              },
+              cacheableResponse: {
+                statuses: [200],
               },
             },
           },

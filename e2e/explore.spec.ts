@@ -21,7 +21,6 @@ test.describe('Explore Flow E2E Suite', () => {
 
     const mapAttribution = page.locator('[data-testid="map-attribution"]');
     await expect(mapAttribution).toBeVisible();
-    await expect(mapAttribution).toContainText('OpenFreeMap');
     await expect(mapAttribution).toContainText('OpenStreetMap contributors');
     await expect(mapAttribution).toContainText('MapLibre');
 

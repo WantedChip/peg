@@ -113,7 +113,7 @@ const RouterBridge: React.FC<RouterBridgeProps> = (props) => {
  *
  * Enforces:
  * - Full viewport dimensions (100dvh) with zero document-level scroll leakage.
- * - Persistent MapLibre GL map layer below (MapView) with OpenFreeMap vector styles.
+ * - Persistent MapLibre GL map layer below (MapView) with OpenStreetMap raster tiles.
  * - Container query boundary (`container-type: inline-size; container-name: app-container`).
  * - Hardware safe-area insets padding for mobile devices and notches.
  * - Theme scoping: dark mode by default, supporting explicit light mode overrides.

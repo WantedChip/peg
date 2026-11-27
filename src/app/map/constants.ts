@@ -1,3 +1,5 @@
+import type { StyleSpecification } from 'maplibre-gl';
+
 /**
  * Coordinate, camera, style, layer, and bounding box constants for MapLibre GL in PEG.
  */
@@ -35,13 +37,72 @@ export const MMR_BOUNDS: [[number, number], [number, number]] = [
 export const DEFAULT_MAX_BOUNDS = INDIA_BOUNDS;
 
 /**
- * OpenFreeMap vector tile style endpoints.
- * Free, open, OpenStreetMap-backed vector tiles with dark mode default.
+ * OpenStreetMap Standard raster tile endpoints & inline MapLibre GL styles.
+ * Inline style specifications eliminate remote style JSON, TileJSON, and sprite
+ * round-trips for near-instant initial map rendering.
  */
-export const OPENFREEMAP_DARK_STYLE = 'https://tiles.openfreemap.org/styles/dark';
-export const OPENFREEMAP_LIBERTY_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
-export const OPENFREEMAP_POSITRON_STYLE = 'https://tiles.openfreemap.org/styles/positron';
-export const DEFAULT_MAP_STYLE = OPENFREEMAP_DARK_STYLE;
+export const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+export const OSM_GLYPHS_URL = 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf';
+export const OSM_RASTER_SOURCE_ID = 'osm-raster';
+export const OSM_BACKGROUND_LAYER_ID = 'osm-background';
+export const OSM_RASTER_LAYER_ID = 'osm-tiles';
+
+function createOsmStyle(options: {
+  backgroundColor: string;
+  brightnessMax: number;
+  contrast: number;
+  saturation: number;
+}): StyleSpecification {
+  return {
+    version: 8,
+    glyphs: OSM_GLYPHS_URL,
+    sources: {
+      [OSM_RASTER_SOURCE_ID]: {
+        type: 'raster',
+        tiles: [OSM_TILE_URL],
+        tileSize: 256,
+        maxzoom: DEFAULT_MAX_ZOOM,
+        attribution: '© OpenStreetMap contributors',
+      },
+    },
+    layers: [
+      {
+        id: OSM_BACKGROUND_LAYER_ID,
+        type: 'background',
+        paint: {
+          'background-color': options.backgroundColor,
+        },
+      },
+      {
+        id: OSM_RASTER_LAYER_ID,
+        type: 'raster',
+        source: OSM_RASTER_SOURCE_ID,
+        paint: {
+          'raster-fade-duration': 100,
+          'raster-brightness-max': options.brightnessMax,
+          'raster-contrast': options.contrast,
+          'raster-saturation': options.saturation,
+        },
+      },
+    ],
+  };
+}
+
+export const OSM_DARK_STYLE: StyleSpecification = createOsmStyle({
+  backgroundColor: '#141712',
+  brightnessMax: 0.82,
+  contrast: 0.06,
+  saturation: -0.08,
+});
+
+export const OSM_LIGHT_STYLE: StyleSpecification = createOsmStyle({
+  backgroundColor: '#f2efe9',
+  brightnessMax: 1,
+  contrast: 0,
+  saturation: 0,
+});
+
+export const DEFAULT_MAP_STYLE = OSM_DARK_STYLE;
 
 /**
  * Coverage GeoJSON source IDs

@@ -14,9 +14,12 @@ import {
   INDIA_BOUNDS,
   MMR_BOUNDS,
   DEFAULT_MAX_BOUNDS,
-  OPENFREEMAP_DARK_STYLE,
-  OPENFREEMAP_LIBERTY_STYLE,
-  OPENFREEMAP_POSITRON_STYLE,
+  OSM_TILE_URL,
+  OSM_GLYPHS_URL,
+  OSM_RASTER_SOURCE_ID,
+  OSM_RASTER_LAYER_ID,
+  OSM_DARK_STYLE,
+  OSM_LIGHT_STYLE,
   DEFAULT_MAP_STYLE,
   COVERAGE_MASK_SOURCE_ID,
   ZONES_SOURCE_ID,
@@ -88,11 +91,26 @@ describe('MapView constants & configuration specifications', () => {
     expect(DEFAULT_MAX_BOUNDS).toEqual(INDIA_BOUNDS);
   });
 
-  it('configures OpenFreeMap vector style URLs with dark default', () => {
-    expect(OPENFREEMAP_DARK_STYLE).toBe('https://tiles.openfreemap.org/styles/dark');
-    expect(OPENFREEMAP_LIBERTY_STYLE).toBe('https://tiles.openfreemap.org/styles/liberty');
-    expect(OPENFREEMAP_POSITRON_STYLE).toBe('https://tiles.openfreemap.org/styles/positron');
-    expect(DEFAULT_MAP_STYLE).toBe(OPENFREEMAP_DARK_STYLE);
+  it('configures OpenStreetMap raster tile styles with dark default and instant inline spec', () => {
+    expect(OSM_TILE_URL).toBe('https://tile.openstreetmap.org/{z}/{x}/{y}.png');
+    expect(OSM_GLYPHS_URL).toBe('https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf');
+
+    for (const style of [OSM_DARK_STYLE, OSM_LIGHT_STYLE]) {
+      expect(style.version).toBe(8);
+      expect(style.glyphs).toBe(OSM_GLYPHS_URL);
+      expect(style.sources[OSM_RASTER_SOURCE_ID]).toEqual(
+        expect.objectContaining({
+          type: 'raster',
+          tiles: [OSM_TILE_URL],
+          tileSize: 256,
+        })
+      );
+      expect(style.layers.some((l) => l.id === OSM_RASTER_LAYER_ID && l.type === 'raster')).toBe(
+        true
+      );
+    }
+
+    expect(DEFAULT_MAP_STYLE).toBe(OSM_DARK_STYLE);
   });
 
   it('configures coverage layer and source identifiers', () => {
@@ -231,13 +249,12 @@ describe('MapView static rendering & DOM structure', () => {
     expect(html).toContain('data-testid="map-canvas"');
   });
 
-  it('renders permanent attribution with OpenFreeMap and OpenStreetMap credits', () => {
+  it('renders permanent attribution with OpenStreetMap and MapLibre credits', () => {
     const html = renderToStaticMarkup(<MapView />);
     expect(html).toContain('data-testid="map-attribution"');
     expect(html).toContain('role="contentinfo"');
     expect(html).toContain('aria-label="Map data attribution"');
-    expect(html).toContain('href="https://openfreemap.org"');
-    expect(html).toContain('OpenFreeMap');
+    expect(html).not.toContain('openfreemap.org');
     expect(html).toContain('href="https://www.openstreetmap.org/copyright"');
     expect(html).toContain('OpenStreetMap contributors');
     expect(html).toContain('href="https://maplibre.org"');

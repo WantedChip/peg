@@ -51,15 +51,11 @@ describe('v0.9.3 Legal, Content & Disclaimer Review (DoD Audit)', () => {
   });
 
   describe('DoD 2: Map & Data Attribution Permanently Visible', () => {
-    it('permanently renders OpenFreeMap, OpenStreetMap contributors, and MapLibre credits on MapView', () => {
+    it('permanently renders OpenStreetMap contributors and MapLibre credits on MapView', () => {
       const html = renderToStaticMarkup(<MapView />);
       expect(html).toContain('data-testid="map-attribution"');
       expect(html).toContain('role="contentinfo"');
       expect(html).toContain('aria-label="Map data attribution"');
-
-      // OpenFreeMap
-      expect(html).toContain('OpenFreeMap');
-      expect(html).toContain('https://openfreemap.org');
 
       // OpenStreetMap contributors
       expect(html).toContain('OpenStreetMap contributors');
@@ -70,7 +66,7 @@ describe('v0.9.3 Legal, Content & Disclaimer Review (DoD Audit)', () => {
       expect(html).toContain('https://maplibre.org');
     });
 
-    it('credits OpenFreeMap, OpenStreetMap contributors, and MapLibre on /legal', () => {
+    it('credits OpenStreetMap contributors and MapLibre on /legal', () => {
       const html = renderToStaticMarkup(
         <MemoryRouter>
           <Legal />
@@ -78,10 +74,9 @@ describe('v0.9.3 Legal, Content & Disclaimer Review (DoD Audit)', () => {
       );
       expect(html).toContain('OpenStreetMap');
       expect(html).toContain('MapLibre GL');
-      expect(html).toContain('OpenFreeMap');
     });
 
-    it('credits OpenFreeMap, OpenStreetMap contributors, and MapLibre on /data', () => {
+    it('credits OpenStreetMap contributors and MapLibre on /data', () => {
       const html = renderToStaticMarkup(
         <MemoryRouter>
           <Data />
@@ -89,7 +84,6 @@ describe('v0.9.3 Legal, Content & Disclaimer Review (DoD Audit)', () => {
       );
       expect(html).toContain('OpenStreetMap');
       expect(html).toContain('MapLibre GL');
-      expect(html).toContain('OpenFreeMap');
     });
   });
 

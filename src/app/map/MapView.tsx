@@ -6,7 +6,7 @@ import React, {
   forwardRef,
   useCallback,
 } from 'react';
-import { Map, setWorkerUrl, type LngLatBoundsLike } from 'maplibre-gl';
+import { Map, setWorkerUrl, type LngLatBoundsLike, type StyleSpecification } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Venue, DryDayItem } from '../../core/types';
@@ -18,6 +18,8 @@ import {
   DEFAULT_MAX_ZOOM,
   DEFAULT_MAX_BOUNDS,
   DEFAULT_MAP_STYLE,
+  OSM_BACKGROUND_LAYER_ID,
+  OSM_RASTER_LAYER_ID,
   OUTSIDE_ZONE_TOAST_MESSAGE,
   TOAST_AUTO_DISMISS_MS,
 } from './constants';
@@ -45,7 +47,7 @@ if (typeof window !== 'undefined' && typeof setWorkerUrl === 'function' && mapli
 
 export interface MapViewProps {
   className?: string;
-  styleUrl?: string;
+  styleUrl?: string | StyleSpecification;
   center?: [number, number];
   zoom?: number;
   minZoom?: number;
@@ -84,7 +86,7 @@ export interface MapViewRef {
 
 /**
  * MapView encapsulates the MapLibre GL JS map instance, flat Mercator projection,
- * camera constraints for Mumbai, OpenFreeMap vector styling, 16 MMR zone coverage layers,
+ * camera constraints for Mumbai, OpenStreetMap Standard raster tile styling, 16 MMR zone coverage layers,
  * inverted grey mask layer, Google-Maps-style area search overlay, interactive venue pins,
  * floating map controls, and outside-zone tap feedback toast.
  */
@@ -327,13 +329,21 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
 
         mapRef.current = mapInstance;
 
+        let overlaysRegistered = false;
+        const ensureOverlaysRegistered = () => {
+          if (!mapInstance || overlaysRegistered) return;
+          overlaysRegistered = true;
+          registerMapOverlays(mapInstance);
+        };
+
         const handleMapLoaded = () => {
           if (!mapInstance) return;
           isMapLoadedRef.current = true;
-          registerMapOverlays(mapInstance);
+          ensureOverlaysRegistered();
           onMapReadyRef.current?.(mapInstance);
         };
 
+        mapInstance.on('style.load', ensureOverlaysRegistered);
         mapInstance.on('load', handleMapLoaded);
 
         mapInstance.on('error', (e) => {
@@ -379,6 +389,39 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       const map = mapRef.current;
       if (!map || prevStyleUrlRef.current === styleUrl) return;
       prevStyleUrlRef.current = styleUrl;
+
+      // Fast-path paint update when switching between inline OSM dark/light styles
+      if (
+        typeof styleUrl === 'object' &&
+        styleUrl !== null &&
+        typeof map.getLayer === 'function' &&
+        map.getLayer(OSM_RASTER_LAYER_ID) &&
+        typeof map.setPaintProperty === 'function'
+      ) {
+        const bgLayer = styleUrl.layers.find((l) => l.id === OSM_BACKGROUND_LAYER_ID);
+        const rasterLayer = styleUrl.layers.find((l) => l.id === OSM_RASTER_LAYER_ID);
+        if (bgLayer && 'paint' in bgLayer && bgLayer.paint && 'background-color' in bgLayer.paint) {
+          map.setPaintProperty(
+            OSM_BACKGROUND_LAYER_ID,
+            'background-color',
+            bgLayer.paint['background-color']
+          );
+        }
+        if (rasterLayer && rasterLayer.type === 'raster' && rasterLayer.paint) {
+          const rasterPaint = rasterLayer.paint;
+          const paintProps = [
+            'raster-brightness-max',
+            'raster-contrast',
+            'raster-saturation',
+          ] as const;
+          for (const prop of paintProps) {
+            if (rasterPaint[prop] !== undefined) {
+              map.setPaintProperty(OSM_RASTER_LAYER_ID, prop, rasterPaint[prop]);
+            }
+          }
+        }
+        return;
+      }
 
       if (typeof map.setStyle === 'function') {
         const handleStyleLoad = () => {
@@ -727,21 +770,13 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           </button>
         </div>
 
-        {/* Permanently visible map attribution for OpenFreeMap, OpenStreetMap contributors & MapLibre */}
+        {/* Permanently visible map attribution for OpenStreetMap contributors & MapLibre */}
         <div
           className={styles.attribution}
           data-testid="map-attribution"
           role="contentinfo"
           aria-label="Map data attribution"
         >
-          <a
-            href="https://openfreemap.org"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.attributionLink}
-          >
-            OpenFreeMap
-          </a>
           <span className={styles.attributionSeparator}>&copy;</span>
           <a
             href="https://www.openstreetmap.org/copyright"

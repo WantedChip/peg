@@ -142,16 +142,13 @@ export const Legal: React.FC = () => {
             </p>
             <ul>
               <li>
-                <strong>OpenStreetMap:</strong> Geographic coordinates, boundaries, and venue seed data
-                are sourced from OpenStreetMap (&copy; OpenStreetMap contributors), distributed under the
-                Open Database License (ODbL).
+                <strong>OpenStreetMap:</strong> Geographic coordinates, boundaries, venue seed data, and
+                standard map tiles are sourced from OpenStreetMap (&copy; OpenStreetMap contributors),
+                distributed under the Open Database License (ODbL).
               </li>
               <li>
                 <strong>MapLibre GL:</strong> Interactive map visual rendering uses MapLibre GL JS, an
                 open-source community fork under the 3-Clause BSD License.
-              </li>
-              <li>
-                <strong>OpenFreeMap:</strong> Vector map tile delivery infrastructure.
               </li>
               <li>
                 <strong>Open Typography:</strong> Web font typography provided via Fontsource: Anton

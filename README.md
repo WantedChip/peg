@@ -32,7 +32,7 @@ Peg operates strictly as an informational guide and planner: it never takes paym
 - **Live Open-Now & Timing Engine**: Accurate opening hours, happy-hour windows, and next-day closing times evaluated in `Asia/Kolkata` (IST) with midnight rollover handling.
 - **Maharashtra Dry-Day Alerts**: Dynamic detection and prominent warning banners on state-mandated dry days (e.g. Republic Day, Independence Day, Gandhi Jayanti, election days).
 - **Multi-Filter & Full-Text Search**: Instant search by venue name, category tags (Brewery, Cocktail Bar, Pub, Speakeasy), and happy-hour active status.
-- **Interactive Vector Maps**: Seamless spatial exploration powered by MapLibre GL JS and OpenFreeMap vector tiles (100% free, zero third-party API keys required).
+- **Interactive Maps**: Seamless spatial exploration powered by MapLibre GL JS and OpenStreetMap tiles (100% free, zero third-party API keys required).
 
 ### 2. Maharashtra-Aware Budget Planner
 - **Bounded Knapsack Drink Optimizer**: Pure algorithmic basket optimization that maximizes drink value and variety within the user's selected budget.
