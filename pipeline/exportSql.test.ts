@@ -16,6 +16,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import type { DatabaseSync as DatabaseSyncType } from 'node:sqlite';
 import {
@@ -389,8 +390,31 @@ describe('pipeline/exportSql.ts (Sub-phase v1.0.1)', () => {
     });
 
     it('executes generated SQL against local Cloudflare D1 without warnings', () => {
+      const isWindows = process.platform === 'win32';
+      const npxCmd = isWindows ? 'npx.cmd' : 'npx';
+      const migrateProc = spawnSync(
+        npxCmd,
+        ['wrangler', 'd1', 'migrations', 'apply', 'peg', '--local', '-y'],
+        {
+          cwd: process.cwd(),
+          shell: true,
+          encoding: 'utf-8',
+          env: process.env,
+        },
+      );
+      expect(migrateProc.status).toBe(0);
+
+      const customDb = new DatabaseSync(':memory:');
+      customDb.exec(schemaSql);
+      customDb.exec(
+        "INSERT INTO zones (id, name, grp, center_lat, center_lng, status) VALUES ('bandra', 'Bandra', 'Western Suburbs', 19.055, 72.836, 'active');",
+      );
+      customDb.exec(
+        "INSERT INTO meta (key, value) VALUES ('dataVersion', '1');",
+      );
+
       const result = exportDbToD1Sql({
-        dbPath: DEFAULT_DB_PATH,
+        db: customDb,
         outputPath: testOutFile,
         validate: true,
         testLocalD1: true,

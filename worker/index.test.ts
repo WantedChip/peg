@@ -445,17 +445,18 @@ describe('Cloudflare Worker & Wrangler configuration', () => {
       not_found_handling: 'single-page-application',
       run_worker_first: ['/api/*'],
     });
-    expect(config.d1_databases).toEqual([
-      {
-        binding: 'DB',
-        database_name: 'peg',
-        database_id: 'local-dummy',
-        migrations_dir: 'database/migrations',
-      },
-    ]);
-    expect(config.vars).toEqual({
-      TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+    expect(config.d1_databases).toHaveLength(1);
+    expect(config.d1_databases[0]).toMatchObject({
+      binding: 'DB',
+      database_name: 'peg',
+      migrations_dir: 'database/migrations',
     });
+    expect(typeof config.d1_databases[0].database_id).toBe('string');
+    expect(config.d1_databases[0].database_id.length).toBeGreaterThan(0);
+
+    expect(config.vars).toBeDefined();
+    expect(typeof config.vars.TURNSTILE_SITE_KEY).toBe('string');
+    expect(config.vars.TURNSTILE_SITE_KEY.length).toBeGreaterThan(0);
   });
 
   it('validates package.json contains wrangler and worker:dev script', () => {

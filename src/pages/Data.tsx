@@ -165,12 +165,23 @@ export const Data: React.FC = () => {
                 prices.
               </li>
               <li>
-                <strong>GitHub Pull Requests &amp; Issues:</strong> File an issue or PR on our public
-                repository with a photo of the current physical menu or bill.
-              </li>
-              <li>
-                <strong>Direct Email:</strong> Send updates or menu photos directly to{' '}
-                <a href="mailto:corrections@peg.night">corrections@peg.night</a>.
+                <strong>GitHub Issues &amp; Pull Requests:</strong> File a{' '}
+                <a
+                  href="https://github.com/WantedChip/peg/issues/new?template=data_issue.yml"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Venue / Data Issue ↗
+                </a>{' '}
+                or open a{' '}
+                <a
+                  href="https://github.com/WantedChip/peg/pulls"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Pull Request ↗
+                </a>{' '}
+                on our public repository with a photo or link to the current menu or bill.
               </li>
             </ol>
             <p>

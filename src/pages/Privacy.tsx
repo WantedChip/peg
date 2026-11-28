@@ -128,13 +128,9 @@ export const Privacy: React.FC = () => {
           <div className={styles.prose}>
             <p>
               If you have any questions or concerns regarding this privacy policy or our open-source
-              architecture, please contact us:
+              architecture, please reach out via GitHub:
             </p>
             <ul>
-              <li>
-                Email:{' '}
-                <a href="mailto:privacy@peg.night">privacy@peg.night</a>
-              </li>
               <li>
                 GitHub Repository:{' '}
                 <a
@@ -143,6 +139,36 @@ export const Privacy: React.FC = () => {
                   rel="noopener noreferrer"
                 >
                   github.com/WantedChip/peg ↗
+                </a>
+              </li>
+              <li>
+                Bug Reports &amp; Feature Requests:{' '}
+                <a
+                  href="https://github.com/WantedChip/peg/issues/new/choose"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open a GitHub Issue ↗
+                </a>
+              </li>
+              <li>
+                Pull Requests:{' '}
+                <a
+                  href="https://github.com/WantedChip/peg/pulls"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Submit a Pull Request ↗
+                </a>
+              </li>
+              <li>
+                Security Vulnerabilities (Private):{' '}
+                <a
+                  href="https://github.com/WantedChip/peg/security/advisories/new"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub Security Advisories ↗
                 </a>
               </li>
             </ul>

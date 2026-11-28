@@ -1,0 +1,76 @@
+name: Venue / Data Issue
+description: Report inaccurate venue pricing, opening hours, happy hours, dry days, or map coordinates.
+title: "[Data]: "
+labels:
+  - "data"
+  - "triage"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Help keep Peg's Mumbai & MMR nightlife data accurate!
+        *(Note: You can also submit quick corrections directly on any venue card in the app via **Suggest a Correction**.)*
+
+  - type: dropdown
+    id: zone
+    attributes:
+      label: MMR Zone
+      options:
+        - Colaba
+        - Lower Parel
+        - Worli
+        - Bandra
+        - BKC
+        - Kurla
+        - Vidyavihar
+        - Ghatkopar
+        - Sakinaka
+        - Powai
+        - Bhandup
+        - Mulund
+        - Thane
+        - Andheri
+        - DN Nagar
+        - Versova
+        - Citywide / Maharashtra (e.g. Dry Day)
+    validations:
+      required: true
+
+  - type: input
+    id: venue
+    attributes:
+      label: Venue Name (or ID)
+      placeholder: "e.g. Bandra Craft Taproom (or N/A for dry-day updates)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: issue_type
+    attributes:
+      label: Data Issue Type
+      options:
+        - Menu item price or tax profile mismatch
+        - Opening / closing hours incorrect
+        - Happy hour timing or discount rule incorrect
+        - Venue permanently closed or relocated
+        - Map pin / coordinates off
+        - Maharashtra dry-day calendar update
+        - New venue suggestion
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Current vs. Correct Information
+      description: Tell us what Peg currently shows and what the verified correction should be (in whole INR / IST times).
+    validations:
+      required: true
+
+  - type: textarea
+    id: source
+    attributes:
+      label: Verification Source
+      description: Link to official menu, Instagram post, government notification (for dry days), or bill photo/notes.
+    validations:
+      required: true

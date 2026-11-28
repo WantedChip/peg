@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability (Private Advisory)
+    url: https://github.com/WantedChip/peg/security/advisories/new
+    about: Please report security vulnerabilities privately — never in a public issue.
+  - name: Live App (Community Corrections)
+    url: https://peg.mishrasoham.com/app/explore
+    about: You can also submit quick venue pricing or hours corrections directly inside the app.

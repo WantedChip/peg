@@ -1,0 +1,90 @@
+name: Security — CodeQL, Dependency Audit & Hygiene
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Weekly Monday 03:00 UTC (08:30 IST)
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  codeql:
+    name: CodeQL Analysis (JS/TS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v4
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:javascript-typescript"
+
+  dependency-audit:
+    name: npm Dependency Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Audit production dependencies (high/critical gate)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Full workspace audit summary (informational)
+        run: npm audit --audit-level=moderate || true
+
+  repo-hygiene:
+    name: Secret & Gitignore Hygiene Guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Ensure private/generated paths are not committed
+        run: |
+          FORBIDDEN=$(git ls-files .agents .env ".env.*" database/*.db database/*.sqlite exports dataset | grep -v '^\.env\.example$' || true)
+          if [ -n "$FORBIDDEN" ]; then
+            echo "Error: Forbidden private or generated files are tracked in git:"
+            echo "$FORBIDDEN"
+            exit 1
+          fi
+          echo "No forbidden private or generated files are tracked."
+
+      - name: Ensure no Turnstile secret key is committed in wrangler.jsonc
+        run: |
+          if grep -q "TURNSTILE_SECRET_KEY" wrangler.jsonc; then
+            echo "Error: TURNSTILE_SECRET_KEY must be stored as a Cloudflare Secret, never in wrangler.jsonc."
+            exit 1
+          fi
+          echo "wrangler.jsonc secret check passed."

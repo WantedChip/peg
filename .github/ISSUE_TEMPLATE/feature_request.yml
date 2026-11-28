@@ -1,0 +1,51 @@
+name: Feature Request
+description: Propose a new capability or UX improvement for Peg.
+title: "[Feature]: "
+labels:
+  - "enhancement"
+  - "triage"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Peg aims to stay fast, cookieless, free-tier friendly, and strictly informational (no payments, orders, or alcohol delivery).
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Feature Area
+      options:
+        - Explore & Discovery Filters
+        - Map & Zone Boundaries
+        - Budget Planner
+        - Hop & Crawl Planner
+        - Bill Splitter & Sharing
+        - Accessibility / PWA
+        - Data Pipeline / Coverage Zone
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What night-out planning problem does this solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe how the feature should work from a user's perspective.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: alignment
+    attributes:
+      label: Project Alignment
+      options:
+        - label: Works without user accounts, cookies, or paid third-party APIs
+        - label: Informational/planning only (no ordering, payments, or delivery)

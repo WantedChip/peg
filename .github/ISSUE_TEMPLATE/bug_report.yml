@@ -1,0 +1,89 @@
+name: Bug Report
+description: Report a bug in the Peg web app, planners, map, PWA, or Cloudflare Worker API.
+title: "[Bug]: "
+labels:
+  - "bug"
+  - "triage"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug in **Peg**!
+        - For **wrong venue prices, hours, or closed bars**, please use the **Venue / Data Issue** template instead.
+        - For **security vulnerabilities**, please use [GitHub Security Advisories](https://github.com/WantedChip/peg/security/advisories/new) instead of a public issue.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      description: Which part of Peg experienced the issue?
+      options:
+        - Explore & MapLibre Map
+        - Budget Planner & Tax Calculator
+        - Hop & Bar Crawl Planner
+        - Bill Splitter & Share Link (#plan=)
+        - Venue Detail & Community Corrections (Turnstile)
+        - Landing / Static Pages (/about, /data, /legal, etc.)
+        - Cloudflare Worker API (/api/*)
+        - PWA / Offline Mode
+        - Build / Tests / CI
+    validations:
+      required: true
+
+  - type: dropdown
+    id: viewport
+    attributes:
+      label: Viewport / Device
+      options:
+        - Mobile (375px / phone)
+        - Tablet (768px / iPad)
+        - Desktop (1280px+ / laptop)
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser & OS
+      placeholder: "e.g. Chrome 131 on Android 15 / Safari on iOS 18 / Edge on Windows 11"
+    validations:
+      required: true
+
+  - type: input
+    id: url
+    attributes:
+      label: Page URL or Route
+      placeholder: "e.g. https://peg.mishrasoham.com/app/budget"
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the unexpected behavior clearly.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      value: |
+        1. Go to '...'
+        2. Click on '...'
+        3. Observe '...'
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots or Console Errors
+      description: Paste any browser console errors, failed network responses, or drag-and-drop screenshots here.
