@@ -12,12 +12,12 @@
     {
       "binding": "DB",
       "database_name": "peg",
-      "database_id": "local-dummy",
+      "database_id": "539a737f-9ebc-4d35-ab62-26c87d7d3130",
       "migrations_dir": "database/migrations"
     }
   ],
   "vars": {
-    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGXLqyijf2DEY8sj"
   },
   "observability": {
     "enabled": true
