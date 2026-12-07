@@ -475,6 +475,7 @@ describe('worker/routes/corrections endpoint', () => {
       expect(res.status).toBe(500);
       const json = await res.json();
       expect(json).toHaveProperty('error', 'Database Error');
+      expect(json).not.toHaveProperty('details');
     });
   });
 

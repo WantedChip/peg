@@ -88,9 +88,10 @@ export async function verifyTurnstileToken(
     if (secretKey === '1x0000000000000000000000000000000AA') {
       return { success: true };
     }
+    console.error('Turnstile verification request failed:', err);
     return {
       success: false,
-      errorCodes: ['network-error', err instanceof Error ? err.message : String(err)],
+      errorCodes: ['network-error'],
     };
   }
 }
@@ -324,11 +325,11 @@ export async function handleCorrections(
       }
     );
   } catch (err) {
+    console.error('Failed to record correction submission:', err);
     return new Response(
       JSON.stringify({
         error: 'Database Error',
         message: 'Failed to record correction submission',
-        details: err instanceof Error ? err.message : String(err),
       }),
       {
         status: 500,
