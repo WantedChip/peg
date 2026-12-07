@@ -2,6 +2,10 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Budget Planner Flow E2E Suite', () => {
   test.beforeEach(async ({ page }) => {
+    // Pin browser clock to 8:00 PM IST (20:00 IST = 14:30 UTC) so open-now and
+    // opening-soon venue filters behave deterministically regardless of CI run time.
+    await page.clock.setFixedTime('2026-12-07T14:30:00Z');
+
     // Pre-accept age gate
     await page.addInitScript(() => {
       localStorage.setItem('peg_age_gate_accepted', 'true');

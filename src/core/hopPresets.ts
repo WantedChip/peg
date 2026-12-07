@@ -36,6 +36,7 @@ import {
   type HopStop,
 } from './hop';
 import {
+  getIstNow,
   type TimeReference,
 } from './timing';
 import type { TagKind } from './types';
@@ -387,15 +388,15 @@ export function validateHopPreset(
     };
   }
 
-  // Create start time matching preset target start minutes on base day
-  const targetDate = new Date();
-  // Set target hour & minute
-  const targetHour = Math.floor(preset.targetStartMinutes / 60);
-  const targetMin = preset.targetStartMinutes % 60;
-  targetDate.setHours(targetHour, targetMin, 0, 0);
+  // Create start time matching preset target start minutes in IST (Asia/Kolkata)
+  const istNow = getIstNow();
+  const targetStartTime: TimeReference = {
+    dow: istNow.dow,
+    minutes: preset.targetStartMinutes,
+  };
 
   const routeOptions: HopRouteOptions = {
-    startTime: options.startTime ?? targetDate,
+    startTime: options.startTime ?? targetStartTime,
     mode: options.mode ?? preset.recommendedMode,
     dwellMinutes: options.dwellMinutes ?? preset.defaultDwellMinutes,
     isDryDay: options.isDryDay ?? false,

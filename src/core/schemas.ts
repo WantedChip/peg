@@ -128,7 +128,7 @@ export const correctionStatusSchema = z.enum([
  */
 export const inrPriceSchema = z
   .number({
-    invalid_type_error: 'Price must be a number',
+    error: 'Price must be a number',
   })
   .int('Price in INR must be an integer (whole rupees)')
   .min(0, 'Price in INR cannot be negative');
@@ -138,7 +138,7 @@ export const inrPriceSchema = z
  */
 export const openMinSchema = z
   .number({
-    invalid_type_error: 'open_min must be a number',
+    error: 'open_min must be a number',
   })
   .int('open_min must be an integer')
   .min(0, 'open_min must be >= 0 (minutes from 00:00)')
@@ -150,7 +150,7 @@ export const openMinSchema = z
  */
 export const closeMinSchema = z
   .number({
-    invalid_type_error: 'close_min must be a number',
+    error: 'close_min must be a number',
   })
   .int('close_min must be an integer')
   .min(0, 'close_min must be >= 0');
@@ -160,7 +160,7 @@ export const closeMinSchema = z
  */
 export const dowSchema = z
   .number({
-    invalid_type_error: 'dow must be a number',
+    error: 'dow must be a number',
   })
   .int('dow must be an integer')
   .min(0, 'dow must be between 0 (Monday) and 6 (Sunday)')
@@ -171,7 +171,7 @@ export const dowSchema = z
  */
 export const dowMaskSchema = z
   .number({
-    invalid_type_error: 'dow_mask must be a number',
+    error: 'dow_mask must be a number',
   })
   .int('dow_mask must be an integer')
   .min(1, 'dow_mask must be between 1 and 127')
@@ -183,7 +183,7 @@ export const dowMaskSchema = z
  */
 export const isoUtcTimestampSchema = z
   .string({
-    invalid_type_error: 'Timestamp must be a string',
+    error: 'Timestamp must be a string',
   })
   .refine(
     (val) => {
@@ -215,7 +215,7 @@ export const isoUtcTimestampSchema = z
  */
 export const dateStringSchema = z
   .string({
-    invalid_type_error: 'Date must be a string',
+    error: 'Date must be a string',
   })
   .refine(
     (val) => {
@@ -542,7 +542,7 @@ export const correctionSubmissionSchema = z
     venue_id: z.string().min(1, 'venue_id must not be empty').optional(),
     field: z.string().min(1, 'field must not be empty'),
     proposedValue: z
-      .union([z.string().min(1), z.record(z.unknown()), z.array(z.unknown())])
+      .union([z.string().min(1), z.record(z.string(), z.unknown()), z.array(z.unknown())])
       .optional(),
     proposed_json: z.string().min(1, 'proposed_json must not be empty').optional(),
     note: z.string().max(1000, 'note must be at most 1000 characters').nullable().optional(),

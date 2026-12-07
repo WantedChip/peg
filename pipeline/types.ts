@@ -832,8 +832,8 @@ export const evalReportSchema = z.object({
   gatePassed: z.boolean(),
   priceAccuracyPct: z.number().min(0).max(100),
   overallAccuracyPct: z.number().min(0).max(100),
-  categoryMetrics: z.record(evalCategoryMetricsSchema),
-  fieldMetrics: z.record(evalFieldMetricsSchema),
+  categoryMetrics: z.record(z.string(), evalCategoryMetricsSchema),
+  fieldMetrics: z.record(z.string(), evalFieldMetricsSchema),
   mismatches: z.array(evalMismatchDetailSchema),
   summary: z.string(),
 });
