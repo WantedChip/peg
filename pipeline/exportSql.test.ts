@@ -389,7 +389,10 @@ describe('pipeline/exportSql.ts (Sub-phase v1.0.1)', () => {
       }).toThrow(/Database file not found/);
     });
 
-    it('executes generated SQL against local Cloudflare D1 without warnings', () => {
+    it(
+      'executes generated SQL against local Cloudflare D1 without warnings',
+      { timeout: 60_000 },
+      () => {
       const isWindows = process.platform === 'win32';
       const npxCmd = isWindows ? 'npx.cmd' : 'npx';
       const migrateProc = spawnSync(

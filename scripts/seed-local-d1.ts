@@ -458,8 +458,8 @@ function isDirectExecution(): boolean {
   if (typeof process === 'undefined' || !process.argv || process.argv.length < 2) {
     return false;
   }
-  const isViteNode = process.argv.some((arg) => arg.toLowerCase().includes('vite-node'));
-  const isSelf = process.argv.some((arg) => arg.toLowerCase().includes('seed-local-d1'));
+  const isViteNode = process.argv.some((arg: string) => arg.toLowerCase().includes('vite-node'));
+  const isSelf = process.argv.some((arg: string) => arg.toLowerCase().includes('seed-local-d1'));
   return isViteNode || isSelf;
 }
 
