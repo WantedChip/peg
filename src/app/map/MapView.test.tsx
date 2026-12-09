@@ -84,6 +84,8 @@ import {
   setupHopRouteLayers,
   applyOverlayTheme,
   computeNext3DCameraOptions,
+  computeZoomAutoPitchTarget,
+  computeContinuousAutoPitch,
   computeMobileCameraPadding,
 } from './index';
 import { AppContainer } from '../ui/AppContainer';
@@ -140,34 +142,36 @@ describe('MapView constants & configuration specifications', () => {
     );
     expect(dark.light).toEqual({
       anchor: 'viewport',
-      color: '#f4ffe0',
-      intensity: 0.55,
-      position: [1.5, 210, 35],
+      color: '#f3f8ee',
+      intensity: 0.78,
+      position: [1.3, 210, 26],
     });
     expect(light.light).toEqual({
       anchor: 'viewport',
       color: '#ffffff',
-      intensity: 0.45,
-      position: [1.5, 210, 35],
+      intensity: 0.52,
+      position: [1.3, 210, 26],
     });
 
     const darkBg = dark.layers.find((l) => l.id === 'peg-background');
     const darkWater = dark.layers.find((l) => l.id === 'peg-water-fill');
     const darkBuilding = dark.layers.find((l) => l.id === 'peg-building-3d');
+    const darkTallAccent = dark.layers.find((l) => l.id === 'peg-building-tall-accent');
     const placeSuburb = dark.layers.find((l) => l.id === 'peg-place-neighborhood');
 
     expect(darkBg?.type === 'background' ? darkBg.paint?.['background-color'] : undefined).toBe(
-      '#1e231c'
+      '#22281f'
     );
     expect(darkWater?.type === 'fill' ? darkWater.paint?.['fill-color'] : undefined).toBe(
-      '#131d24'
+      '#162733'
     );
     expect(darkBuilding?.type).toBe('fill-extrusion');
     expect(darkBuilding?.minzoom).toBe(12.8);
+    expect(darkTallAccent?.type).toBe('fill-extrusion');
     expect(placeSuburb && 'filter' in placeSuburb ? placeSuburb.filter : undefined).toEqual([
       'in',
       ['get', 'class'],
-      ['literal', ['city', 'town', 'suburb']],
+      ['literal', ['city', 'town']],
     ]);
   });
 
@@ -682,6 +686,24 @@ describe('Theme diffing, 3D toggle camera math, and accessible controls', () => 
       bearing: 0,
       duration: 450,
     });
+  });
+
+  it('applies wide zoom hysteresis and continuous live zoom-pitch ramp', () => {
+    // Hysteresis deadband between 12.2 and 13.5 returns null (no jitter)
+    expect(computeZoomAutoPitchTarget(13.0, 0, true)).toBeNull();
+    expect(computeZoomAutoPitchTarget(12.5, 50, true)).toBeNull();
+    // Auto-tilt up when zooming past 13.5 with 3D enabled
+    expect(computeZoomAutoPitchTarget(13.6, 0, true)).toBe(50);
+    // Respect disabled 3D state
+    expect(computeZoomAutoPitchTarget(14.0, 0, false)).toBeNull();
+    // Auto-flatten when zooming out below 12.2
+    expect(computeZoomAutoPitchTarget(12.1, 50, true)).toBe(0);
+
+    // Continuous smooth pitch ramp during live zoom gestures
+    expect(computeContinuousAutoPitch(12.0, true)).toBe(0);
+    expect(computeContinuousAutoPitch(13.25, true)).toBe(25);
+    expect(computeContinuousAutoPitch(14.0, true)).toBe(50);
+    expect(computeContinuousAutoPitch(14.5, false)).toBe(0);
   });
 
   it('renders accessible keyboard-focusable 3D toggle button with aria-pressed', () => {

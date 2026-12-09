@@ -144,12 +144,12 @@ export function applyOverlayTheme(map: MapLibreMap, theme: 'dark' | 'light'): vo
   setPaint(
     ZONE_BORDER_CASING_LAYER_ID,
     'line-color',
-    isLight ? 'rgba(17, 20, 15, 0.14)' : ZONE_BORDER_CASING_COLOR
+    isLight ? 'rgba(17, 20, 15, 0.16)' : ZONE_BORDER_CASING_COLOR
   );
   setPaint(ZONE_BORDERS_LAYER_ID, 'line-color', isLight ? '#11140f' : ZONE_BORDER_COLOR);
   setPaint(ZONE_ACTIVE_BORDER_LAYER_ID, 'line-color', isLight ? '#b93217' : ZONE_BORDER_COLOR);
-  setPaint(ZONE_LABELS_LAYER_ID, 'text-color', isLight ? '#11140f' : ZONE_LABEL_COLOR);
-  setPaint(ZONE_LABELS_LAYER_ID, 'text-halo-color', isLight ? '#fbfaf4' : '#0d0f0c');
+  setPaint(ZONE_LABELS_LAYER_ID, 'text-color', ZONE_LABEL_COLOR);
+  setPaint(ZONE_LABELS_LAYER_ID, 'text-halo-color', isLight ? '#11140f' : '#0d0f0c');
   setPaint(COMING_SOON_LAYER_ID, 'text-color', isLight ? '#595b52' : COMING_SOON_COLOR);
   setPaint(COMING_SOON_LAYER_ID, 'text-halo-color', isLight ? '#fbfaf4' : '#0d0f0c');
   setPaint(VENUE_CLUSTERS_GLOW_LAYER_ID, 'circle-color', isLight ? '#11140f' : '#d7ff58');
@@ -184,6 +184,35 @@ export function applyOverlayTheme(map: MapLibreMap, theme: 'dark' | 'light'): vo
   setPaint(HOP_ROUTE_CASING_LAYER_ID, 'line-color', isLight ? '#11140f' : HOP_ROUTE_CASING_COLOR);
   setPaint(HOP_ROUTE_FLOW_LAYER_ID, 'line-color', isLight ? '#fbfaf4' : '#0d0f0c');
   setPaint(HOP_STOPS_CIRCLE_LAYER_ID, 'circle-stroke-color', isLight ? '#11140f' : HOP_STOP_STROKE_COLOR);
+}
+
+/**
+ * Computes a smooth continuous 3D pitch angle directly from zoom level during
+ * interactive zoom gestures (`0°` at <= 12.5 ramping smoothly to `50°` at >= 14.0).
+ */
+export function computeContinuousAutoPitch(currentZoom: number, is3DEnabled: boolean): number {
+  if (!is3DEnabled) return 0;
+  const t = Math.max(0, Math.min(1, (currentZoom - 12.5) / 1.5));
+  const smoothT = t * t * (3 - 2 * t);
+  return Math.round(smoothT * 50 * 10) / 10;
+}
+
+/**
+ * Computes the next automatic 3D pitch transition on zoom-end with wide hysteresis
+ * (tilting up at >= 13.5 and flattening at <= 12.2) without rotating bearing on scroll wheel.
+ */
+export function computeZoomAutoPitchTarget(
+  currentZoom: number,
+  currentPitch: number,
+  is3DEnabled: boolean
+): number | null {
+  if (currentZoom >= 13.5 && is3DEnabled && currentPitch < 5) {
+    return 50;
+  }
+  if (currentZoom <= 12.2 && currentPitch > 5) {
+    return 0;
+  }
+  return null;
 }
 
 /**
@@ -390,7 +419,7 @@ export function setupCoverageLayers(
         },
         paint: {
           'line-color': ZONE_BORDER_CASING_COLOR,
-          'line-width': ['interpolate', ['linear'], ['zoom'], 8, 3, 12, 4.5, 16, 6],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 8, 4, 12, 6, 16, 8],
         },
       },
       labelBeforeId
@@ -409,9 +438,9 @@ export function setupCoverageLayers(
         },
         paint: {
           'line-color': ZONE_BORDER_COLOR,
-          'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.5, 12, 2.0, 16, 2.6],
-          'line-opacity': 0.9,
-          'line-dasharray': [2, 2.2],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.8, 12, 2.4, 16, 3.0],
+          'line-opacity': 0.94,
+          'line-dasharray': [2.2, 2.0],
         },
       },
       labelBeforeId
@@ -445,11 +474,12 @@ export function setupCoverageLayers(
       type: 'symbol',
       source: ZONES_CENTROIDS_SOURCE_ID,
       minzoom: 10.2,
-      maxzoom: 14.8,
+      maxzoom: 16.5,
       layout: {
+        'symbol-sort-key': 0,
         'text-field': ['get', 'name'],
         'text-font': [MAP_FONT_DISPLAY],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 10.2, 11.5, 14, 15.5],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 10.2, 13, 14, 19],
         'text-transform': 'uppercase',
         'text-letter-spacing': 0.08,
         'text-anchor': 'center',
@@ -458,7 +488,7 @@ export function setupCoverageLayers(
       paint: {
         'text-color': ZONE_LABEL_COLOR,
         'text-halo-color': '#0d0f0c',
-        'text-halo-width': 1.8,
+        'text-halo-width': 2.8,
       },
     });
   }
@@ -789,6 +819,21 @@ function resolveZoneDisplayName(zoneId: string): string {
 }
 
 /**
+ * Formats a concise single-line pill callout label so venue badges remain sleek
+ * horizontal capsules rather than wrapping into tall multi-line rectangles.
+ */
+export function formatVenuePillLabel(name: string): string {
+  const cleaned = name.replace(/\s*\(Test\)\s*/gi, '').trim();
+  if (cleaned.length <= 20) return cleaned;
+  const truncated = cleaned.slice(0, 19);
+  const lastSpace = truncated.lastIndexOf(' ');
+  if (lastSpace >= 10) {
+    return `${truncated.slice(0, lastSpace)}…`;
+  }
+  return `${truncated.trimEnd()}…`;
+}
+
+/**
  * Creates a GeoJSON FeatureCollection of venue Point features with status & selection metadata.
  */
 export function createVenuePinsGeoJson(
@@ -831,6 +876,7 @@ export function createVenuePinsGeoJson(
         properties: {
           id: venue.id,
           name: venue.name,
+          pillLabel: formatVenuePillLabel(venue.name),
           zoneId: venue.zone_id,
           zoneName: resolveZoneDisplayName(venue.zone_id),
           type: venue.type,
@@ -1030,6 +1076,14 @@ export function setupVenuePinsLayers(
           minzoom: 13.5,
           filter: ['!', ['has', 'point_count']],
           layout: {
+            'symbol-sort-key': [
+              'case',
+              ['==', ['get', 'isSelected'], true],
+              0,
+              ['==', ['get', 'pinState'], 'open'],
+              1,
+              2,
+            ],
             'icon-image': [
               'case',
               ['==', ['get', 'isSelected'], true],
@@ -1039,14 +1093,15 @@ export function setupVenuePinsLayers(
               VENUE_PILL_CLOSED_ID,
             ],
             'icon-text-fit': 'both',
-            'icon-text-fit-padding': [4, 8, 5, 8],
-            'text-field': ['get', 'name'],
+            'icon-text-fit-padding': [3, 9, 5, 9],
+            'text-field': ['coalesce', ['get', 'pillLabel'], ['get', 'name']],
             'text-font': [MAP_FONT_MONO],
-            'text-size': 10.5,
+            'text-size': 10,
+            'text-max-width': 40,
             'text-transform': 'uppercase',
             'text-letter-spacing': 0.04,
             'text-anchor': 'bottom',
-            'text-offset': [0, -1.15],
+            'text-offset': [0, -1.1],
             'text-allow-overlap': false,
             'text-optional': true,
           },
@@ -1057,7 +1112,7 @@ export function setupVenuePinsLayers(
               '#0d0f0c',
               ['==', ['get', 'pinState'], 'open'],
               '#0d0f0c',
-              '#9ba092',
+              '#b4baab',
             ],
           },
         });

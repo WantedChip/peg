@@ -53,42 +53,122 @@ function setPixel(
 }
 
 /**
- * 16x16px halftone dot tile (radial dot at tile center) for water overlays.
+ * 96x96px (@2x DPR = 48x48 CSS px) silky stylized bathymetric water shimmer tile
+ * inspired by clean GTA-style ocean rendering without jagged high-contrast noise.
  */
-function buildWaterHalftone(r: number, g: number, b: number, maxAlpha: number): RgbaImageData {
-  const size = 16;
+function buildWaterWaves(
+  crestR: number,
+  crestG: number,
+  crestB: number,
+  troughR: number,
+  troughG: number,
+  troughB: number
+): RgbaImageData {
+  const size = 96;
   const data = new Uint8Array(size * size * 4);
-  const cx = size / 2 - 0.5;
-  const cy = size / 2 - 0.5;
-  const radius = 2.6;
 
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const dist = Math.hypot(x - cx, y - cy);
-      if (dist <= radius) {
-        const falloff = Math.max(0, 1 - dist / radius);
-        const alpha = Math.round(maxAlpha * Math.pow(falloff, 0.55));
-        setPixel(data, size, x, y, r, g, b, alpha);
+  const bands: Array<{ ox: number; oy: number; len: number }> = [
+    { ox: 8, oy: 18, len: 30 },
+    { ox: 54, oy: 36, len: 28 },
+    { ox: 18, oy: 62, len: 32 },
+    { ox: 62, oy: 82, len: 24 },
+  ];
+
+  for (const r of bands) {
+    for (let dx = 0; dx < r.len; dx++) {
+      const t = dx / Math.max(1, r.len - 1);
+      const waveY = Math.sin(t * Math.PI * 2) * 1.4;
+      const taper = Math.sin(t * Math.PI);
+      const px = (r.ox + dx) % size;
+
+      for (let dy = -1; dy <= 2; dy++) {
+        const py = (Math.round(r.oy + waveY) + dy + size) % size;
+        if (dy <= 0) {
+          const alpha = Math.round(72 * taper * (dy === 0 ? 1 : 0.4));
+          setPixel(data, size, px, py, crestR, crestG, crestB, alpha);
+        } else {
+          const alpha = Math.round(48 * taper);
+          setPixel(data, size, px, py, troughR, troughG, troughB, alpha);
+        }
       }
     }
   }
+
   return { width: size, height: size, data };
 }
 
 /**
- * 20x20px architectural graph-paper grid matching PEG's sidebar texture.
+ * 96x96px (@2x DPR = 48x48 CSS px) seamless organic cluster of miniature 3D tree
+ * canopies in varied radii so parks, mangroves, and forests scatter naturally.
  */
-function buildParkGrid(r: number, g: number, b: number, alpha: number): RgbaImageData {
-  const size = 20;
+function buildParkCanopies(
+  shadowR: number,
+  shadowG: number,
+  shadowB: number,
+  rimR: number,
+  rimG: number,
+  rimB: number,
+  midR: number,
+  midG: number,
+  midB: number,
+  topR: number,
+  topG: number,
+  topB: number
+): RgbaImageData {
+  const size = 96;
   const data = new Uint8Array(size * size * 4);
 
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      if (x === 0 || y === 0) {
-        setPixel(data, size, x, y, r, g, b, alpha);
+  const trees: Array<{ cx: number; cy: number; r: number }> = [
+    { cx: 14, cy: 16, r: 7.4 },
+    { cx: 41, cy: 11, r: 5.0 },
+    { cx: 74, cy: 20, r: 6.6 },
+    { cx: 29, cy: 38, r: 4.5 },
+    { cx: 56, cy: 44, r: 7.8 },
+    { cx: 86, cy: 52, r: 4.4 },
+    { cx: 16, cy: 66, r: 6.0 },
+    { cx: 43, cy: 76, r: 5.6 },
+    { cx: 72, cy: 82, r: 6.8 },
+  ];
+
+  // Draw ground shadows first so overlapping tree canopies layer cleanly above shadows
+  for (const tree of trees) {
+    const rMax = Math.ceil(tree.r + 3);
+    for (let dy = -rMax; dy <= rMax; dy++) {
+      for (let dx = -rMax; dx <= rMax; dx++) {
+        const px = (tree.cx + dx + size) % size;
+        const py = (tree.cy + dy + size) % size;
+        const distShadow = Math.hypot(dx - 2.2, dy - 2.2);
+        if (distShadow <= tree.r) {
+          const edgeAlpha = distShadow <= tree.r - 1 ? 140 : 70;
+          setPixel(data, size, px, py, shadowR, shadowG, shadowB, edgeAlpha);
+        }
       }
     }
   }
+
+  for (const tree of trees) {
+    const rMax = Math.ceil(tree.r + 1);
+    for (let dy = -rMax; dy <= rMax; dy++) {
+      for (let dx = -rMax; dx <= rMax; dx++) {
+        const px = (tree.cx + dx + size) % size;
+        const py = (tree.cy + dy + size) % size;
+        const distBody = Math.hypot(dx, dy);
+
+        if (distBody <= tree.r) {
+          if (distBody >= tree.r - 1.2) {
+            setPixel(data, size, px, py, rimR, rimG, rimB, 230);
+          } else {
+            const lightFactor = Math.max(0, Math.min(1, (-dx - dy) / (tree.r * 1.65) + 0.45));
+            const r = Math.round(midR + (topR - midR) * lightFactor);
+            const g = Math.round(midG + (topG - midG) * lightFactor);
+            const b = Math.round(midB + (topB - midB) * lightFactor);
+            setPixel(data, size, px, py, r, g, b, 240);
+          }
+        }
+      }
+    }
+  }
+
   return { width: size, height: size, data };
 }
 
@@ -156,8 +236,8 @@ function sdDownwardTriangle(
 }
 
 /**
- * 64x36px (@2x DPR = 32x18 CSS px) neo-brutalist pill badge with 2.5px dark border
- * and downward pointer notch, paired with 9-slice MapLibre stretch zones.
+ * 68x40px (@2x DPR = 34x20 CSS px) neo-brutalist capsule pill badge with 2.5px #0d0f0c border,
+ * hard +2px drop shadow, and downward pointer notch paired with 9-slice stretch zones.
  */
 function buildVenuePill(
   fillR: number,
@@ -167,34 +247,53 @@ function buildVenuePill(
   borderG: number,
   borderB: number
 ): RgbaImageData {
-  const width = 64;
-  const height = 36;
+  const width = 68;
+  const height = 40;
   const data = new Uint8Array(width * height * 4);
   const borderWidth = 5; // 2.5 CSS px @ 2x DPR
+  const shadowOffsetX = 4; // +2px CSS hard neo-brutalist offset shadow
+  const shadowOffsetY = 4;
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const px = x + 0.5;
       const py = y + 0.5;
-      const dBox = sdRoundedBox(px, py, 32, 15, 31, 14, 8);
-      const dTri = sdDownwardTriangle(px, py, 32, 27, 6.5, 35);
+
+      // Full stadium capsule body (hy = 13.5, r = 13.5) + downward pointer
+      const dBox = sdRoundedBox(px, py, 32, 14.5, 31, 13.5, 13.5);
+      const dTri = sdDownwardTriangle(px, py, 32, 26.5, 6.0, 35.5);
       const dist = Math.min(dBox, dTri);
 
-      if (dist >= 1) continue;
-
-      const edgeAlpha = dist <= 0 ? 1 : Math.max(0, 1 - dist);
-      const isBorder = dist > -borderWidth;
-
-      setPixel(
-        data,
-        width,
-        x,
-        y,
-        isBorder ? borderR : fillR,
-        isBorder ? borderG : fillG,
-        isBorder ? borderB : fillB,
-        Math.round(edgeAlpha * 255)
+      // Offset hard drop shadow behind the pill
+      const sBox = sdRoundedBox(
+        px - shadowOffsetX,
+        py - shadowOffsetY,
+        32,
+        14.5,
+        31,
+        13.5,
+        13.5
       );
+      const sTri = sdDownwardTriangle(px - shadowOffsetX, py - shadowOffsetY, 32, 26.5, 6.0, 35.5);
+      const shadowDist = Math.min(sBox, sTri);
+
+      if (dist < 1) {
+        const edgeAlpha = dist <= 0 ? 1 : Math.max(0, 1 - dist);
+        const isBorder = dist > -borderWidth;
+        setPixel(
+          data,
+          width,
+          x,
+          y,
+          isBorder ? borderR : fillR,
+          isBorder ? borderG : fillG,
+          isBorder ? borderB : fillB,
+          Math.round(edgeAlpha * 255)
+        );
+      } else if (shadowDist < 1) {
+        const shadowAlpha = shadowDist <= 0 ? 0.92 : Math.max(0, (1 - shadowDist) * 0.92);
+        setPixel(data, width, x, y, borderR, borderG, borderB, Math.round(shadowAlpha * 255));
+      }
     }
   }
 
@@ -204,27 +303,53 @@ function buildVenuePill(
 const PILL_STRETCH_METADATA: Partial<StyleImageMetadata> = {
   pixelRatio: 2,
   stretchX: [
-    [10, 23],
-    [41, 54],
+    [15, 24],
+    [40, 49],
   ],
-  stretchY: [[8, 22]],
-  content: [8, 6, 56, 24],
+  stretchY: [[10, 20]],
+  content: [12, 6, 52, 23],
 };
 
 export function createSpriteImageData(id: string): RgbaImageData | null {
   switch (id) {
     case WATER_HALFTONE_DARK_ID:
-      // #273844 slate dots over #131d24 Arabian Sea dark water
-      return buildWaterHalftone(0x27, 0x38, 0x44, 245);
+      // Smooth GTA-style dark coastal bathymetry shimmer over #162733 ocean
+      return buildWaterWaves(0x28, 0x48, 0x5c, 0x0f, 0x1c, 0x26);
     case WATER_HALFTONE_LIGHT_ID:
-      // #7a998e visible dots over #c9dbd5 light mode water
-      return buildWaterHalftone(0x7a, 0x99, 0x8e, 235);
+      // Crisp silky GTA Leonida turquoise coastal shimmer over #9ecad0 water
+      return buildWaterWaves(0xc6, 0xe6, 0xe8, 0x72, 0xa5, 0xac);
     case PARK_GRID_DARK_ID:
-      // Crisp acid-lime architectural park grid at ~0.20 bitmap alpha (0.55 layer opacity)
-      return buildParkGrid(0xd7, 0xff, 0x58, 52);
+      // Organic scattered dark-mode olive & emerald tree canopies
+      return buildParkCanopies(
+        0x11,
+        0x1b,
+        0x10,
+        0x1c,
+        0x2e,
+        0x1a,
+        0x34,
+        0x54,
+        0x2a,
+        0x68,
+        0x99,
+        0x48
+      );
     case PARK_GRID_LIGHT_ID:
-      // rgba(17, 20, 15, 0.18)
-      return buildParkGrid(0x11, 0x14, 0x0f, 46);
+      // Organic scattered lush sage-emerald tree canopies
+      return buildParkCanopies(
+        0x72,
+        0x8d,
+        0x61,
+        0x48,
+        0x63,
+        0x3e,
+        0x95,
+        0xbd,
+        0x7f,
+        0xc2,
+        0xe4,
+        0xa6
+      );
     case FOG_HATCH_DARK_ID:
       // Subtle muted olive-lime diagonal hatch on dark fog
       return buildFogHatch(0x9b, 0xa0, 0x92, 42);

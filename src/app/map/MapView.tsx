@@ -48,6 +48,7 @@ import {
   setupHopRouteLayers,
   applyOverlayTheme,
   computeNext3DCameraOptions,
+  computeContinuousAutoPitch,
   type HopStopLocation,
   type HopRouteLayersController,
   type SearchedAreaLayersController,
@@ -178,6 +179,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     const [is3DPitched, setIs3DPitched] = useState<boolean>(false);
     const is3DEnabledRef = useRef(is3DEnabled);
     is3DEnabledRef.current = is3DEnabled;
+    const explicit3DCameraRef = useRef<boolean>(false);
 
     const prevMobilePaddingRef = useRef<PaddingOptions>({
       top: 72,
@@ -400,7 +402,8 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       let handleStyleLoad: (() => void) | undefined;
       let handleMapLoaded: (() => void) | undefined;
       let handleStyleImageMissing: ((e: { id: string }) => void) | undefined;
-      let handleZoomEnd: (() => void) | undefined;
+      let handleZoom: (() => void) | undefined;
+      let handleMoveEnd: (() => void) | undefined;
       let handlePitchEnd: (() => void) | undefined;
 
       try {
@@ -445,19 +448,32 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           }
         };
 
-        handleZoomEnd = () => {
-          if (!instance || mapRef.current !== instance) return;
+        handleZoom = () => {
+          if (!instance || mapRef.current !== instance || explicit3DCameraRef.current) return;
+          if (!is3DEnabledRef.current) return;
           try {
             const currentZoom =
               typeof instance.getZoom === 'function' ? instance.getZoom() : DEFAULT_ZOOM;
             const currentPitch = typeof instance.getPitch === 'function' ? instance.getPitch() : 0;
-            if (currentZoom >= 13 && is3DEnabledRef.current && currentPitch < 5) {
-              instance.easeTo?.({ pitch: 55, bearing: -18, duration: 450 });
-              setIs3DPitched(true);
-            } else if (currentZoom < 12.5 && currentPitch > 5) {
-              instance.easeTo?.({ pitch: 0, bearing: 0, duration: 450 });
-              setIs3DPitched(false);
+            const targetPitch = computeContinuousAutoPitch(currentZoom, true);
+            if (
+              Math.abs(currentPitch - targetPitch) >= 0.5 &&
+              typeof instance.setPitch === 'function'
+            ) {
+              instance.setPitch(targetPitch);
+              setIs3DPitched(targetPitch > 5);
             }
+          } catch {
+            // Ignore in mock environments
+          }
+        };
+
+        handleMoveEnd = () => {
+          if (!instance || mapRef.current !== instance) return;
+          explicit3DCameraRef.current = false;
+          try {
+            const currentPitch = typeof instance.getPitch === 'function' ? instance.getPitch() : 0;
+            setIs3DPitched(currentPitch > 5);
           } catch {
             // Ignore in mock environments
           }
@@ -494,7 +510,8 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
         instance.on('style.load', handleStyleLoad);
         instance.on('load', handleMapLoaded);
         instance.on('styleimagemissing', handleStyleImageMissing);
-        instance.on('zoomend', handleZoomEnd);
+        instance.on('zoom', handleZoom);
+        instance.on('moveend', handleMoveEnd);
         instance.on('pitchend', handlePitchEnd);
 
         instance.on('error', (e) => {
@@ -533,7 +550,8 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           if (handleStyleLoad) instance.off('style.load', handleStyleLoad);
           if (handleMapLoaded) instance.off('load', handleMapLoaded);
           if (handleStyleImageMissing) instance.off('styleimagemissing', handleStyleImageMissing);
-          if (handleZoomEnd) instance.off('zoomend', handleZoomEnd);
+          if (handleZoom) instance.off('zoom', handleZoom);
+          if (handleMoveEnd) instance.off('moveend', handleMoveEnd);
           if (handlePitchEnd) instance.off('pitchend', handlePitchEnd);
           instance.remove();
           mapRef.current = null;
@@ -671,6 +689,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
             if ((!isInView || currentZoom < 12) && typeof map.flyTo === 'function') {
               const targetPitch = is3DEnabledRef.current ? 55 : 0;
               const targetBearing = is3DEnabledRef.current ? -18 : 0;
+              explicit3DCameraRef.current = true;
               map.flyTo({
                 center: [target.lng, target.lat],
                 zoom: Math.max(currentZoom, 14.5),
@@ -702,6 +721,9 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
 
       const targetPitch = shouldFit && is3DEnabledRef.current ? 55 : undefined;
       const targetBearing = shouldFit && is3DEnabledRef.current ? -18 : undefined;
+      if (targetPitch !== undefined) {
+        explicit3DCameraRef.current = true;
+      }
       updateActiveZoneHighlight(map, effectiveActiveZoneId, {
         fitToZone: shouldFit,
         pitch: targetPitch,
@@ -788,23 +810,47 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     }, [effectiveActiveZoneId, setActiveZoneId]);
 
     const handleZoomIn = useCallback(() => {
+      const map = mapRef.current;
+      if (!map) return;
       try {
-        mapRef.current?.zoomIn?.({ duration: 250 });
+        const currentZoom = typeof map.getZoom === 'function' ? map.getZoom() : DEFAULT_ZOOM;
+        const nextZoom = Math.min(maxZoom, currentZoom + 1);
+        const targetPitch = computeContinuousAutoPitch(nextZoom, is3DEnabledRef.current);
+        explicit3DCameraRef.current = true;
+        map.easeTo?.({
+          zoom: nextZoom,
+          pitch: targetPitch,
+          duration: 260,
+        });
+        setIs3DPitched(targetPitch > 5);
       } catch {
         // Ignore in mock environments
       }
-    }, []);
+    }, [maxZoom]);
 
     const handleZoomOut = useCallback(() => {
+      const map = mapRef.current;
+      if (!map) return;
       try {
-        mapRef.current?.zoomOut?.({ duration: 250 });
+        const currentZoom = typeof map.getZoom === 'function' ? map.getZoom() : DEFAULT_ZOOM;
+        const nextZoom = Math.max(minZoom, currentZoom - 1);
+        const targetPitch = computeContinuousAutoPitch(nextZoom, is3DEnabledRef.current);
+        explicit3DCameraRef.current = true;
+        map.easeTo?.({
+          zoom: nextZoom,
+          pitch: targetPitch,
+          ...(targetPitch === 0 ? { bearing: 0 } : {}),
+          duration: 260,
+        });
+        setIs3DPitched(targetPitch > 5);
       } catch {
         // Ignore in mock environments
       }
-    }, []);
+    }, [minZoom]);
 
     const handleResetView = useCallback(() => {
       try {
+        explicit3DCameraRef.current = true;
         mapRef.current?.flyTo?.({
           center,
           zoom,
@@ -835,6 +881,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       }
 
       const nextCamera = computeNext3DCameraOptions(currentPitch, currentZoom);
+      explicit3DCameraRef.current = true;
       if (!nextCamera.enabled) {
         setIs3DEnabled(false);
         setIs3DPitched(false);

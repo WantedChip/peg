@@ -159,13 +159,13 @@ export const COMING_SOON_LAYER_ID = 'coming-soon-markers';
  */
 export const FOG_WORLD_OPACITY = 0.78;
 export const FOG_WORLD_PATTERN_OPACITY = 0.45;
-export const EXPANSION_VEIL_OPACITY = 0.36;
+export const EXPANSION_VEIL_OPACITY = 0.26;
 export const GREY_MASK_OPACITY = 0.3;
-export const ZONE_FILL_OPACITY = 0.04;
+export const ZONE_FILL_OPACITY = 0.015;
 export const ZONE_BORDER_COLOR = '#d7ff58';
-export const ZONE_BORDER_CASING_COLOR = 'rgba(215, 255, 88, 0.2)';
+export const ZONE_BORDER_CASING_COLOR = 'rgba(215, 255, 88, 0.34)';
 export const ZONE_FILL_COLOR = '#d7ff58';
-export const ZONE_ACTIVE_FILL_OPACITY = 0.11;
+export const ZONE_ACTIVE_FILL_OPACITY = 0.045;
 export const ZONE_LABEL_COLOR = '#fbfaf4';
 export const COMING_SOON_COLOR = '#9ba092';
 
