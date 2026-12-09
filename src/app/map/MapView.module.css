@@ -324,6 +324,40 @@
   outline-offset: 2px;
 }
 
+.controlButton3D {
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--app-border-strong, rgba(251, 250, 244, 0.24));
+}
+
+.controlButton3DActive {
+  background-color: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
+  border-color: var(--acid-dark, #a7d529);
+}
+
+.controlButton3DActive:hover {
+  background-color: var(--acid, #d7ff58);
+  color: var(--ink, #11140f);
+}
+
+:global([data-theme='light']) .controlButton3DActive,
+:global(.theme-light) .controlButton3DActive,
+:global([data-theme='light']) .controlButton3DActive:hover,
+:global(.theme-light) .controlButton3DActive:hover {
+  background-color: var(--ink, #11140f);
+  color: var(--acid, #d7ff58);
+  border-color: var(--ink, #11140f);
+}
+
+.controlDivider {
+  height: 1px;
+  margin: 2px 4px;
+  background-color: var(--app-border, rgba(251, 250, 244, 0.12));
+}
+
 /* Venue pin hover tooltip card */
 .venueTooltip {
   position: absolute;

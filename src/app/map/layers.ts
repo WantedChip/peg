@@ -47,6 +47,8 @@ import {
   HOP_STOP_CIRCLE_COLOR,
   HOP_STOP_STROKE_COLOR,
   HOP_STOP_LABEL_COLOR,
+  MAP_FONT_MONO,
+  MAP_FONT_DISPLAY,
 } from './constants';
 import {
   computeInvertedMask,
@@ -289,7 +291,7 @@ export function setupCoverageLayers(
       minzoom: 10,
       layout: {
         'text-field': ['get', 'name'],
-        'text-font': ['Noto Sans Regular'],
+        'text-font': [MAP_FONT_DISPLAY],
         'text-size': [
           'interpolate',
           ['linear'],
@@ -327,7 +329,7 @@ export function setupCoverageLayers(
       source: COMING_SOON_SOURCE_ID,
       layout: {
         'text-field': ['get', 'label'],
-        'text-font': ['Noto Sans Regular'],
+        'text-font': [MAP_FONT_MONO],
         'text-size': 11,
         'text-anchor': 'center',
         'text-allow-overlap': true,
@@ -410,7 +412,11 @@ export function setupCoverageLayers(
 export function updateActiveZoneHighlight(
   map: MapLibreMap,
   activeZoneId: string | null,
-  options: { fitToZone?: boolean; zones?: FeatureCollection<Polygon | MultiPolygon> } = {}
+  options: {
+    fitToZone?: boolean;
+    zones?: FeatureCollection<Polygon | MultiPolygon>;
+    pitch?: number;
+  } = {}
 ): void {
   const filterExpr: ['==', ['get', string], string] = ['==', ['get', 'id'], activeZoneId || ''];
   try {
@@ -441,7 +447,7 @@ export function updateActiveZoneHighlight(
             [minLng, minLat],
             [maxLng, maxLat],
           ],
-          { padding: 64, maxZoom: 14, duration: 750 }
+          { padding: 64, maxZoom: 14, pitch: options.pitch ?? 0, duration: 750 }
         );
       } catch {
         // Ignore in mock environments
@@ -776,7 +782,7 @@ export function setupVenuePinsLayers(
           minzoom: 12.5,
           layout: {
             'text-field': ['get', 'name'],
-            'text-font': ['Noto Sans Regular'],
+            'text-font': [MAP_FONT_MONO],
             'text-size': 11,
             'text-offset': [0, 1.3],
             'text-anchor': 'top',
@@ -1096,7 +1102,7 @@ export function setupHopRouteLayers(
           source: HOP_STOPS_SOURCE_ID,
           layout: {
             'text-field': ['to-string', ['get', 'stopNumber']],
-            'text-font': ['Noto Sans Regular'],
+            'text-font': [MAP_FONT_MONO],
             'text-size': 12,
             'text-anchor': 'center',
             'text-allow-overlap': true,

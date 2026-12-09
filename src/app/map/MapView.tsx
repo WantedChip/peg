@@ -17,15 +17,17 @@ import {
   DEFAULT_MIN_ZOOM,
   DEFAULT_MAX_ZOOM,
   DEFAULT_MAX_BOUNDS,
-  DEFAULT_MAP_STYLE,
   OSM_LIGHT_STYLE,
   OSM_BACKGROUND_LAYER_ID,
   OSM_RASTER_LAYER_ID,
+  VECTOR_TILE_SOURCE_ID,
   ZONES_SOURCE_ID,
   VENUE_PINS_SOURCE_ID,
   OUTSIDE_ZONE_TOAST_MESSAGE,
   TOAST_AUTO_DISMISS_MS,
 } from './constants';
+import { PEG_DARK_STYLE, PEG_LIGHT_STYLE } from './styles/pegStyle';
+import { registerSprites, registerSpriteById } from './sprites';
 import { useMapResizeObserver } from './useMapResizeObserver';
 import {
   setupCoverageLayers,
@@ -99,7 +101,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
   (
     {
       className = '',
-      styleUrl = DEFAULT_MAP_STYLE,
+      styleUrl = PEG_DARK_STYLE,
       theme: themeProp,
       center = DEFAULT_CENTER,
       zoom = DEFAULT_ZOOM,
@@ -142,7 +144,8 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     const setActiveZoneId = useAppStore((state) => state.setActiveZoneId);
     const storeTheme = useAppStore((state) => state.theme);
     const effectiveTheme: 'dark' | 'light' =
-      themeProp ?? (styleUrl === OSM_LIGHT_STYLE ? 'light' : storeTheme);
+      themeProp ??
+      (styleUrl === PEG_LIGHT_STYLE || styleUrl === OSM_LIGHT_STYLE ? 'light' : storeTheme);
     const effectiveActiveZoneId =
       controlledActiveZoneId !== undefined ? controlledActiveZoneId : storeActiveZoneId;
 
@@ -150,6 +153,10 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     const [hoveredVenue, setHoveredVenue] = useState<VenueHoverInfo | null>(null);
     const [mapError, setMapError] = useState<string | null>(null);
     const [toastMessage, setToastMessage] = useState<string | null>(initialToastMessage);
+    const [is3DEnabled, setIs3DEnabled] = useState<boolean>(true);
+    const [is3DPitched, setIs3DPitched] = useState<boolean>(false);
+    const is3DEnabledRef = useRef(is3DEnabled);
+    is3DEnabledRef.current = is3DEnabled;
 
     // Refs to keep map-init effect stable across prop updates
     const venuesRef = useRef(venues);
@@ -255,6 +262,8 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
         // Projection already defaults to mercator
       }
 
+      registerSprites(mapInstance);
+
       if (cleanupLayersRef.current) {
         cleanupLayersRef.current();
         cleanupLayersRef.current = null;
@@ -329,6 +338,9 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
 
       let handleStyleLoad: (() => void) | undefined;
       let handleMapLoaded: (() => void) | undefined;
+      let handleStyleImageMissing: ((e: { id: string }) => void) | undefined;
+      let handleZoomEnd: (() => void) | undefined;
+      let handlePitchEnd: (() => void) | undefined;
 
       try {
         instance = new Map({
@@ -341,8 +353,10 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           maxBounds: initialMaxBoundsRef.current,
           interactive,
           pitch: 0,
-          dragRotate: false,
-          pitchWithRotate: false,
+          maxPitch: 60,
+          dragRotate: true,
+          pitchWithRotate: true,
+          touchPitch: true,
           attributionControl: false, // Managed via permanent React attribution overlay
         });
 
@@ -353,6 +367,39 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           if (!instance || mapRef.current !== instance) return;
           isStyleReadyRef.current = true;
           registerMapOverlays(instance);
+        };
+
+        handleStyleImageMissing = (e: { id: string }) => {
+          if (!instance || mapRef.current !== instance) return;
+          registerSpriteById(instance, e.id);
+        };
+
+        handlePitchEnd = () => {
+          if (!instance || mapRef.current !== instance) return;
+          try {
+            const currentPitch = typeof instance.getPitch === 'function' ? instance.getPitch() : 0;
+            setIs3DPitched(currentPitch > 5);
+          } catch {
+            // Ignore
+          }
+        };
+
+        handleZoomEnd = () => {
+          if (!instance || mapRef.current !== instance) return;
+          try {
+            const currentZoom =
+              typeof instance.getZoom === 'function' ? instance.getZoom() : DEFAULT_ZOOM;
+            const currentPitch = typeof instance.getPitch === 'function' ? instance.getPitch() : 0;
+            if (currentZoom >= 13 && is3DEnabledRef.current && currentPitch < 5) {
+              instance.easeTo?.({ pitch: 48, duration: 450 });
+              setIs3DPitched(true);
+            } else if (currentZoom < 12.5 && currentPitch > 5) {
+              instance.easeTo?.({ pitch: 0, duration: 450 });
+              setIs3DPitched(false);
+            }
+          } catch {
+            // Ignore in mock environments
+          }
         };
 
         handleMapLoaded = () => {
@@ -378,6 +425,9 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
 
         instance.on('style.load', handleStyleLoad);
         instance.on('load', handleMapLoaded);
+        instance.on('styleimagemissing', handleStyleImageMissing);
+        instance.on('zoomend', handleZoomEnd);
+        instance.on('pitchend', handlePitchEnd);
 
         instance.on('error', (e) => {
           // Non-fatal tile fetch warnings are ignored; fatal context losses report error
@@ -414,6 +464,9 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
         if (instance) {
           if (handleStyleLoad) instance.off('style.load', handleStyleLoad);
           if (handleMapLoaded) instance.off('load', handleMapLoaded);
+          if (handleStyleImageMissing) instance.off('styleimagemissing', handleStyleImageMissing);
+          if (handleZoomEnd) instance.off('zoomend', handleZoomEnd);
+          if (handlePitchEnd) instance.off('pitchend', handlePitchEnd);
           instance.remove();
           mapRef.current = null;
           setMapInstance(null);
@@ -426,6 +479,40 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       const map = mapRef.current;
       if (!map || prevStyleUrlRef.current === styleUrl) return;
       prevStyleUrlRef.current = styleUrl;
+
+      // Fast-path GPU style diffing when switching between PEG vector dark/light styles
+      if (
+        typeof styleUrl === 'object' &&
+        styleUrl !== null &&
+        styleUrl.sources &&
+        VECTOR_TILE_SOURCE_ID in styleUrl.sources &&
+        typeof map.getSource === 'function' &&
+        map.getSource(VECTOR_TILE_SOURCE_ID) &&
+        typeof map.setStyle === 'function'
+      ) {
+        registerSprites(map);
+        map.setStyle(styleUrl, {
+          diff: true,
+          transformStyle: (prevStyle, nextStyle) => {
+            if (!prevStyle) return nextStyle;
+            const baseLayerIds = new Set(nextStyle.layers.map((l) => l.id));
+            const customSources: Record<string, (typeof prevStyle.sources)[string]> = {};
+            for (const [key, src] of Object.entries(prevStyle.sources)) {
+              if (!(key in nextStyle.sources)) {
+                customSources[key] = src;
+              }
+            }
+            const customLayers = prevStyle.layers.filter((l) => !baseLayerIds.has(l.id));
+            return {
+              ...nextStyle,
+              sources: { ...nextStyle.sources, ...customSources },
+              layers: [...nextStyle.layers, ...customLayers],
+            };
+          },
+        });
+        applyOverlayTheme(map, effectiveTheme);
+        return undefined;
+      }
 
       // Fast-path paint update when switching between inline OSM dark/light styles
       if (
@@ -513,11 +600,14 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
             const isInView = bounds ? bounds.contains([target.lng, target.lat]) : false;
 
             if ((!isInView || currentZoom < 12) && typeof map.flyTo === 'function') {
+              const targetPitch = is3DEnabledRef.current ? 48 : 0;
               map.flyTo({
                 center: [target.lng, target.lat],
-                zoom: Math.max(currentZoom, 13.5),
+                zoom: Math.max(currentZoom, 14.5),
+                pitch: targetPitch,
                 duration: 750,
               });
+              setIs3DPitched(targetPitch > 5);
             }
           } catch {
             // Ignore in mock environments
@@ -538,9 +628,14 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       const shouldFit = zoneChanged && Boolean(effectiveActiveZoneId) && !skipNextZoneFitRef.current;
       skipNextZoneFitRef.current = false;
 
+      const targetPitch = shouldFit && is3DEnabledRef.current ? 48 : undefined;
       updateActiveZoneHighlight(map, effectiveActiveZoneId, {
         fitToZone: shouldFit,
+        pitch: targetPitch,
       });
+      if (targetPitch !== undefined) {
+        setIs3DPitched(targetPitch > 5);
+      }
     }, [effectiveActiveZoneId, showCoverageLayers]);
 
     // Dynamically update hop route lines and pins when hopStops change
@@ -621,12 +716,58 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
         mapRef.current?.flyTo?.({
           center,
           zoom,
+          pitch: 0,
+          bearing: 0,
           duration: 700,
         });
+        setIs3DPitched(false);
       } catch {
         // Ignore in mock environments
       }
     }, [center, zoom]);
+
+    const handleToggle3D = useCallback(() => {
+      const map = mapRef.current;
+      let currentPitch = is3DPitched ? 50 : 0;
+      let currentZoom = zoom;
+      try {
+        if (map && typeof map.getPitch === 'function') {
+          currentPitch = map.getPitch();
+        }
+        if (map && typeof map.getZoom === 'function') {
+          currentZoom = map.getZoom();
+        }
+      } catch {
+        // Ignore in mock environments
+      }
+
+      const turningOff = currentPitch > 5;
+      if (turningOff) {
+        setIs3DEnabled(false);
+        setIs3DPitched(false);
+        try {
+          map?.easeTo?.({
+            pitch: 0,
+            bearing: 0,
+            duration: 450,
+          });
+        } catch {
+          // Ignore in mock environments
+        }
+      } else {
+        setIs3DEnabled(true);
+        setIs3DPitched(true);
+        try {
+          map?.easeTo?.({
+            pitch: 50,
+            zoom: Math.max(currentZoom, 14.5),
+            duration: 550,
+          });
+        } catch {
+          // Ignore in mock environments
+        }
+      }
+    }, [is3DPitched, zoom]);
 
     return (
       <div
@@ -743,6 +884,20 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
         >
           <button
             type="button"
+            className={`${styles.controlButton} ${styles.controlButton3D} ${
+              is3DPitched || is3DEnabled ? styles.controlButton3DActive : ''
+            }`.trim()}
+            onClick={handleToggle3D}
+            aria-label={is3DPitched ? 'Switch to 2D top-down view' : 'Switch to 3D tilted view'}
+            aria-pressed={is3DPitched || is3DEnabled}
+            title={is3DPitched ? 'Switch to 2D view' : 'Switch to 3D view'}
+            data-testid="map-toggle-3d"
+          >
+            3D
+          </button>
+          <div className={styles.controlDivider} aria-hidden="true" />
+          <button
+            type="button"
             className={styles.controlButton}
             onClick={handleZoomIn}
             aria-label="Zoom in"
@@ -830,6 +985,15 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
             className={styles.attributionLink}
           >
             OpenStreetMap contributors
+          </a>
+          <span className={styles.attributionSeparator}>&middot;</span>
+          <a
+            href="https://openfreemap.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.attributionLink}
+          >
+            OpenFreeMap
           </a>
           <span className={styles.attributionSeparator}>&middot;</span>
           <a

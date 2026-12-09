@@ -8,7 +8,7 @@ import {
   mergeIndexAndZoneVenues,
 } from '../api/queries';
 import { MapView } from '../map/MapView';
-import { OSM_DARK_STYLE, OSM_LIGHT_STYLE } from '../map/constants';
+import { PEG_DARK_STYLE, PEG_LIGHT_STYLE } from '../map/styles/pegStyle';
 import { BottomSheet } from './BottomSheet';
 import { SidePanel } from './SidePanel';
 import { BottomNav } from './BottomNav';
@@ -239,7 +239,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   }, [venuesProp, indexVenues, zoneDetailQuery.data]);
 
   const dryDays = dryDaysProp ?? dryDaysQuery.data?.dryDays;
-  const mapStyleUrl = theme === 'light' ? OSM_LIGHT_STYLE : OSM_DARK_STYLE;
+  const mapStyleUrl = theme === 'light' ? PEG_LIGHT_STYLE : PEG_DARK_STYLE;
 
   const effectiveNotification =
     planNotification !== undefined ? planNotification : storePlanNotification;

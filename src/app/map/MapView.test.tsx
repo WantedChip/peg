@@ -21,6 +21,14 @@ import {
   OSM_DARK_STYLE,
   OSM_LIGHT_STYLE,
   DEFAULT_MAP_STYLE,
+  VECTOR_TILE_SOURCE_ID,
+  OPENFREEMAP_TILEJSON_URL,
+  SELF_HOSTED_GLYPHS_PATH,
+  PEG_DARK_STYLE,
+  PEG_LIGHT_STYLE,
+  createPegMapStyle,
+  SPRITE_IDS,
+  registerSprites,
   COVERAGE_MASK_SOURCE_ID,
   ZONES_SOURCE_ID,
   COMING_SOON_SOURCE_ID,
@@ -111,6 +119,47 @@ describe('MapView constants & configuration specifications', () => {
     }
 
     expect(DEFAULT_MAP_STYLE).toBe(OSM_DARK_STYLE);
+  });
+
+  it('configures OpenFreeMap vector styles with identical layer IDs and self-hosted SDF glyphs', () => {
+    const dark = createPegMapStyle('dark', 'https://peg.mishrasoham.com');
+    const light = createPegMapStyle('light', 'https://peg.mishrasoham.com');
+
+    expect(dark.version).toBe(8);
+    expect(dark.glyphs).toBe(`https://peg.mishrasoham.com${SELF_HOSTED_GLYPHS_PATH}`);
+    expect(light.glyphs).toBe(`https://peg.mishrasoham.com${SELF_HOSTED_GLYPHS_PATH}`);
+    expect(dark.sources[VECTOR_TILE_SOURCE_ID]).toEqual(
+      expect.objectContaining({
+        type: 'vector',
+        url: OPENFREEMAP_TILEJSON_URL,
+      })
+    );
+    expect(PEG_DARK_STYLE.layers.map((l) => l.id)).toEqual(
+      PEG_LIGHT_STYLE.layers.map((l) => l.id)
+    );
+    expect(dark.layers.some((l) => l.id === 'peg-building-3d' && l.type === 'fill-extrusion')).toBe(
+      true
+    );
+  });
+
+  it('registers all 6 procedural 2x DPR sprites idempotently', () => {
+    const images = new Set<string>();
+    const mockMap = {
+      hasImage: vi.fn((id: string) => images.has(id)),
+      addImage: vi.fn((id: string) => {
+        images.add(id);
+      }),
+    };
+
+    registerSprites(mockMap as never);
+    expect(mockMap.addImage).toHaveBeenCalledTimes(SPRITE_IDS.length);
+    for (const id of SPRITE_IDS) {
+      expect(images.has(id)).toBe(true);
+    }
+
+    // Second call must skip already-registered sprites
+    registerSprites(mockMap as never);
+    expect(mockMap.addImage).toHaveBeenCalledTimes(SPRITE_IDS.length);
   });
 
   it('configures coverage layer and source identifiers', () => {
@@ -254,7 +303,8 @@ describe('MapView static rendering & DOM structure', () => {
     expect(html).toContain('data-testid="map-attribution"');
     expect(html).toContain('role="contentinfo"');
     expect(html).toContain('aria-label="Map data attribution"');
-    expect(html).not.toContain('openfreemap.org');
+    expect(html).toContain('href="https://openfreemap.org"');
+    expect(html).toContain('OpenFreeMap');
     expect(html).toContain('href="https://www.openstreetmap.org/copyright"');
     expect(html).toContain('OpenStreetMap contributors');
     expect(html).toContain('href="https://maplibre.org"');
@@ -630,6 +680,8 @@ describe('AreaSearchBar, map controls, searched area boundary, and interactive v
     expect(html).toContain('data-testid="area-search-input"');
     expect(html).toContain('role="combobox"');
     expect(html).toContain('data-testid="map-controls"');
+    expect(html).toContain('data-testid="map-toggle-3d"');
+    expect(html).toContain('aria-pressed="true"');
     expect(html).toContain('data-testid="map-zoom-in"');
     expect(html).toContain('data-testid="map-zoom-out"');
     expect(html).toContain('data-testid="map-reset-view"');
