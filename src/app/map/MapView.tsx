@@ -24,10 +24,13 @@ import {
   ZONES_SOURCE_ID,
   VENUE_PINS_SOURCE_ID,
   OUTSIDE_ZONE_TOAST_MESSAGE,
+  TIER1_FOG_TOAST_MESSAGE,
   TOAST_AUTO_DISMISS_MS,
 } from './constants';
 import { PEG_DARK_STYLE, PEG_LIGHT_STYLE } from './styles/pegStyle';
 import { registerSprites, registerSpriteById } from './sprites';
+import rawCitiesData from './cities.geojson';
+import type { FeatureCollection } from 'geojson';
 import { useMapResizeObserver } from './useMapResizeObserver';
 import {
   setupCoverageLayers,
@@ -42,7 +45,7 @@ import {
   type VenuePinsLayersController,
   type VenueHoverInfo,
 } from './layers';
-import type { ZoneMatchResult } from './mask';
+import { findCityAtPoint, type ZoneMatchResult } from './mask';
 import { useAppStore } from '../state/store';
 import { AreaSearchBar } from './AreaSearchBar';
 import styles from './MapView.module.css';
@@ -285,7 +288,10 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
         cleanupLayersRef.current = setupCoverageLayers(mapInstance, {
           onOutsideZoneClick: (coords) => {
             setActiveZoneIdRef.current(null);
-            showToastRef.current(OUTSIDE_ZONE_TOAST_MESSAGE);
+            const cityMatch = findCityAtPoint(coords, rawCitiesData as FeatureCollection);
+            showToastRef.current(
+              cityMatch.isInside ? OUTSIDE_ZONE_TOAST_MESSAGE : TIER1_FOG_TOAST_MESSAGE
+            );
             onOutsideZoneClickRef.current?.(coords);
           },
           onZoneClick: (zone) => {

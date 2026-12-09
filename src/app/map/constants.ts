@@ -131,12 +131,16 @@ export const DEFAULT_MAP_STYLE = OSM_DARK_STYLE;
  * Coverage GeoJSON source IDs
  */
 export const COVERAGE_MASK_SOURCE_ID = 'coverage-mask-source';
+export const EXPANSION_VEIL_SOURCE_ID = 'expansion-veil-source';
 export const ZONES_SOURCE_ID = 'zones-source';
 export const COMING_SOON_SOURCE_ID = 'coming-soon-source';
 
 /**
  * Coverage MapLibre layer IDs
  */
+export const FOG_WORLD_FILL_LAYER_ID = 'fog-world-fill';
+export const FOG_WORLD_PATTERN_LAYER_ID = 'fog-world-pattern';
+export const EXPANSION_VEIL_LAYER_ID = 'fog-expansion-fill';
 export const GREY_MASK_LAYER_ID = 'grey-mask-fill';
 export const ZONE_FILL_LAYER_ID = 'zone-fill';
 export const ZONE_BORDER_CASING_LAYER_ID = 'zone-borders-casing';
@@ -149,12 +153,15 @@ export const COMING_SOON_LAYER_ID = 'coming-soon-markers';
 /**
  * Visual styling constants
  */
+export const FOG_WORLD_OPACITY = 0.86;
+export const FOG_WORLD_PATTERN_OPACITY = 0.45;
+export const EXPANSION_VEIL_OPACITY = 0.36;
 export const GREY_MASK_OPACITY = 0.3;
-export const ZONE_FILL_OPACITY = 0.05;
+export const ZONE_FILL_OPACITY = 0.04;
 export const ZONE_BORDER_COLOR = '#d7ff58';
-export const ZONE_BORDER_CASING_COLOR = 'rgba(215, 255, 88, 0.16)';
+export const ZONE_BORDER_CASING_COLOR = 'rgba(215, 255, 88, 0.2)';
 export const ZONE_FILL_COLOR = '#d7ff58';
-export const ZONE_ACTIVE_FILL_OPACITY = 0.12;
+export const ZONE_ACTIVE_FILL_OPACITY = 0.11;
 export const ZONE_LABEL_COLOR = '#fbfaf4';
 export const COMING_SOON_COLOR = '#9ba092';
 
@@ -205,4 +212,6 @@ export const HOP_STOP_LABEL_COLOR = '#0d0f0c';
  */
 export const OUTSIDE_ZONE_TOAST_MESSAGE =
   'Not covered yet — PEG is currently live in 16 MMR zones.';
+export const TIER1_FOG_TOAST_MESSAGE =
+  'Not available here yet — PEG is live in Mumbai MMR, with Pune & Bengaluru coming soon.';
 export const TOAST_AUTO_DISMISS_MS = 1500;

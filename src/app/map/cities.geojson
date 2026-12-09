@@ -1,0 +1,76 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "mumbai-mmr",
+      "properties": {
+        "id": "mumbai-mmr",
+        "name": "Mumbai MMR",
+        "status": "live"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [72.775, 18.88],
+            [72.875, 18.88],
+            [72.97, 18.925],
+            [73.14, 18.945],
+            [73.18, 19.04],
+            [73.21, 19.16],
+            [73.19, 19.275],
+            [73.06, 19.335],
+            [72.91, 19.34],
+            [72.785, 19.295],
+            [72.765, 19.17],
+            [72.775, 19.03],
+            [72.775, 18.88]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pune",
+      "properties": {
+        "id": "pune",
+        "name": "Pune",
+        "status": "coming_soon"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [73.735, 18.435],
+            [73.965, 18.435],
+            [73.965, 18.625],
+            [73.735, 18.625],
+            [73.735, 18.435]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bengaluru",
+      "properties": {
+        "id": "bengaluru",
+        "name": "Bengaluru",
+        "status": "coming_soon"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [77.49, 12.86],
+            [77.77, 12.86],
+            [77.77, 13.08],
+            [77.49, 13.08],
+            [77.49, 12.86]
+          ]
+        ]
+      }
+    }
+  ]
+}

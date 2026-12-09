@@ -1,15 +1,20 @@
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
 import type { FeatureCollection, Polygon, MultiPolygon } from 'geojson';
 import rawZonesData from './zones.geojson';
+import rawCitiesData from './cities.geojson';
 import type { Venue, DryDayItem } from '../../core/types';
 import { MOCK_ZONES } from '../../../fixtures';
 import { getTimingStatus, isDryDay } from '../ui/timingUtils';
 import { computeGeometryBbox, type AreaSearchResult } from '../api/geocoder';
+import { FOG_HATCH_DARK_ID, FOG_HATCH_LIGHT_ID } from './sprites';
 import {
   COVERAGE_MASK_SOURCE_ID,
+  EXPANSION_VEIL_SOURCE_ID,
   ZONES_SOURCE_ID,
   COMING_SOON_SOURCE_ID,
-  GREY_MASK_LAYER_ID,
+  FOG_WORLD_FILL_LAYER_ID,
+  FOG_WORLD_PATTERN_LAYER_ID,
+  EXPANSION_VEIL_LAYER_ID,
   ZONE_FILL_LAYER_ID,
   ZONE_BORDER_CASING_LAYER_ID,
   ZONE_BORDERS_LAYER_ID,
@@ -17,7 +22,9 @@ import {
   ZONE_ACTIVE_BORDER_LAYER_ID,
   ZONE_LABELS_LAYER_ID,
   COMING_SOON_LAYER_ID,
-  GREY_MASK_OPACITY,
+  FOG_WORLD_OPACITY,
+  FOG_WORLD_PATTERN_OPACITY,
+  EXPANSION_VEIL_OPACITY,
   ZONE_FILL_OPACITY,
   ZONE_BORDER_COLOR,
   ZONE_BORDER_CASING_COLOR,
@@ -51,7 +58,8 @@ import {
   MAP_FONT_DISPLAY,
 } from './constants';
 import {
-  computeInvertedMask,
+  computeCityFogMask,
+  computeExpansionVeilMask,
   createComingSoonGeoJson,
   findZoneAtPoint,
   type ZoneMatchResult,
@@ -59,6 +67,7 @@ import {
 
 export interface CoverageLayersOptions {
   zones?: FeatureCollection<Polygon>;
+  cities?: FeatureCollection<Polygon>;
   onOutsideZoneClick?: (coords: [number, number]) => void;
   onZoneClick?: (zone: ZoneMatchResult) => void;
 }
@@ -104,7 +113,13 @@ export function applyOverlayTheme(map: MapLibreMap, theme: 'dark' | 'light'): vo
     }
   };
 
-  setPaint(GREY_MASK_LAYER_ID, 'fill-color', isLight ? '#e7e4d8' : '#0d0f0c');
+  setPaint(FOG_WORLD_FILL_LAYER_ID, 'fill-color', isLight ? '#e7e4d8' : '#090b08');
+  setPaint(
+    FOG_WORLD_PATTERN_LAYER_ID,
+    'fill-pattern',
+    isLight ? FOG_HATCH_LIGHT_ID : FOG_HATCH_DARK_ID
+  );
+  setPaint(EXPANSION_VEIL_LAYER_ID, 'fill-color', isLight ? '#f0eee5' : '#0d0f0c');
   setPaint(
     ZONE_BORDER_CASING_LAYER_ID,
     'line-color',
@@ -145,10 +160,25 @@ export function setupCoverageLayers(
     return () => {};
   }
   const zonesData = (options.zones || rawZonesData) as FeatureCollection<Polygon>;
-  const maskData = computeInvertedMask(zonesData);
+  const citiesData = (options.cities || rawCitiesData) as FeatureCollection<Polygon>;
+  const maskData = computeCityFogMask(citiesData);
+  const expansionVeilData = computeExpansionVeilMask(citiesData, zonesData);
   const comingSoonData = createComingSoonGeoJson();
 
-  // 1. Coverage Mask Source & Inverted Grey Fill Layer (~30% opacity)
+  const labelBeforeId =
+    typeof map.getLayer === 'function' && map.getLayer('peg-road-label')
+      ? 'peg-road-label'
+      : undefined;
+
+  const addLayerOrdered = (layer: Parameters<MapLibreMap['addLayer']>[0], beforeId?: string) => {
+    if (beforeId) {
+      map.addLayer(layer, beforeId);
+    } else {
+      map.addLayer(layer);
+    }
+  };
+
+  // 1. Tier-1 Full Fog-of-War (Rest of India / World outside Mumbai MMR, Pune & Bengaluru)
   if (!map.getSource(COVERAGE_MASK_SOURCE_ID)) {
     map.addSource(COVERAGE_MASK_SOURCE_ID, {
       type: 'geojson',
@@ -156,19 +186,60 @@ export function setupCoverageLayers(
     });
   }
 
-  if (!map.getLayer(GREY_MASK_LAYER_ID)) {
-    map.addLayer({
-      id: GREY_MASK_LAYER_ID,
-      type: 'fill',
-      source: COVERAGE_MASK_SOURCE_ID,
-      paint: {
-        'fill-color': '#0d0f0c',
-        'fill-opacity': GREY_MASK_OPACITY,
+  if (!map.getLayer(FOG_WORLD_FILL_LAYER_ID)) {
+    addLayerOrdered(
+      {
+        id: FOG_WORLD_FILL_LAYER_ID,
+        type: 'fill',
+        source: COVERAGE_MASK_SOURCE_ID,
+        paint: {
+          'fill-color': '#090b08',
+          'fill-opacity': FOG_WORLD_OPACITY,
+        },
       },
+      labelBeforeId
+    );
+  }
+
+  if (!map.getLayer(FOG_WORLD_PATTERN_LAYER_ID)) {
+    addLayerOrdered(
+      {
+        id: FOG_WORLD_PATTERN_LAYER_ID,
+        type: 'fill',
+        source: COVERAGE_MASK_SOURCE_ID,
+        paint: {
+          'fill-pattern': FOG_HATCH_DARK_ID,
+          'fill-opacity': FOG_WORLD_PATTERN_OPACITY,
+        },
+      },
+      labelBeforeId
+    );
+  }
+
+  // 2. Tier-2 Soft Coming-Soon Veil (Unlaunched Mumbai MMR + Pune + Bengaluru)
+  if (!map.getSource(EXPANSION_VEIL_SOURCE_ID)) {
+    map.addSource(EXPANSION_VEIL_SOURCE_ID, {
+      type: 'geojson',
+      data: expansionVeilData,
     });
   }
 
-  // 2. 16 Live Zones Source, Subtle Fill, Refined Casing + Dashed Outline Borders, Active Highlight, and Labels
+  if (!map.getLayer(EXPANSION_VEIL_LAYER_ID)) {
+    addLayerOrdered(
+      {
+        id: EXPANSION_VEIL_LAYER_ID,
+        type: 'fill',
+        source: EXPANSION_VEIL_SOURCE_ID,
+        paint: {
+          'fill-color': '#0d0f0c',
+          'fill-opacity': EXPANSION_VEIL_OPACITY,
+        },
+      },
+      labelBeforeId
+    );
+  }
+
+  // 3. Tier-3 16 Live MMR Zones (Clear of fog, dotted/dashed glowing outlines)
   if (!map.getSource(ZONES_SOURCE_ID)) {
     map.addSource(ZONES_SOURCE_ID, {
       type: 'geojson',
@@ -177,110 +248,95 @@ export function setupCoverageLayers(
   }
 
   if (!map.getLayer(ZONE_FILL_LAYER_ID)) {
-    map.addLayer({
-      id: ZONE_FILL_LAYER_ID,
-      type: 'fill',
-      source: ZONES_SOURCE_ID,
-      paint: {
-        'fill-color': ZONE_FILL_COLOR,
-        'fill-opacity': ZONE_FILL_OPACITY,
+    addLayerOrdered(
+      {
+        id: ZONE_FILL_LAYER_ID,
+        type: 'fill',
+        source: ZONES_SOURCE_ID,
+        paint: {
+          'fill-color': ZONE_FILL_COLOR,
+          'fill-opacity': ZONE_FILL_OPACITY,
+        },
       },
-    });
+      labelBeforeId
+    );
   }
 
   if (!map.getLayer(ZONE_ACTIVE_FILL_LAYER_ID)) {
-    map.addLayer({
-      id: ZONE_ACTIVE_FILL_LAYER_ID,
-      type: 'fill',
-      source: ZONES_SOURCE_ID,
-      filter: ['==', ['get', 'id'], ''],
-      paint: {
-        'fill-color': ZONE_FILL_COLOR,
-        'fill-opacity': ZONE_ACTIVE_FILL_OPACITY,
+    addLayerOrdered(
+      {
+        id: ZONE_ACTIVE_FILL_LAYER_ID,
+        type: 'fill',
+        source: ZONES_SOURCE_ID,
+        filter: ['==', ['get', 'id'], ''],
+        paint: {
+          'fill-color': ZONE_FILL_COLOR,
+          'fill-opacity': ZONE_ACTIVE_FILL_OPACITY,
+        },
       },
-    });
+      labelBeforeId
+    );
   }
 
   if (!map.getLayer(ZONE_BORDER_CASING_LAYER_ID)) {
-    map.addLayer({
-      id: ZONE_BORDER_CASING_LAYER_ID,
-      type: 'line',
-      source: ZONES_SOURCE_ID,
-      layout: {
-        'line-cap': 'round',
-        'line-join': 'round',
+    addLayerOrdered(
+      {
+        id: ZONE_BORDER_CASING_LAYER_ID,
+        type: 'line',
+        source: ZONES_SOURCE_ID,
+        layout: {
+          'line-cap': 'round',
+          'line-join': 'round',
+        },
+        paint: {
+          'line-color': ZONE_BORDER_CASING_COLOR,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 8, 3, 12, 4.5, 16, 6],
+        },
       },
-      paint: {
-        'line-color': ZONE_BORDER_CASING_COLOR,
-        'line-width': [
-          'interpolate',
-          ['linear'],
-          ['zoom'],
-          8,
-          2.5,
-          12,
-          4,
-          16,
-          6,
-        ],
-      },
-    });
+      labelBeforeId
+    );
   }
 
   if (!map.getLayer(ZONE_BORDERS_LAYER_ID)) {
-    map.addLayer({
-      id: ZONE_BORDERS_LAYER_ID,
-      type: 'line',
-      source: ZONES_SOURCE_ID,
-      layout: {
-        'line-cap': 'round',
-        'line-join': 'round',
+    addLayerOrdered(
+      {
+        id: ZONE_BORDERS_LAYER_ID,
+        type: 'line',
+        source: ZONES_SOURCE_ID,
+        layout: {
+          'line-cap': 'round',
+          'line-join': 'round',
+        },
+        paint: {
+          'line-color': ZONE_BORDER_COLOR,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.5, 12, 2.0, 16, 2.6],
+          'line-opacity': 0.9,
+          'line-dasharray': [2, 2.2],
+        },
       },
-      paint: {
-        'line-color': ZONE_BORDER_COLOR,
-        'line-width': [
-          'interpolate',
-          ['linear'],
-          ['zoom'],
-          8,
-          1,
-          12,
-          1.4,
-          16,
-          2.2,
-        ],
-        'line-opacity': 0.65,
-        'line-dasharray': [3, 2],
-      },
-    });
+      labelBeforeId
+    );
   }
 
   if (!map.getLayer(ZONE_ACTIVE_BORDER_LAYER_ID)) {
-    map.addLayer({
-      id: ZONE_ACTIVE_BORDER_LAYER_ID,
-      type: 'line',
-      source: ZONES_SOURCE_ID,
-      filter: ['==', ['get', 'id'], ''],
-      layout: {
-        'line-cap': 'round',
-        'line-join': 'round',
+    addLayerOrdered(
+      {
+        id: ZONE_ACTIVE_BORDER_LAYER_ID,
+        type: 'line',
+        source: ZONES_SOURCE_ID,
+        filter: ['==', ['get', 'id'], ''],
+        layout: {
+          'line-cap': 'round',
+          'line-join': 'round',
+        },
+        paint: {
+          'line-color': ZONE_BORDER_COLOR,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2, 12, 2.6, 16, 3.6],
+          'line-opacity': 0.95,
+        },
       },
-      paint: {
-        'line-color': ZONE_BORDER_COLOR,
-        'line-width': [
-          'interpolate',
-          ['linear'],
-          ['zoom'],
-          8,
-          1.8,
-          12,
-          2.4,
-          16,
-          3.2,
-        ],
-        'line-opacity': 0.95,
-      },
-    });
+      labelBeforeId
+    );
   }
 
   if (!map.getLayer(ZONE_LABELS_LAYER_ID)) {
@@ -288,19 +344,12 @@ export function setupCoverageLayers(
       id: ZONE_LABELS_LAYER_ID,
       type: 'symbol',
       source: ZONES_SOURCE_ID,
-      minzoom: 10,
+      minzoom: 10.2,
+      maxzoom: 14.8,
       layout: {
         'text-field': ['get', 'name'],
         'text-font': [MAP_FONT_DISPLAY],
-        'text-size': [
-          'interpolate',
-          ['linear'],
-          ['zoom'],
-          10,
-          11,
-          14,
-          15,
-        ],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 10.2, 11.5, 14, 15.5],
         'text-transform': 'uppercase',
         'text-letter-spacing': 0.08,
         'text-anchor': 'center',
@@ -309,12 +358,12 @@ export function setupCoverageLayers(
       paint: {
         'text-color': ZONE_LABEL_COLOR,
         'text-halo-color': '#0d0f0c',
-        'text-halo-width': 1.5,
+        'text-halo-width': 1.8,
       },
     });
   }
 
-  // 3. Coming Soon Source & Markers for Rest of Mumbai, Pune, and Bengaluru
+  // 4. Coming Soon Source & Markers for Rest of Mumbai, Pune, and Bengaluru
   if (!map.getSource(COMING_SOON_SOURCE_ID)) {
     map.addSource(COMING_SOON_SOURCE_ID, {
       type: 'geojson',
@@ -329,15 +378,16 @@ export function setupCoverageLayers(
       source: COMING_SOON_SOURCE_ID,
       layout: {
         'text-field': ['get', 'label'],
-        'text-font': [MAP_FONT_MONO],
-        'text-size': 11,
+        'text-font': [MAP_FONT_DISPLAY],
+        'text-size': 12,
+        'text-letter-spacing': 0.08,
         'text-anchor': 'center',
         'text-allow-overlap': true,
       },
       paint: {
         'text-color': COMING_SOON_COLOR,
         'text-halo-color': '#0d0f0c',
-        'text-halo-width': 1.5,
+        'text-halo-width': 1.8,
       },
     });
   }

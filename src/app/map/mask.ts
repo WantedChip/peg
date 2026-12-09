@@ -90,6 +90,123 @@ export function computeInvertedMask(
 }
 
 /**
+ * Tier-1 Full Fog-of-War mask covering the world outside PEG's 3 city footprints
+ * (Mumbai MMR, Pune, Bengaluru).
+ */
+export function computeCityFogMask(
+  citiesGeoJson: FeatureCollection<Polygon | MultiPolygon>
+): Feature<Polygon> {
+  const holes: Position[][] = [];
+
+  for (const feature of citiesGeoJson.features) {
+    if (!feature.geometry) continue;
+
+    if (feature.geometry.type === 'Polygon') {
+      const polygonCoords = feature.geometry.coordinates;
+      if (polygonCoords.length > 0) {
+        holes.push(enforceWinding(polygonCoords[0], true));
+      }
+    } else if (feature.geometry.type === 'MultiPolygon') {
+      for (const polygonCoords of feature.geometry.coordinates) {
+        if (polygonCoords.length > 0) {
+          holes.push(enforceWinding(polygonCoords[0], true));
+        }
+      }
+    }
+  }
+
+  const exterior = enforceWinding(WORLD_EXTERIOR_RING, false);
+
+  return {
+    type: 'Feature',
+    id: 'city-fog-world-mask',
+    properties: {
+      description: 'Tier-1 full fog-of-war covering outside Mumbai MMR, Pune, and Bengaluru',
+      holeCount: holes.length,
+    },
+    geometry: {
+      type: 'Polygon',
+      coordinates: [exterior, ...holes],
+    },
+  };
+}
+
+/**
+ * Tier-2 Soft Coming-Soon Veil covering the unlaunched portions of Mumbai MMR
+ * (with all 16 live zone polygons punched out as clockwise interior holes)
+ * plus Pune and Bengaluru.
+ */
+export function computeExpansionVeilMask(
+  citiesGeoJson: FeatureCollection<Polygon | MultiPolygon>,
+  zonesGeoJson: FeatureCollection<Polygon | MultiPolygon>
+): Feature<MultiPolygon> {
+  const liveZoneHoles: Position[][] = [];
+  for (const feature of zonesGeoJson.features) {
+    if (!feature.geometry) continue;
+    if (feature.geometry.type === 'Polygon' && feature.geometry.coordinates.length > 0) {
+      liveZoneHoles.push(enforceWinding(feature.geometry.coordinates[0], true));
+    } else if (feature.geometry.type === 'MultiPolygon') {
+      for (const poly of feature.geometry.coordinates) {
+        if (poly.length > 0) {
+          liveZoneHoles.push(enforceWinding(poly[0], true));
+        }
+      }
+    }
+  }
+
+  const multiPolygonCoords: Position[][][] = [];
+  for (const feature of citiesGeoJson.features) {
+    if (!feature.geometry) continue;
+    const cityId = String((feature.properties as Record<string, unknown> | null)?.id || feature.id || '');
+    const isMumbai = cityId === 'mumbai-mmr';
+
+    if (feature.geometry.type === 'Polygon' && feature.geometry.coordinates.length > 0) {
+      const exterior = enforceWinding(feature.geometry.coordinates[0], false);
+      multiPolygonCoords.push(isMumbai ? [exterior, ...liveZoneHoles] : [exterior]);
+    } else if (feature.geometry.type === 'MultiPolygon') {
+      feature.geometry.coordinates.forEach((poly, idx) => {
+        if (poly.length > 0) {
+          const exterior = enforceWinding(poly[0], false);
+          multiPolygonCoords.push(isMumbai && idx === 0 ? [exterior, ...liveZoneHoles] : [exterior]);
+        }
+      });
+    }
+  }
+
+  return {
+    type: 'Feature',
+    id: 'expansion-veil-mask',
+    properties: {
+      description: 'Tier-2 soft coming-soon veil over Mumbai expansion areas, Pune, and Bengaluru',
+      polygonCount: multiPolygonCoords.length,
+      cutoutCount: liveZoneHoles.length,
+    },
+    geometry: {
+      type: 'MultiPolygon',
+      coordinates: multiPolygonCoords,
+    },
+  };
+}
+
+/**
+ * Checks if a [lng, lat] point falls inside any of the 3 city footprints (Mumbai MMR, Pune, Bengaluru).
+ */
+export function findCityAtPoint(
+  point: [number, number],
+  citiesGeoJson: FeatureCollection
+): { isInside: boolean; cityId?: string; cityName?: string } {
+  const match = findZoneAtPoint(point, citiesGeoJson);
+  if (!match.isInside) {
+    return { isInside: false };
+  }
+  return {
+    isInside: true,
+    cityId: match.zoneId,
+    cityName: match.zoneName,
+  };
+}
+
+/**
  * Standard ray-casting point-in-polygon algorithm to check if a [lng, lat] coordinate
  * lies inside a closed linear ring.
  */
@@ -195,21 +312,21 @@ export const COMING_SOON_LOCATIONS: ComingSoonLocation[] = [
   {
     id: 'rest-of-mumbai',
     name: 'Rest of Mumbai',
-    label: 'Rest of Mumbai · Soon',
+    label: 'REST OF MUMBAI · SOON',
     center: [72.92, 19.28],
     note: 'North MMR and extended suburban zones planned for future rollout',
   },
   {
     id: 'pune',
     name: 'Pune',
-    label: 'Pune · Soon',
+    label: 'PUNE · COMING SOON',
     center: [73.8567, 18.5204],
     note: 'Koregaon Park, Baner, and Kalyani Nagar rollout planned',
   },
   {
     id: 'bengaluru',
     name: 'Bengaluru',
-    label: 'Bengaluru · Soon',
+    label: 'BENGALURU · COMING SOON',
     center: [77.5946, 12.9716],
     note: 'Indiranagar, Koramangala, and Church Street rollout planned',
   },

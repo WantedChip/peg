@@ -1,12 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import type { FeatureCollection, Polygon } from 'geojson';
 import zonesData from './zones.geojson';
+import citiesData from './cities.geojson';
+import fixtureVenuesData from '../../../fixtures/venues.json';
 import { MOCK_VENUES } from '../../../fixtures';
 import {
   WORLD_EXTERIOR_RING,
   isClockwise,
   enforceWinding,
   computeInvertedMask,
+  computeCityFogMask,
+  computeExpansionVeilMask,
+  findCityAtPoint,
   isPointInRing,
   findZoneAtPoint,
   isPointInLiveCoverage,
@@ -15,6 +20,7 @@ import {
 } from './mask';
 
 const zones = zonesData as FeatureCollection<Polygon>;
+const cities = citiesData as FeatureCollection<Polygon>;
 
 describe('mask.ts winding order and geometric utilities', () => {
   it('correctly detects clockwise and counterclockwise rings', () => {
@@ -180,7 +186,53 @@ describe('Coming soon locations metadata', () => {
     for (const f of geojson.features) {
       expect(f.geometry.type).toBe('Point');
       expect(f.properties?.isComingSoon).toBe(true);
-      expect(f.properties?.label).toContain('Soon');
+      expect(String(f.properties?.label)).toMatch(/soon/i);
+    }
+  });
+});
+
+describe('2-Tier Fog-of-War & zero-orphan zone integrity', () => {
+  it('builds Tier-1 city fog mask with valid RFC 7946 winding rings for Mumbai MMR, Pune & Bengaluru', () => {
+    const cityFog = computeCityFogMask(cities);
+    expect(cityFog.geometry.type).toBe('Polygon');
+    expect(cityFog.geometry.coordinates).toHaveLength(4); // 1 world exterior + 3 city cutouts
+    expect(isClockwise(cityFog.geometry.coordinates[0])).toBe(false);
+    for (let i = 1; i <= 3; i++) {
+      expect(isClockwise(cityFog.geometry.coordinates[i])).toBe(true);
+    }
+  });
+
+  it('builds Tier-2 expansion veil MultiPolygon with 16 live MMR zones punched out as clockwise holes', () => {
+    const veil = computeExpansionVeilMask(cities, zones);
+    expect(veil.geometry.type).toBe('MultiPolygon');
+    expect(veil.geometry.coordinates).toHaveLength(3);
+
+    // Mumbai MMR polygon has CCW exterior + 16 clockwise zone holes
+    const mumbaiPoly = veil.geometry.coordinates[0];
+    expect(mumbaiPoly).toHaveLength(17);
+    expect(isClockwise(mumbaiPoly[0])).toBe(false);
+    for (let i = 1; i <= 16; i++) {
+      expect(isClockwise(mumbaiPoly[i])).toBe(true);
+    }
+  });
+
+  it('places 100% of fixtures/venues.json inside their declared zone polygon and inside mumbai-mmr', () => {
+    const fixtureVenues = fixtureVenuesData as Array<{
+      id: string;
+      zone_id: string;
+      lat: number;
+      lng: number;
+    }>;
+    expect(fixtureVenues.length).toBeGreaterThan(0);
+
+    for (const venue of fixtureVenues) {
+      const zoneMatch = findZoneAtPoint([venue.lng, venue.lat], zones);
+      expect(zoneMatch.isInside, `Venue ${venue.id} should lie inside ${venue.zone_id}`).toBe(true);
+      expect(zoneMatch.zoneId).toBe(venue.zone_id);
+
+      const cityMatch = findCityAtPoint([venue.lng, venue.lat], cities);
+      expect(cityMatch.isInside).toBe(true);
+      expect(cityMatch.cityId).toBe('mumbai-mmr');
     }
   });
 });

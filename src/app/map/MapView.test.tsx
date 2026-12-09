@@ -30,9 +30,14 @@ import {
   SPRITE_IDS,
   registerSprites,
   COVERAGE_MASK_SOURCE_ID,
+  EXPANSION_VEIL_SOURCE_ID,
   ZONES_SOURCE_ID,
   COMING_SOON_SOURCE_ID,
   GREY_MASK_LAYER_ID,
+  FOG_WORLD_FILL_LAYER_ID,
+  FOG_WORLD_PATTERN_LAYER_ID,
+  EXPANSION_VEIL_LAYER_ID,
+  FOG_WORLD_OPACITY,
   ZONE_FILL_LAYER_ID,
   ZONE_BORDERS_LAYER_ID,
   ZONE_ACTIVE_FILL_LAYER_ID,
@@ -164,8 +169,12 @@ describe('MapView constants & configuration specifications', () => {
 
   it('configures coverage layer and source identifiers', () => {
     expect(COVERAGE_MASK_SOURCE_ID).toBe('coverage-mask-source');
+    expect(EXPANSION_VEIL_SOURCE_ID).toBe('expansion-veil-source');
     expect(ZONES_SOURCE_ID).toBe('zones-source');
     expect(COMING_SOON_SOURCE_ID).toBe('coming-soon-source');
+    expect(FOG_WORLD_FILL_LAYER_ID).toBe('fog-world-fill');
+    expect(FOG_WORLD_PATTERN_LAYER_ID).toBe('fog-world-pattern');
+    expect(EXPANSION_VEIL_LAYER_ID).toBe('fog-expansion-fill');
     expect(GREY_MASK_LAYER_ID).toBe('grey-mask-fill');
     expect(ZONE_FILL_LAYER_ID).toBe('zone-fill');
     expect(ZONE_BORDERS_LAYER_ID).toBe('zone-borders');
@@ -420,6 +429,10 @@ describe('setupCoverageLayers MapLibre integration and tap handling', () => {
       expect.objectContaining({ type: 'geojson' })
     );
     expect(mockMap.addSource).toHaveBeenCalledWith(
+      EXPANSION_VEIL_SOURCE_ID,
+      expect.objectContaining({ type: 'geojson' })
+    );
+    expect(mockMap.addSource).toHaveBeenCalledWith(
       ZONES_SOURCE_ID,
       expect.objectContaining({ type: 'geojson', data: zones })
     );
@@ -429,13 +442,15 @@ describe('setupCoverageLayers MapLibre integration and tap handling', () => {
     );
 
     // 2. Verify layers added
-    expect(layers[GREY_MASK_LAYER_ID]).toBeDefined();
-    expect(layers[GREY_MASK_LAYER_ID].type).toBe('fill');
-    expect(layers[GREY_MASK_LAYER_ID].paint).toEqual(
+    expect(layers[FOG_WORLD_FILL_LAYER_ID]).toBeDefined();
+    expect(layers[FOG_WORLD_FILL_LAYER_ID].type).toBe('fill');
+    expect(layers[FOG_WORLD_FILL_LAYER_ID].paint).toEqual(
       expect.objectContaining({
-        'fill-opacity': GREY_MASK_OPACITY,
+        'fill-opacity': FOG_WORLD_OPACITY,
       })
     );
+    expect(layers[FOG_WORLD_PATTERN_LAYER_ID]).toBeDefined();
+    expect(layers[EXPANSION_VEIL_LAYER_ID]).toBeDefined();
 
     expect(layers[ZONE_FILL_LAYER_ID]).toBeDefined();
     expect(layers[ZONE_FILL_LAYER_ID].type).toBe('fill');
@@ -445,7 +460,7 @@ describe('setupCoverageLayers MapLibre integration and tap handling', () => {
 
     expect(layers[ZONE_LABELS_LAYER_ID]).toBeDefined();
     expect(layers[ZONE_LABELS_LAYER_ID].type).toBe('symbol');
-    expect(layers[ZONE_LABELS_LAYER_ID].minzoom).toBe(10); // visible at mid-zoom
+    expect(layers[ZONE_LABELS_LAYER_ID].minzoom).toBe(10.2); // visible at mid-zoom
 
     expect(layers[COMING_SOON_LAYER_ID]).toBeDefined();
     expect(layers[COMING_SOON_LAYER_ID].type).toBe('symbol');
