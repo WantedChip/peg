@@ -21,12 +21,15 @@ interface ThemePalette {
   urbanBlock: string;
   parkFill: string;
   parkPattern: string;
+  parkPatternOpacity: number;
   waterFill: string;
   waterPattern: string;
+  waterPatternOpacity: number;
   waterway: string;
   aeroway: string;
   boundary: string;
   roadMinor: string;
+  roadMinorCasing: string;
   roadCasing: string;
   roadSecondary: string;
   roadPrimary: string;
@@ -35,77 +38,89 @@ interface ThemePalette {
   highwayCore: string;
   highwayCoreOpacity: number;
   rail: string;
-  buildingBase: string;
-  buildingHigh: string;
+  buildingLow: string;
+  buildingMid: string;
+  buildingTall: string;
   buildingOutline: string;
   buildingOutlineOpacity: number;
   buildingOutlineWidth: number;
   buildingTallAccent: string;
   buildingTallAccentOpacity: number;
+  buildingTallAccentWidth: number;
   roadLabel: string;
   placeLabel: string;
   labelHalo: string;
 }
 
 const DARK_PALETTE: ThemePalette = {
-  background: '#0d0f0c',
-  landcoverGreen: '#121811',
-  urbanBlock: '#121611',
-  parkFill: '#131b12',
+  background: '#1e231c',
+  landcoverGreen: '#223020',
+  urbanBlock: '#252b22',
+  parkFill: '#223020',
   parkPattern: PARK_GRID_DARK_ID,
-  waterFill: '#070907',
+  parkPatternOpacity: 0.55,
+  waterFill: '#131d24',
   waterPattern: WATER_HALFTONE_DARK_ID,
-  waterway: '#070907',
-  aeroway: '#181d16',
-  boundary: 'rgba(155, 160, 146, 0.24)',
-  roadMinor: '#1d231a',
-  roadCasing: '#0d0f0c',
-  roadSecondary: '#2b3426',
-  roadPrimary: '#2b3426',
+  waterPatternOpacity: 0.45,
+  waterway: '#131d24',
+  aeroway: '#283024',
+  boundary: 'rgba(155, 160, 146, 0.28)',
+  roadMinor: '#323a30',
+  roadMinorCasing: '#121510',
+  roadCasing: '#121510',
+  roadSecondary: '#434e3f',
+  roadPrimary: '#434e3f',
   highwayGlow: '#d7ff58',
-  highwayGlowOpacity: 0.28,
-  highwayCore: '#394631',
+  highwayGlowOpacity: 0.42,
+  highwayCore: '#52604c',
   highwayCoreOpacity: 1,
-  rail: '#242a21',
-  buildingBase: '#1c2219',
-  buildingHigh: '#273022',
-  buildingOutline: '#070907',
+  rail: '#30392c',
+  buildingLow: '#2e372b',
+  buildingMid: '#3d4938',
+  buildingTall: '#4e5d47',
+  buildingOutline: '#090b08',
   buildingOutlineOpacity: 1,
-  buildingOutlineWidth: 1.2,
+  buildingOutlineWidth: 1.4,
   buildingTallAccent: '#d7ff58',
-  buildingTallAccentOpacity: 0.22,
-  roadLabel: '#9ba092',
+  buildingTallAccentOpacity: 0.45,
+  buildingTallAccentWidth: 1.2,
+  roadLabel: '#b4baab',
   placeLabel: '#fbfaf4',
-  labelHalo: '#0d0f0c',
+  labelHalo: '#121510',
 };
 
 const LIGHT_PALETTE: ThemePalette = {
   background: '#f0eee5',
-  landcoverGreen: '#e3ebd8',
-  urbanBlock: '#e9e6db',
-  parkFill: '#dde8d1',
+  landcoverGreen: '#e0ead4',
+  urbanBlock: '#e8e5d8',
+  parkFill: '#d8e6cc',
   parkPattern: PARK_GRID_LIGHT_ID,
-  waterFill: '#d6e2dc',
+  parkPatternOpacity: 0.45,
+  waterFill: '#c9dbd5',
   waterPattern: WATER_HALFTONE_LIGHT_ID,
-  waterway: '#c8d7cf',
-  aeroway: '#dedad0',
-  boundary: 'rgba(17, 20, 15, 0.18)',
-  roadMinor: '#dcd8ca',
-  roadCasing: '#fbfaf4',
-  roadSecondary: '#cbc6b6',
-  roadPrimary: '#cbc6b6',
+  waterPatternOpacity: 0.45,
+  waterway: '#b6cdc5',
+  aeroway: '#dad6ca',
+  boundary: 'rgba(17, 20, 15, 0.22)',
+  roadMinor: '#e4e0d3',
+  roadMinorCasing: '#b6b0a0',
+  roadCasing: '#aea796',
+  roadSecondary: '#d4cfc0',
+  roadPrimary: '#cbc5b4',
   highwayGlow: '#b93217',
-  highwayGlowOpacity: 0.18,
+  highwayGlowOpacity: 0.22,
   highwayCore: '#1e241a',
-  highwayCoreOpacity: 0.55,
-  rail: '#c7c3b4',
-  buildingBase: '#fbfaf4',
-  buildingHigh: '#e7e4d8',
-  buildingOutline: '#11140f',
-  buildingOutlineOpacity: 0.22,
-  buildingOutlineWidth: 1,
+  highwayCoreOpacity: 0.65,
+  rail: '#bcb6a6',
+  buildingLow: '#fbfaf4',
+  buildingMid: '#ebe7da',
+  buildingTall: '#dcd7c7',
+  buildingOutline: 'rgba(17, 20, 15, 0.45)',
+  buildingOutlineOpacity: 1,
+  buildingOutlineWidth: 1.2,
   buildingTallAccent: '#11140f',
-  buildingTallAccentOpacity: 0.14,
+  buildingTallAccentOpacity: 0.18,
+  buildingTallAccentWidth: 1.1,
   roadLabel: '#595b52',
   placeLabel: '#11140f',
   labelHalo: '#fbfaf4',
@@ -174,7 +189,7 @@ export function createPegMapStyle(
       'source-layer': 'park',
       paint: {
         'fill-pattern': p.parkPattern,
-        'fill-opacity': 0.45,
+        'fill-opacity': p.parkPatternOpacity,
       },
     },
     {
@@ -193,7 +208,7 @@ export function createPegMapStyle(
       'source-layer': 'water',
       paint: {
         'fill-pattern': p.waterPattern,
-        'fill-opacity': 0.35,
+        'fill-opacity': p.waterPatternOpacity,
       },
     },
     {
@@ -230,6 +245,22 @@ export function createPegMapStyle(
       },
     },
     {
+      id: 'peg-road-minor-casing',
+      type: 'line',
+      source: VECTOR_TILE_SOURCE_ID,
+      'source-layer': 'transportation',
+      minzoom: 12,
+      filter: ['in', ['get', 'class'], ['literal', ['minor', 'service']]],
+      layout: {
+        'line-cap': 'round',
+        'line-join': 'round',
+      },
+      paint: {
+        'line-color': p.roadMinorCasing,
+        'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 12, 2.8, 17, 5.5],
+      },
+    },
+    {
       id: 'peg-road-minor',
       type: 'line',
       source: VECTOR_TILE_SOURCE_ID,
@@ -258,7 +289,7 @@ export function createPegMapStyle(
       },
       paint: {
         'line-color': p.roadCasing,
-        'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 10, 1.6, 16, 8],
+        'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 10, 4, 16, 9],
       },
     },
     {
@@ -290,7 +321,7 @@ export function createPegMapStyle(
       },
       paint: {
         'line-color': p.roadCasing,
-        'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 9, 2, 16, 10],
+        'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 9, 4.2, 16, 10.5],
       },
     },
     {
@@ -361,21 +392,31 @@ export function createPegMapStyle(
       type: 'fill-extrusion',
       source: VECTOR_TILE_SOURCE_ID,
       'source-layer': 'building',
-      minzoom: 13.5,
+      minzoom: 12.8,
       paint: {
         'fill-extrusion-color': [
           'interpolate',
           ['linear'],
-          ['coalesce', ['get', 'render_height'], 12],
+          ['coalesce', ['get', 'render_height'], ['get', 'height'], 14],
           0,
-          p.buildingBase,
-          45,
-          p.buildingHigh,
+          p.buildingLow,
+          25,
+          p.buildingMid,
+          60,
+          p.buildingTall,
         ],
-        'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12],
+        'fill-extrusion-height': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          12.8,
+          0,
+          14.0,
+          ['max', 18, ['*', ['coalesce', ['get', 'render_height'], ['get', 'height'], 14], 1.8]],
+        ],
         'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
         'fill-extrusion-vertical-gradient': true,
-        'fill-extrusion-opacity': 0.92,
+        'fill-extrusion-opacity': 0.95,
       },
     },
     {
@@ -383,7 +424,7 @@ export function createPegMapStyle(
       type: 'line',
       source: VECTOR_TILE_SOURCE_ID,
       'source-layer': 'building',
-      minzoom: 14,
+      minzoom: 13.5,
       paint: {
         'line-color': p.buildingOutline,
         'line-opacity': p.buildingOutlineOpacity,
@@ -395,12 +436,12 @@ export function createPegMapStyle(
       type: 'line',
       source: VECTOR_TILE_SOURCE_ID,
       'source-layer': 'building',
-      minzoom: 14.5,
-      filter: ['>=', ['coalesce', ['get', 'render_height'], 0], 30],
+      minzoom: 13.5,
+      filter: ['>=', ['coalesce', ['get', 'render_height'], 0], 22],
       paint: {
         'line-color': p.buildingTallAccent,
         'line-opacity': p.buildingTallAccentOpacity,
-        'line-width': 1.1,
+        'line-width': p.buildingTallAccentWidth,
       },
     },
     {
@@ -434,7 +475,7 @@ export function createPegMapStyle(
       source: VECTOR_TILE_SOURCE_ID,
       'source-layer': 'place',
       minzoom: 11.5,
-      filter: ['in', ['get', 'class'], ['literal', ['suburb', 'quarter', 'neighbourhood']]],
+      filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'suburb']]],
       layout: {
         'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']],
         'text-font': [MAP_FONT_MONO],
@@ -444,6 +485,7 @@ export function createPegMapStyle(
       },
       paint: {
         'text-color': p.placeLabel,
+        'text-opacity': 0.55,
         'text-halo-color': p.labelHalo,
         'text-halo-width': 1.8,
       },
@@ -474,6 +516,12 @@ export function createPegMapStyle(
   return {
     version: 8,
     name: theme === 'light' ? 'peg-field-guide-light' : 'peg-nightlife-radar-dark',
+    light: {
+      anchor: 'viewport',
+      color: theme === 'dark' ? '#f4ffe0' : '#ffffff',
+      intensity: theme === 'dark' ? 0.55 : 0.45,
+      position: [1.5, 210, 35],
+    },
     glyphs: getMapGlyphsUrl(origin),
     sources: {
       [VECTOR_TILE_SOURCE_ID]: {

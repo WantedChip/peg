@@ -6,15 +6,24 @@ import type { Venue, DryDayItem } from '../../core/types';
 import { MOCK_ZONES } from '../../../fixtures';
 import { getTimingStatus, isDryDay } from '../ui/timingUtils';
 import { computeGeometryBbox, type AreaSearchResult } from '../api/geocoder';
-import { FOG_HATCH_DARK_ID, FOG_HATCH_LIGHT_ID } from './sprites';
+import {
+  FOG_HATCH_DARK_ID,
+  FOG_HATCH_LIGHT_ID,
+  VENUE_PILL_OPEN_ID,
+  VENUE_PILL_SELECTED_ID,
+  VENUE_PILL_CLOSED_ID,
+} from './sprites';
 import {
   COVERAGE_MASK_SOURCE_ID,
   EXPANSION_VEIL_SOURCE_ID,
+  CITIES_BOUNDARY_SOURCE_ID,
   ZONES_SOURCE_ID,
+  ZONES_CENTROIDS_SOURCE_ID,
   COMING_SOON_SOURCE_ID,
   FOG_WORLD_FILL_LAYER_ID,
   FOG_WORLD_PATTERN_LAYER_ID,
   EXPANSION_VEIL_LAYER_ID,
+  CITY_FOG_BORDER_LAYER_ID,
   ZONE_FILL_LAYER_ID,
   ZONE_BORDER_CASING_LAYER_ID,
   ZONE_BORDERS_LAYER_ID,
@@ -66,6 +75,7 @@ import {
   computeCityFogMask,
   computeExpansionVeilMask,
   createComingSoonGeoJson,
+  createZonesCentroidsGeoJson,
   findZoneAtPoint,
   type ZoneMatchResult,
 } from './mask';
@@ -119,12 +129,18 @@ export function applyOverlayTheme(map: MapLibreMap, theme: 'dark' | 'light'): vo
   };
 
   setPaint(FOG_WORLD_FILL_LAYER_ID, 'fill-color', isLight ? '#e7e4d8' : '#090b08');
+  setPaint(FOG_WORLD_FILL_LAYER_ID, 'fill-opacity', isLight ? 0.72 : FOG_WORLD_OPACITY);
   setPaint(
     FOG_WORLD_PATTERN_LAYER_ID,
     'fill-pattern',
     isLight ? FOG_HATCH_LIGHT_ID : FOG_HATCH_DARK_ID
   );
   setPaint(EXPANSION_VEIL_LAYER_ID, 'fill-color', isLight ? '#f0eee5' : '#0d0f0c');
+  setPaint(
+    CITY_FOG_BORDER_LAYER_ID,
+    'line-color',
+    isLight ? 'rgba(17, 20, 15, 0.25)' : 'rgba(215, 255, 88, 0.35)'
+  );
   setPaint(
     ZONE_BORDER_CASING_LAYER_ID,
     'line-color',
@@ -157,22 +173,28 @@ export function applyOverlayTheme(map: MapLibreMap, theme: 'dark' | 'light'): vo
     '#77796f',
     isLight ? '#595b52' : '#9ba092',
   ]);
-  setPaint(VENUE_PINS_LABEL_LAYER_ID, 'text-color', isLight ? '#11140f' : '#fbfaf4');
-  setPaint(VENUE_PINS_LABEL_LAYER_ID, 'text-halo-color', isLight ? '#fbfaf4' : '#0d0f0c');
+  setPaint(VENUE_PINS_LABEL_LAYER_ID, 'text-color', [
+    'case',
+    ['==', ['get', 'isSelected'], true],
+    '#0d0f0c',
+    ['==', ['get', 'pinState'], 'open'],
+    '#0d0f0c',
+    '#9ba092',
+  ]);
   setPaint(HOP_ROUTE_CASING_LAYER_ID, 'line-color', isLight ? '#11140f' : HOP_ROUTE_CASING_COLOR);
   setPaint(HOP_ROUTE_FLOW_LAYER_ID, 'line-color', isLight ? '#fbfaf4' : '#0d0f0c');
   setPaint(HOP_STOPS_CIRCLE_LAYER_ID, 'circle-stroke-color', isLight ? '#11140f' : HOP_STOP_STROKE_COLOR);
 }
 
 /**
- * Computes the next MapLibre camera transition for toggling between flat 2D and tilted 3D mode.
+ * Computes the next MapLibre camera transition for toggling between flat 2D and tilted isometric 3D mode.
  */
 export function computeNext3DCameraOptions(
   currentPitch: number,
   currentZoom: number
 ):
   | { enabled: false; pitch: 0; bearing: 0; duration: number }
-  | { enabled: true; pitch: 50; zoom: number; duration: number } {
+  | { enabled: true; pitch: 55; bearing: -18; zoom: number; duration: number } {
   if (currentPitch > 5) {
     return {
       enabled: false,
@@ -183,7 +205,8 @@ export function computeNext3DCameraOptions(
   }
   return {
     enabled: true,
-    pitch: 50,
+    pitch: 55,
+    bearing: -18,
     zoom: Math.max(currentZoom, 14.5),
     duration: 550,
   };
@@ -280,11 +303,47 @@ export function setupCoverageLayers(
     );
   }
 
+  // Subtle dashed perimeter along Mumbai MMR / Pune / Bengaluru fog cutout edge
+  if (!map.getSource(CITIES_BOUNDARY_SOURCE_ID)) {
+    map.addSource(CITIES_BOUNDARY_SOURCE_ID, {
+      type: 'geojson',
+      data: citiesData,
+    });
+  }
+
+  if (!map.getLayer(CITY_FOG_BORDER_LAYER_ID)) {
+    addLayerOrdered(
+      {
+        id: CITY_FOG_BORDER_LAYER_ID,
+        type: 'line',
+        source: CITIES_BOUNDARY_SOURCE_ID,
+        layout: {
+          'line-cap': 'round',
+          'line-join': 'round',
+        },
+        paint: {
+          'line-color': 'rgba(215, 255, 88, 0.35)',
+          'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1.2, 11, 2.0],
+          'line-dasharray': [3, 3],
+        },
+      },
+      labelBeforeId
+    );
+  }
+
   // 3. Tier-3 16 Live MMR Zones (Clear of fog, dotted/dashed glowing outlines)
   if (!map.getSource(ZONES_SOURCE_ID)) {
     map.addSource(ZONES_SOURCE_ID, {
       type: 'geojson',
       data: zonesData,
+    });
+  }
+
+  const zonesCentroidsData = createZonesCentroidsGeoJson(zonesData);
+  if (!map.getSource(ZONES_CENTROIDS_SOURCE_ID)) {
+    map.addSource(ZONES_CENTROIDS_SOURCE_ID, {
+      type: 'geojson',
+      data: zonesCentroidsData,
     });
   }
 
@@ -384,7 +443,7 @@ export function setupCoverageLayers(
     map.addLayer({
       id: ZONE_LABELS_LAYER_ID,
       type: 'symbol',
-      source: ZONES_SOURCE_ID,
+      source: ZONES_CENTROIDS_SOURCE_ID,
       minzoom: 10.2,
       maxzoom: 14.8,
       layout: {
@@ -508,6 +567,7 @@ export function updateActiveZoneHighlight(
     fitToZone?: boolean;
     zones?: FeatureCollection<Polygon | MultiPolygon>;
     pitch?: number;
+    bearing?: number;
     padding?: number | PaddingOptions;
   } = {}
 ): void {
@@ -544,6 +604,7 @@ export function updateActiveZoneHighlight(
             padding: options.padding ?? 64,
             maxZoom: 14,
             pitch: options.pitch ?? 0,
+            bearing: options.bearing ?? 0,
             duration: 750,
           }
         );
@@ -966,20 +1027,38 @@ export function setupVenuePinsLayers(
           id: VENUE_PINS_LABEL_LAYER_ID,
           type: 'symbol',
           source: VENUE_PINS_SOURCE_ID,
-          minzoom: 13.2,
+          minzoom: 13.5,
           filter: ['!', ['has', 'point_count']],
           layout: {
+            'icon-image': [
+              'case',
+              ['==', ['get', 'isSelected'], true],
+              VENUE_PILL_SELECTED_ID,
+              ['==', ['get', 'pinState'], 'open'],
+              VENUE_PILL_OPEN_ID,
+              VENUE_PILL_CLOSED_ID,
+            ],
+            'icon-text-fit': 'both',
+            'icon-text-fit-padding': [4, 8, 5, 8],
             'text-field': ['get', 'name'],
             'text-font': [MAP_FONT_MONO],
-            'text-size': 11,
-            'text-offset': [0, 1.3],
-            'text-anchor': 'top',
+            'text-size': 10.5,
+            'text-transform': 'uppercase',
+            'text-letter-spacing': 0.04,
+            'text-anchor': 'bottom',
+            'text-offset': [0, -1.15],
+            'text-allow-overlap': false,
             'text-optional': true,
           },
           paint: {
-            'text-color': '#fbfaf4',
-            'text-halo-color': '#0d0f0c',
-            'text-halo-width': 1.5,
+            'text-color': [
+              'case',
+              ['==', ['get', 'isSelected'], true],
+              '#0d0f0c',
+              ['==', ['get', 'pinState'], 'open'],
+              '#0d0f0c',
+              '#9ba092',
+            ],
           },
         });
       }
@@ -1095,11 +1174,13 @@ export function setupVenuePinsLayers(
     try {
       const expansionZoom = await source.getClusterExpansionZoom(clusterId);
       const is3D = options.is3DEnabled ? options.is3DEnabled() : true;
+      const shouldTilt = is3D && expansionZoom >= 13;
       if (coords && typeof map.easeTo === 'function') {
         map.easeTo({
           center: coords,
           zoom: Math.min(expansionZoom + 0.6, 15.5),
-          pitch: is3D && expansionZoom >= 13 ? 48 : 0,
+          pitch: shouldTilt ? 55 : 0,
+          bearing: shouldTilt ? -18 : 0,
           duration: 550,
         });
       }

@@ -452,10 +452,10 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
               typeof instance.getZoom === 'function' ? instance.getZoom() : DEFAULT_ZOOM;
             const currentPitch = typeof instance.getPitch === 'function' ? instance.getPitch() : 0;
             if (currentZoom >= 13 && is3DEnabledRef.current && currentPitch < 5) {
-              instance.easeTo?.({ pitch: 48, duration: 450 });
+              instance.easeTo?.({ pitch: 55, bearing: -18, duration: 450 });
               setIs3DPitched(true);
             } else if (currentZoom < 12.5 && currentPitch > 5) {
-              instance.easeTo?.({ pitch: 0, duration: 450 });
+              instance.easeTo?.({ pitch: 0, bearing: 0, duration: 450 });
               setIs3DPitched(false);
             }
           } catch {
@@ -669,11 +669,13 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
             const isInView = bounds ? bounds.contains([target.lng, target.lat]) : false;
 
             if ((!isInView || currentZoom < 12) && typeof map.flyTo === 'function') {
-              const targetPitch = is3DEnabledRef.current ? 48 : 0;
+              const targetPitch = is3DEnabledRef.current ? 55 : 0;
+              const targetBearing = is3DEnabledRef.current ? -18 : 0;
               map.flyTo({
                 center: [target.lng, target.lat],
                 zoom: Math.max(currentZoom, 14.5),
                 pitch: targetPitch,
+                bearing: targetBearing,
                 padding: cameraPaddingRef.current,
                 duration: 750,
               });
@@ -698,10 +700,12 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       const shouldFit = zoneChanged && Boolean(effectiveActiveZoneId) && !skipNextZoneFitRef.current;
       skipNextZoneFitRef.current = false;
 
-      const targetPitch = shouldFit && is3DEnabledRef.current ? 48 : undefined;
+      const targetPitch = shouldFit && is3DEnabledRef.current ? 55 : undefined;
+      const targetBearing = shouldFit && is3DEnabledRef.current ? -18 : undefined;
       updateActiveZoneHighlight(map, effectiveActiveZoneId, {
         fitToZone: shouldFit,
         pitch: targetPitch,
+        bearing: targetBearing,
         padding: cameraPaddingRef.current,
       });
       if (targetPitch !== undefined) {
@@ -849,6 +853,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
         try {
           map?.easeTo?.({
             pitch: nextCamera.pitch,
+            bearing: nextCamera.bearing,
             zoom: nextCamera.zoom,
             duration: nextCamera.duration,
           });

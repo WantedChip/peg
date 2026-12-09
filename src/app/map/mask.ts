@@ -90,6 +90,117 @@ export function computeInvertedMask(
 }
 
 /**
+ * Computes an interior centroid point for a polygon exterior ring (signed-area centroid
+ * with scanline midpoint fallback for deeply concave shapes), ensuring labels sit strictly inside.
+ */
+export function computePolygonInteriorPoint(
+  exteriorRing: Position[],
+  preferredCenter?: [number, number]
+): [number, number] {
+  if (exteriorRing.length >= 3) {
+    let signedArea = 0;
+    let cx = 0;
+    let cy = 0;
+    for (let i = 0; i < exteriorRing.length - 1; i++) {
+      const [x0, y0] = exteriorRing[i];
+      const [x1, y1] = exteriorRing[i + 1];
+      const cross = x0 * y1 - x1 * y0;
+      signedArea += cross;
+      cx += (x0 + x1) * cross;
+      cy += (y0 + y1) * cross;
+    }
+
+    if (Math.abs(signedArea) > 1e-12) {
+      const centroid: [number, number] = [cx / (3 * signedArea), cy / (3 * signedArea)];
+      if (isPointInRing(centroid, exteriorRing)) {
+        return centroid;
+      }
+    }
+  }
+
+  if (preferredCenter && isPointInRing(preferredCenter, exteriorRing)) {
+    return preferredCenter;
+  }
+
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const [x, y] of exteriorRing) {
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+
+  const midY = (minY + maxY) / 2;
+  const intersections: number[] = [];
+  for (let i = 0; i < exteriorRing.length - 1; i++) {
+    const [x1, y1] = exteriorRing[i];
+    const [x2, y2] = exteriorRing[i + 1];
+    if ((y1 <= midY && y2 > midY) || (y2 <= midY && y1 > midY)) {
+      intersections.push(x1 + ((midY - y1) * (x2 - x1)) / (y2 - y1));
+    }
+  }
+  if (intersections.length >= 2) {
+    intersections.sort((a, b) => a - b);
+    return [(intersections[0] + intersections[1]) / 2, midY];
+  }
+
+  return preferredCenter ?? [(minX + maxX) / 2, midY];
+}
+
+/**
+ * Generates a single Point Feature per coverage zone so MapLibre zone symbol layers
+ * render each MMR zone label exactly once (avoiding polygon tile-boundary duplicates).
+ */
+export function createZonesCentroidsGeoJson(
+  zonesGeoJson: FeatureCollection<Polygon | MultiPolygon>
+): FeatureCollection {
+  const features: Feature[] = [];
+
+  for (const feature of zonesGeoJson.features) {
+    if (!feature.geometry) continue;
+    const props = (feature.properties || {}) as Record<string, unknown>;
+    const rawCenter = props.center;
+    const preferredCenter =
+      Array.isArray(rawCenter) &&
+      rawCenter.length >= 2 &&
+      typeof rawCenter[0] === 'number' &&
+      typeof rawCenter[1] === 'number'
+        ? ([rawCenter[0], rawCenter[1]] as [number, number])
+        : undefined;
+
+    let ring: Position[] = [];
+    if (feature.geometry.type === 'Polygon') {
+      ring = feature.geometry.coordinates[0] ?? [];
+    } else if (feature.geometry.type === 'MultiPolygon') {
+      ring = feature.geometry.coordinates[0]?.[0] ?? [];
+    }
+
+    const point = computePolygonInteriorPoint(ring, preferredCenter);
+    features.push({
+      type: 'Feature',
+      id: feature.id ?? String(props.id ?? ''),
+      properties: {
+        id: String(props.id ?? feature.id ?? ''),
+        name: String(props.name ?? ''),
+        group: String(props.group ?? ''),
+      },
+      geometry: {
+        type: 'Point',
+        coordinates: point,
+      },
+    });
+  }
+
+  return {
+    type: 'FeatureCollection',
+    features,
+  };
+}
+
+/**
  * Tier-1 Full Fog-of-War mask covering the world outside PEG's 3 city footprints
  * (Mumbai MMR, Pune, Bengaluru).
  */

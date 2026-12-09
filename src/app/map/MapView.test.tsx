@@ -23,15 +23,22 @@ import {
   PEG_LIGHT_STYLE,
   createPegMapStyle,
   SPRITE_IDS,
+  VENUE_PILL_OPEN_ID,
+  VENUE_PILL_SELECTED_ID,
+  VENUE_PILL_CLOSED_ID,
+  createSpriteAsset,
   registerSprites,
   COVERAGE_MASK_SOURCE_ID,
   EXPANSION_VEIL_SOURCE_ID,
+  CITIES_BOUNDARY_SOURCE_ID,
   ZONES_SOURCE_ID,
+  ZONES_CENTROIDS_SOURCE_ID,
   COMING_SOON_SOURCE_ID,
   GREY_MASK_LAYER_ID,
   FOG_WORLD_FILL_LAYER_ID,
   FOG_WORLD_PATTERN_LAYER_ID,
   EXPANSION_VEIL_LAYER_ID,
+  CITY_FOG_BORDER_LAYER_ID,
   FOG_WORLD_OPACITY,
   ZONE_FILL_LAYER_ID,
   ZONE_BORDERS_LAYER_ID,
@@ -61,6 +68,7 @@ import {
   createVenuePinsGeoJson,
   setupVenuePinsLayers,
   computeInvertedMask,
+  createZonesCentroidsGeoJson,
   findZoneAtPoint,
   isPointInLiveCoverage,
   COMING_SOON_LOCATIONS,
@@ -130,12 +138,40 @@ describe('MapView constants & configuration specifications', () => {
     expect(PEG_DARK_STYLE.layers.map((l) => l.id)).toEqual(
       PEG_LIGHT_STYLE.layers.map((l) => l.id)
     );
-    expect(dark.layers.some((l) => l.id === 'peg-building-3d' && l.type === 'fill-extrusion')).toBe(
-      true
+    expect(dark.light).toEqual({
+      anchor: 'viewport',
+      color: '#f4ffe0',
+      intensity: 0.55,
+      position: [1.5, 210, 35],
+    });
+    expect(light.light).toEqual({
+      anchor: 'viewport',
+      color: '#ffffff',
+      intensity: 0.45,
+      position: [1.5, 210, 35],
+    });
+
+    const darkBg = dark.layers.find((l) => l.id === 'peg-background');
+    const darkWater = dark.layers.find((l) => l.id === 'peg-water-fill');
+    const darkBuilding = dark.layers.find((l) => l.id === 'peg-building-3d');
+    const placeSuburb = dark.layers.find((l) => l.id === 'peg-place-neighborhood');
+
+    expect(darkBg?.type === 'background' ? darkBg.paint?.['background-color'] : undefined).toBe(
+      '#1e231c'
     );
+    expect(darkWater?.type === 'fill' ? darkWater.paint?.['fill-color'] : undefined).toBe(
+      '#131d24'
+    );
+    expect(darkBuilding?.type).toBe('fill-extrusion');
+    expect(darkBuilding?.minzoom).toBe(12.8);
+    expect(placeSuburb && 'filter' in placeSuburb ? placeSuburb.filter : undefined).toEqual([
+      'in',
+      ['get', 'class'],
+      ['literal', ['city', 'town', 'suburb']],
+    ]);
   });
 
-  it('registers all 6 procedural 2x DPR sprites idempotently', () => {
+  it('registers all 9 procedural 2x DPR sprites including 9-slice pill callouts idempotently', () => {
     const images = new Set<string>();
     const mockMap = {
       hasImage: vi.fn((id: string) => images.has(id)),
@@ -145,9 +181,17 @@ describe('MapView constants & configuration specifications', () => {
     };
 
     registerSprites(mockMap as never);
+    expect(SPRITE_IDS).toHaveLength(9);
     expect(mockMap.addImage).toHaveBeenCalledTimes(SPRITE_IDS.length);
     for (const id of SPRITE_IDS) {
       expect(images.has(id)).toBe(true);
+    }
+
+    for (const pillId of [VENUE_PILL_OPEN_ID, VENUE_PILL_SELECTED_ID, VENUE_PILL_CLOSED_ID]) {
+      const asset = createSpriteAsset(pillId);
+      expect(asset?.options.stretchX).toHaveLength(2);
+      expect(asset?.options.stretchY).toHaveLength(1);
+      expect(asset?.options.content).toHaveLength(4);
     }
 
     // Second call must skip already-registered sprites
@@ -158,12 +202,16 @@ describe('MapView constants & configuration specifications', () => {
   it('configures coverage layer and source identifiers', () => {
     expect(COVERAGE_MASK_SOURCE_ID).toBe('coverage-mask-source');
     expect(EXPANSION_VEIL_SOURCE_ID).toBe('expansion-veil-source');
+    expect(CITIES_BOUNDARY_SOURCE_ID).toBe('cities-boundary-source');
     expect(ZONES_SOURCE_ID).toBe('zones-source');
+    expect(ZONES_CENTROIDS_SOURCE_ID).toBe('zones-centroids-source');
     expect(COMING_SOON_SOURCE_ID).toBe('coming-soon-source');
     expect(FOG_WORLD_FILL_LAYER_ID).toBe('fog-world-fill');
     expect(FOG_WORLD_PATTERN_LAYER_ID).toBe('fog-world-pattern');
     expect(EXPANSION_VEIL_LAYER_ID).toBe('fog-expansion-fill');
+    expect(CITY_FOG_BORDER_LAYER_ID).toBe('city-fog-border');
     expect(GREY_MASK_LAYER_ID).toBe('grey-mask-fill');
+    expect(FOG_WORLD_OPACITY).toBe(0.78);
     expect(ZONE_FILL_LAYER_ID).toBe('zone-fill');
     expect(ZONE_BORDERS_LAYER_ID).toBe('zone-borders');
     expect(ZONE_LABELS_LAYER_ID).toBe('zone-labels');
@@ -421,13 +469,27 @@ describe('setupCoverageLayers MapLibre integration and tap handling', () => {
       expect.objectContaining({ type: 'geojson' })
     );
     expect(mockMap.addSource).toHaveBeenCalledWith(
+      CITIES_BOUNDARY_SOURCE_ID,
+      expect.objectContaining({ type: 'geojson' })
+    );
+    expect(mockMap.addSource).toHaveBeenCalledWith(
       ZONES_SOURCE_ID,
       expect.objectContaining({ type: 'geojson', data: zones })
+    );
+    expect(mockMap.addSource).toHaveBeenCalledWith(
+      ZONES_CENTROIDS_SOURCE_ID,
+      expect.objectContaining({ type: 'geojson' })
     );
     expect(mockMap.addSource).toHaveBeenCalledWith(
       COMING_SOON_SOURCE_ID,
       expect.objectContaining({ type: 'geojson' })
     );
+
+    const centroids = createZonesCentroidsGeoJson(zones);
+    expect(centroids.features).toHaveLength(16);
+    for (const f of centroids.features) {
+      expect(f.geometry.type).toBe('Point');
+    }
 
     // 2. Verify layers added
     expect(layers[FOG_WORLD_FILL_LAYER_ID]).toBeDefined();
@@ -439,6 +501,8 @@ describe('setupCoverageLayers MapLibre integration and tap handling', () => {
     );
     expect(layers[FOG_WORLD_PATTERN_LAYER_ID]).toBeDefined();
     expect(layers[EXPANSION_VEIL_LAYER_ID]).toBeDefined();
+    expect(layers[CITY_FOG_BORDER_LAYER_ID]).toBeDefined();
+    expect(layers[CITY_FOG_BORDER_LAYER_ID].type).toBe('line');
 
     expect(layers[ZONE_FILL_LAYER_ID]).toBeDefined();
     expect(layers[ZONE_FILL_LAYER_ID].type).toBe('fill');
@@ -448,6 +512,7 @@ describe('setupCoverageLayers MapLibre integration and tap handling', () => {
 
     expect(layers[ZONE_LABELS_LAYER_ID]).toBeDefined();
     expect(layers[ZONE_LABELS_LAYER_ID].type).toBe('symbol');
+    expect(layers[ZONE_LABELS_LAYER_ID].source).toBe(ZONES_CENTROIDS_SOURCE_ID);
     expect(layers[ZONE_LABELS_LAYER_ID].minzoom).toBe(10.2); // visible at mid-zoom
 
     expect(layers[COMING_SOON_LAYER_ID]).toBeDefined();
@@ -550,15 +615,17 @@ describe('useMapResizeObserver hook functionality', () => {
 });
 
 describe('Theme diffing, 3D toggle camera math, and accessible controls', () => {
-  it('applyOverlayTheme synchronously updates fog, zone, cluster, pin, and hop paint properties', () => {
+  it('applyOverlayTheme synchronously updates fog, border, zone, cluster, pin, and hop paint properties', () => {
     const layers = new Set([
       FOG_WORLD_FILL_LAYER_ID,
       FOG_WORLD_PATTERN_LAYER_ID,
       EXPANSION_VEIL_LAYER_ID,
+      CITY_FOG_BORDER_LAYER_ID,
       ZONE_BORDERS_LAYER_ID,
       ZONE_LABELS_LAYER_ID,
       VENUE_CLUSTERS_CIRCLE_LAYER_ID,
       VENUE_PINS_CIRCLE_LAYER_ID,
+      VENUE_PINS_LABEL_LAYER_ID,
       HOP_ROUTE_FLOW_LAYER_ID,
     ]);
     const paintUpdates: Array<[string, string, unknown]> = [];
@@ -571,6 +638,12 @@ describe('Theme diffing, 3D toggle camera math, and accessible controls', () => 
 
     applyOverlayTheme(mockMap as never, 'light');
     expect(paintUpdates).toContainEqual([FOG_WORLD_FILL_LAYER_ID, 'fill-color', '#e7e4d8']);
+    expect(paintUpdates).toContainEqual([FOG_WORLD_FILL_LAYER_ID, 'fill-opacity', 0.72]);
+    expect(paintUpdates).toContainEqual([
+      CITY_FOG_BORDER_LAYER_ID,
+      'line-color',
+      'rgba(17, 20, 15, 0.25)',
+    ]);
     expect(paintUpdates).toContainEqual([ZONE_BORDERS_LAYER_ID, 'line-color', '#11140f']);
     expect(paintUpdates).toContainEqual([VENUE_CLUSTERS_CIRCLE_LAYER_ID, 'circle-color', '#11140f']);
     expect(paintUpdates).toContainEqual([HOP_ROUTE_FLOW_LAYER_ID, 'line-color', '#fbfaf4']);
@@ -578,24 +651,32 @@ describe('Theme diffing, 3D toggle camera math, and accessible controls', () => 
     paintUpdates.length = 0;
     applyOverlayTheme(mockMap as never, 'dark');
     expect(paintUpdates).toContainEqual([FOG_WORLD_FILL_LAYER_ID, 'fill-color', '#090b08']);
+    expect(paintUpdates).toContainEqual([FOG_WORLD_FILL_LAYER_ID, 'fill-opacity', FOG_WORLD_OPACITY]);
+    expect(paintUpdates).toContainEqual([
+      CITY_FOG_BORDER_LAYER_ID,
+      'line-color',
+      'rgba(215, 255, 88, 0.35)',
+    ]);
     expect(paintUpdates).toContainEqual([VENUE_CLUSTERS_CIRCLE_LAYER_ID, 'circle-color', '#d7ff58']);
     expect(paintUpdates).toContainEqual([HOP_ROUTE_FLOW_LAYER_ID, 'line-color', '#0d0f0c']);
   });
 
-  it('computes 2D <-> 3D camera pitch and zoom targets for the 3D toggle control', () => {
+  it('computes 2D <-> isometric 3D camera pitch, bearing, and zoom targets for the 3D toggle control', () => {
     expect(computeNext3DCameraOptions(0, 12)).toEqual({
       enabled: true,
-      pitch: 50,
+      pitch: 55,
+      bearing: -18,
       zoom: 14.5,
       duration: 550,
     });
     expect(computeNext3DCameraOptions(0, 16)).toEqual({
       enabled: true,
-      pitch: 50,
+      pitch: 55,
+      bearing: -18,
       zoom: 16,
       duration: 550,
     });
-    expect(computeNext3DCameraOptions(48, 15)).toEqual({
+    expect(computeNext3DCameraOptions(55, 15)).toEqual({
       enabled: false,
       pitch: 0,
       bearing: 0,
@@ -930,6 +1011,14 @@ describe('AreaSearchBar, map controls, searched area boundary, and interactive v
     expect(layers[VENUE_PINS_SELECTED_RING_LAYER_ID]).toBeDefined();
     expect(layers[VENUE_PINS_CIRCLE_LAYER_ID]).toBeDefined();
     expect(layers[VENUE_PINS_LABEL_LAYER_ID]).toBeDefined();
+    const labelLayer = layers[VENUE_PINS_LABEL_LAYER_ID] as {
+      minzoom?: number;
+      layout?: Record<string, unknown>;
+    };
+    expect(labelLayer.minzoom).toBe(13.5);
+    expect(labelLayer.layout?.['icon-text-fit']).toBe('both');
+    expect(labelLayer.layout?.['icon-image']).toBeDefined();
+    expect(labelLayer.layout?.['text-allow-overlap']).toBe(false);
 
     // Simulate click on first venue pin
     const pinClick = listeners[`click:${VENUE_PINS_CIRCLE_LAYER_ID}`]?.[0];
@@ -981,7 +1070,8 @@ describe('AreaSearchBar, map controls, searched area boundary, and interactive v
       expect.objectContaining({
         center: [72.836, 19.055],
         zoom: 14.6,
-        pitch: 48,
+        pitch: 55,
+        bearing: -18,
       })
     );
 
