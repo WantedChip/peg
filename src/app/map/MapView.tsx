@@ -6,7 +6,13 @@ import React, {
   forwardRef,
   useCallback,
 } from 'react';
-import { Map, setWorkerUrl, type LngLatBoundsLike, type StyleSpecification } from 'maplibre-gl';
+import {
+  Map,
+  setWorkerUrl,
+  type LngLatBoundsLike,
+  type PaddingOptions,
+  type StyleSpecification,
+} from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Venue, DryDayItem } from '../../core/types';
@@ -26,6 +32,7 @@ import {
   OUTSIDE_ZONE_TOAST_MESSAGE,
   TIER1_FOG_TOAST_MESSAGE,
   TOAST_AUTO_DISMISS_MS,
+  computeMobileCameraPadding,
 } from './constants';
 import { PEG_DARK_STYLE, PEG_LIGHT_STYLE } from './styles/pegStyle';
 import { registerSprites, registerSpriteById } from './sprites';
@@ -48,6 +55,7 @@ import {
 import { findCityAtPoint, type ZoneMatchResult } from './mask';
 import { useAppStore } from '../state/store';
 import { AreaSearchBar } from './AreaSearchBar';
+import type { SheetSnap } from '../ui/snapCalculations';
 import styles from './MapView.module.css';
 
 if (typeof window !== 'undefined' && typeof setWorkerUrl === 'function' && maplibreWorkerUrl) {
@@ -81,6 +89,8 @@ export interface MapViewProps {
   hopStops?: HopStopLocation[];
   showHopRoute?: boolean;
   onStopClick?: (stopIndex: number, venueId?: string) => void;
+  sheetSnap?: SheetSnap;
+  isDesktop?: boolean;
   children?: React.ReactNode;
   'data-testid'?: string;
 }
@@ -129,6 +139,8 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       hopStops,
       showHopRoute = true,
       onStopClick,
+      sheetSnap,
+      isDesktop,
       children,
       'data-testid': testId = 'map-view',
     },
@@ -160,6 +172,26 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     const [is3DPitched, setIs3DPitched] = useState<boolean>(false);
     const is3DEnabledRef = useRef(is3DEnabled);
     is3DEnabledRef.current = is3DEnabled;
+
+    const prevMobilePaddingRef = useRef<PaddingOptions>({
+      top: 72,
+      bottom: 130,
+      left: 16,
+      right: 16,
+    });
+    const cameraPaddingRef = useRef<PaddingOptions | undefined>(undefined);
+    if (isDesktop === false && sheetSnap) {
+      if (sheetSnap === 'peek' || sheetSnap === 'mid') {
+        const vh = typeof window !== 'undefined' && window.innerHeight ? window.innerHeight : 800;
+        const computed = computeMobileCameraPadding(sheetSnap, vh);
+        prevMobilePaddingRef.current = computed;
+        cameraPaddingRef.current = computed;
+      } else {
+        cameraPaddingRef.current = prevMobilePaddingRef.current;
+      }
+    } else {
+      cameraPaddingRef.current = undefined;
+    }
 
     // Refs to keep map-init effect stable across prop updates
     const venuesRef = useRef(venues);
@@ -427,6 +459,13 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
             isStyleReadyRef.current = true;
             registerMapOverlays(instance);
           }
+          if (cameraPaddingRef.current && typeof instance.easeTo === 'function') {
+            try {
+              instance.easeTo({ padding: cameraPaddingRef.current, duration: 250 });
+            } catch {
+              // Ignore in mock environments
+            }
+          }
           onMapReadyRef.current?.(instance);
         };
 
@@ -613,6 +652,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
                 center: [target.lng, target.lat],
                 zoom: Math.max(currentZoom, 14.5),
                 pitch: targetPitch,
+                padding: cameraPaddingRef.current,
                 duration: 750,
               });
               setIs3DPitched(targetPitch > 5);
@@ -640,11 +680,28 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       updateActiveZoneHighlight(map, effectiveActiveZoneId, {
         fitToZone: shouldFit,
         pitch: targetPitch,
+        padding: cameraPaddingRef.current,
       });
       if (targetPitch !== undefined) {
         setIs3DPitched(targetPitch > 5);
       }
     }, [effectiveActiveZoneId, showCoverageLayers]);
+
+    // Dynamically ease map camera padding when mobile BottomSheet snap changes
+    useEffect(() => {
+      const map = mapRef.current;
+      if (!map || !isStyleReadyRef.current) return;
+      if (isDesktop !== false || !sheetSnap || sheetSnap === 'full') return;
+
+      try {
+        map.easeTo?.({
+          padding: cameraPaddingRef.current,
+          duration: 250,
+        });
+      } catch {
+        // Ignore in mock environments
+      }
+    }, [sheetSnap, isDesktop]);
 
     // Dynamically update hop route lines and pins when hopStops change
     useEffect(() => {
@@ -678,7 +735,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
                 [area.bbox[0], area.bbox[1]],
                 [area.bbox[2], area.bbox[3]],
               ],
-              { padding: 70, maxZoom: 14, duration: 900 }
+              { padding: cameraPaddingRef.current ?? 70, maxZoom: 14, duration: 900 }
             );
           } catch {
             // Ignore in mock environments
@@ -726,6 +783,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           zoom,
           pitch: 0,
           bearing: 0,
+          padding: cameraPaddingRef.current,
           duration: 700,
         });
         setIs3DPitched(false);

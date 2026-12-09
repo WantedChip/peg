@@ -38,6 +38,8 @@ export type SortOption =
 
 export interface VenueListProps {
   venues?: Venue[];
+  allVenues?: Venue[];
+  totalVenuesCount?: number;
   isLoading?: boolean;
   onSelectVenue?: (venue: Venue) => void;
   selectedVenueId?: string | null;
@@ -55,6 +57,8 @@ export interface VenueListProps {
 
 export const VenueList: React.FC<VenueListProps> = ({
   venues = MOCK_VENUES,
+  allVenues,
+  totalVenuesCount,
   isLoading = false,
   onSelectVenue,
   selectedVenueId: controlledSelectedVenueId,
@@ -75,30 +79,40 @@ export const VenueList: React.FC<VenueListProps> = ({
       ? isDryDayProp
       : isDryDay(referenceDate ?? new Date(), dryDays);
 
-  // Connect to Zustand store for selection and search synchronization
+  // Connect to Zustand store for global filter & selection synchronization
   const storeVenueId = useAppStore((state) => state.selectedVenueId);
   const storeActiveZoneId = useAppStore((state) => state.activeZoneId);
   const storeCategory = useAppStore((state) => state.selectedCategory);
   const storeSearch = useAppStore((state) => state.searchQuery);
   const storeSort = useAppStore((state) => state.sortBy);
+  const storeOpenNowOnly = useAppStore((state) => state.openNowOnly);
+  const storeHappyHourOnly = useAppStore((state) => state.happyHourOnly);
+  const storePriceBands = useAppStore((state) => state.priceBands);
+  const storeSelectedTags = useAppStore((state) => state.selectedTags);
+  const storeVenueTypes = useAppStore((state) => state.venueTypes);
+  const storeTagMatchMode = useAppStore((state) => state.tagMatchMode);
   const setStoreVenueId = useAppStore((state) => state.setSelectedVenueId);
   const setStoreActiveZoneId = useAppStore((state) => state.setActiveZoneId);
   const setStoreCategory = useAppStore((state) => state.setSelectedCategory);
   const setStoreSearch = useAppStore((state) => state.setSearchQuery);
   const setStoreSort = useAppStore((state) => state.setSortBy);
+  const setStoreExploreCriteria = useAppStore((state) => state.setExploreCriteria);
 
-  const [searchQuery, setSearchQuery] = useState<string>(storeSearch || '');
-  const [activeCategory, setActiveCategory] = useState<CategoryFilter>(
+  const hasInitialFilterOverride =
+    initialCategory !== 'all' || initialCriteria !== undefined;
+
+  const [localSearchQuery, setLocalSearchQuery] = useState<string>(storeSearch || '');
+  const [localActiveCategory, setLocalActiveCategory] = useState<CategoryFilter>(
     initialCategory !== 'all' ? initialCategory : ((storeCategory as CategoryFilter) ?? 'all')
   );
-  const [sortOption, setSortOption] = useState<SortOption>(
+  const [localSortOption, setLocalSortOption] = useState<SortOption>(
     initialSort !== 'recommended' ? initialSort : ((storeSort as SortOption) ?? 'recommended')
   );
   const [userCoordinates, setUserCoordinates] = useState<Coordinates | null>(
     userCoordinatesProp ?? null
   );
 
-  const [filterCriteria, setFilterCriteria] = useState<VenueFilterCriteria>(() => ({
+  const [localFilterCriteria, setLocalFilterCriteria] = useState<VenueFilterCriteria>(() => ({
     ...DEFAULT_FILTER_CRITERIA,
     zoneId: storeActiveZoneId,
     types:
@@ -109,6 +123,47 @@ export const VenueList: React.FC<VenueListProps> = ({
     ...initialCriteria,
   }));
 
+  const searchQuery = hasInitialFilterOverride ? localSearchQuery : storeSearch;
+  const activeCategory: CategoryFilter = hasInitialFilterOverride
+    ? localActiveCategory
+    : storeHappyHourOnly
+      ? 'happy_hour'
+      : storeVenueTypes.length === 1 &&
+          ['brewery', 'bar', 'pub', 'lounge'].includes(storeVenueTypes[0])
+        ? (storeVenueTypes[0] as CategoryFilter)
+        : ((storeCategory as CategoryFilter) ?? 'all');
+  const sortOption: SortOption =
+    initialSort !== 'recommended'
+      ? localSortOption
+      : ((storeSort as SortOption) ?? 'recommended');
+
+  const filterCriteria: VenueFilterCriteria = useMemo(
+    () =>
+      hasInitialFilterOverride
+        ? localFilterCriteria
+        : {
+            ...DEFAULT_FILTER_CRITERIA,
+            zoneId: storeActiveZoneId,
+            openNow: storeOpenNowOnly,
+            hasHappyHour: storeHappyHourOnly,
+            priceBands: storePriceBands,
+            tags: storeSelectedTags,
+            types: storeVenueTypes,
+            tagMatchMode: storeTagMatchMode,
+          },
+    [
+      hasInitialFilterOverride,
+      localFilterCriteria,
+      storeActiveZoneId,
+      storeOpenNowOnly,
+      storeHappyHourOnly,
+      storePriceBands,
+      storeSelectedTags,
+      storeVenueTypes,
+      storeTagMatchMode,
+    ]
+  );
+
   const [internalModalVenue, setInternalModalVenue] = useState<Venue | null>(null);
 
   const effectiveSelectedVenueId =
@@ -117,10 +172,11 @@ export const VenueList: React.FC<VenueListProps> = ({
   const activeModalVenue = useMemo(() => {
     if (internalModalVenue) return internalModalVenue;
     if (effectiveSelectedVenueId) {
-      return venues.find((v) => v.id === effectiveSelectedVenueId) ?? null;
+      const lookupPool = allVenues ?? venues;
+      return lookupPool.find((v) => v.id === effectiveSelectedVenueId) ?? null;
     }
     return null;
-  }, [internalModalVenue, effectiveSelectedVenueId, venues]);
+  }, [internalModalVenue, effectiveSelectedVenueId, allVenues, venues]);
 
   // Sync internal userCoordinates with prop changes if controlled
   React.useEffect(() => {
@@ -131,10 +187,11 @@ export const VenueList: React.FC<VenueListProps> = ({
 
   // Keep zone filter synchronized when map selection updates store activeZoneId
   React.useEffect(() => {
-    setFilterCriteria((prev) =>
+    if (!hasInitialFilterOverride) return;
+    setLocalFilterCriteria((prev) =>
       prev.zoneId === storeActiveZoneId ? prev : { ...prev, zoneId: storeActiveZoneId }
     );
-  }, [storeActiveZoneId]);
+  }, [storeActiveZoneId, hasInitialFilterOverride]);
 
   // Combined filter and sort execution over venue list
   const processedVenues = useMemo(() => {
@@ -186,12 +243,13 @@ export const VenueList: React.FC<VenueListProps> = ({
   }
 
   const handleSearchChange = (value: string) => {
-    setSearchQuery(value);
+    setLocalSearchQuery(value);
     setStoreSearch(value);
   };
 
   const handleCriteriaChange = (newCriteria: VenueFilterCriteria) => {
-    setFilterCriteria(newCriteria);
+    setLocalFilterCriteria(newCriteria);
+    setStoreExploreCriteria(newCriteria);
 
     const nextZoneId = newCriteria.zoneId ?? null;
     if (nextZoneId !== storeActiveZoneId) {
@@ -199,7 +257,7 @@ export const VenueList: React.FC<VenueListProps> = ({
     }
 
     if (newCriteria.hasHappyHour) {
-      setActiveCategory('happy_hour');
+      setLocalActiveCategory('happy_hour');
       setStoreCategory('happy_hour');
     } else if (
       newCriteria.types &&
@@ -207,10 +265,10 @@ export const VenueList: React.FC<VenueListProps> = ({
       ['brewery', 'bar', 'pub', 'lounge'].includes(newCriteria.types[0])
     ) {
       const singleType = newCriteria.types[0] as CategoryFilter;
-      setActiveCategory(singleType);
+      setLocalActiveCategory(singleType);
       setStoreCategory(singleType);
     } else if (!newCriteria.types || newCriteria.types.length === 0) {
-      setActiveCategory('all');
+      setLocalActiveCategory('all');
       setStoreCategory(null);
     }
   };
@@ -221,7 +279,7 @@ export const VenueList: React.FC<VenueListProps> = ({
   };
 
   const handleSortChange = (sort: SortOption) => {
-    setSortOption(sort);
+    setLocalSortOption(sort);
     setStoreSort(sort);
   };
 
@@ -290,7 +348,7 @@ export const VenueList: React.FC<VenueListProps> = ({
           onSortChange={(s) => handleSortChange(s as SortOption)}
           userCoordinates={userCoordinates}
           onLocationChange={handleLocationChange}
-          totalVenuesCount={venues.length}
+          totalVenuesCount={totalVenuesCount ?? venues.length}
           filteredVenuesCount={processedVenues.length}
           referenceDate={referenceDate}
           isDryDay={isDryActive}

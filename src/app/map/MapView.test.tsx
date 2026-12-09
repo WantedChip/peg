@@ -78,6 +78,7 @@ import {
   createHopRouteGeoJson,
   createHopStopsGeoJson,
   setupHopRouteLayers,
+  computeMobileCameraPadding,
 } from './index';
 import { AppContainer } from '../ui/AppContainer';
 import { MOCK_VENUES } from '../../../fixtures';
@@ -540,6 +541,21 @@ describe('useMapResizeObserver hook functionality', () => {
     expect(() => {
       renderToStaticMarkup(<TestComponent />);
     }).not.toThrow();
+  });
+
+  it('computes dynamic mobile camera padding for peek and mid BottomSheet snaps', () => {
+    expect(computeMobileCameraPadding('peek', 800)).toEqual({
+      top: 72,
+      bottom: 130,
+      left: 16,
+      right: 16,
+    });
+    expect(computeMobileCameraPadding('mid', 800)).toEqual({
+      top: 72,
+      bottom: 424,
+      left: 16,
+      right: 16,
+    });
   });
 });
 

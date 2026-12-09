@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { Venue, DryDayItem } from '../../core/types';
+import { filterVenues, type VenueFilterCriteria } from '../../core/filter';
 import { useAppStore } from '../state/store';
 import {
   useVenueIndex,
@@ -65,7 +66,16 @@ const DefaultTabContent: React.FC<{
   dryDays?: DryDayItem[];
   referenceDate?: Date;
   venues?: Venue[];
-}> = ({ tab, onSelectVenue, selectedVenueId, dryDays, referenceDate, venues = MOCK_VENUES }) => {
+  filteredVenues?: Venue[];
+}> = ({
+  tab,
+  onSelectVenue,
+  selectedVenueId,
+  dryDays,
+  referenceDate,
+  venues = MOCK_VENUES,
+  filteredVenues,
+}) => {
   switch (tab) {
     case 'explore':
       return (
@@ -82,7 +92,9 @@ const DefaultTabContent: React.FC<{
             </p>
           </div>
           <VenueList
-            venues={venues}
+            venues={filteredVenues ?? venues}
+            allVenues={venues}
+            totalVenuesCount={venues.length}
             onSelectVenue={onSelectVenue}
             selectedVenueId={selectedVenueId}
             referenceDate={referenceDate}
@@ -185,6 +197,13 @@ export const AppShell: React.FC<AppShellProps> = ({
   const storeSelectedVenueId = useAppStore((state) => state.selectedVenueId);
   const setStoreSelectedVenueId = useAppStore((state) => state.setSelectedVenueId);
   const activeZoneId = useAppStore((state) => state.activeZoneId);
+  const searchQuery = useAppStore((state) => state.searchQuery);
+  const openNowOnly = useAppStore((state) => state.openNowOnly);
+  const happyHourOnly = useAppStore((state) => state.happyHourOnly);
+  const priceBands = useAppStore((state) => state.priceBands);
+  const selectedTags = useAppStore((state) => state.selectedTags);
+  const venueTypes = useAppStore((state) => state.venueTypes);
+  const tagMatchMode = useAppStore((state) => state.tagMatchMode);
   const theme = useAppStore((state) => state.theme);
   const hopVenueIds = useAppStore((state) => state.hopVenueIds);
   const storePlanNotification = useAppStore((state) => state.planLoadNotification);
@@ -240,6 +259,34 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   const dryDays = dryDaysProp ?? dryDaysQuery.data?.dryDays;
   const mapStyleUrl = theme === 'light' ? PEG_LIGHT_STYLE : PEG_DARK_STYLE;
+
+  const filteredVenues = React.useMemo(() => {
+    const criteria: VenueFilterCriteria = {
+      zoneId: activeZoneId,
+      searchQuery,
+      openNow: openNowOnly,
+      hasHappyHour: happyHourOnly,
+      priceBands,
+      tags: selectedTags,
+      types: venueTypes,
+      tagMatchMode,
+      now: referenceDate,
+      dryDays,
+    };
+    return filterVenues(venues, criteria);
+  }, [
+    venues,
+    activeZoneId,
+    searchQuery,
+    openNowOnly,
+    happyHourOnly,
+    priceBands,
+    selectedTags,
+    venueTypes,
+    tagMatchMode,
+    referenceDate,
+    dryDays,
+  ]);
 
   const effectiveNotification =
     planNotification !== undefined ? planNotification : storePlanNotification;
@@ -334,6 +381,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       dryDays={dryDays}
       referenceDate={referenceDate}
       venues={venues}
+      filteredVenues={filteredVenues}
     />
   );
 
@@ -390,12 +438,14 @@ export const AppShell: React.FC<AppShellProps> = ({
         {showMap && (
           <MapView
             styleUrl={mapStyleUrl}
-            venues={venues}
+            venues={filteredVenues}
             selectedVenueId={effectiveSelectedVenueId}
             activeZoneId={activeZoneId}
             onVenueClick={handleSelectVenue}
             referenceDate={referenceDate}
             dryDays={dryDays}
+            sheetSnap={sheetSnap}
+            isDesktop={isDesktop}
             hopStops={activeTab === 'hop' || hopStops.length > 0 ? hopStops : undefined}
             onStopClick={(_idx, venueId) => {
               if (venueId) {

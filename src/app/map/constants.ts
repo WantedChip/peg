@@ -1,4 +1,5 @@
-import type { StyleSpecification } from 'maplibre-gl';
+import type { PaddingOptions, StyleSpecification } from 'maplibre-gl';
+import type { SheetSnap } from '../ui/snapCalculations';
 
 /**
  * Coordinate, camera, style, layer, and bounding box constants for MapLibre GL in PEG.
@@ -219,3 +220,21 @@ export const OUTSIDE_ZONE_TOAST_MESSAGE =
 export const TIER1_FOG_TOAST_MESSAGE =
   'Not available here yet — PEG is live in Mumbai MMR, with Pune & Bengaluru coming soon.';
 export const TOAST_AUTO_DISMISS_MS = 1500;
+
+/**
+ * Computes MapLibre viewport padding above the mobile BottomSheet for peek and mid snap points.
+ */
+export function computeMobileCameraPadding(
+  sheetSnap: Exclude<SheetSnap, 'full'>,
+  viewportHeight: number
+): PaddingOptions {
+  if (sheetSnap === 'peek') {
+    return { top: 72, bottom: 130, left: 16, right: 16 };
+  }
+  return {
+    top: 72,
+    bottom: Math.round(viewportHeight * 0.45) + 64,
+    left: 16,
+    right: 16,
+  };
+}

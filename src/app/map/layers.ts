@@ -1,4 +1,4 @@
-import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
+import type { Map as MapLibreMap, MapMouseEvent, PaddingOptions } from 'maplibre-gl';
 import type { FeatureCollection, Polygon, MultiPolygon } from 'geojson';
 import rawZonesData from './zones.geojson';
 import rawCitiesData from './cities.geojson';
@@ -479,6 +479,7 @@ export function updateActiveZoneHighlight(
     fitToZone?: boolean;
     zones?: FeatureCollection<Polygon | MultiPolygon>;
     pitch?: number;
+    padding?: number | PaddingOptions;
   } = {}
 ): void {
   const filterExpr: ['==', ['get', string], string] = ['==', ['get', 'id'], activeZoneId || ''];
@@ -510,7 +511,12 @@ export function updateActiveZoneHighlight(
             [minLng, minLat],
             [maxLng, maxLat],
           ],
-          { padding: 64, maxZoom: 14, pitch: options.pitch ?? 0, duration: 750 }
+          {
+            padding: options.padding ?? 64,
+            maxZoom: 14,
+            pitch: options.pitch ?? 0,
+            duration: 750,
+          }
         );
       } catch {
         // Ignore in mock environments

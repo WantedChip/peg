@@ -19,6 +19,8 @@ import {
   getHopPresetById,
 } from '../../core/hopPresets';
 import type { TravelMode } from '../../core/hop';
+import type { VenueFilterCriteria } from '../../core/filter';
+import type { PriceBand } from '../../core/types';
 import type {
   SharedPlan,
   SharedBudgetPlan,
@@ -36,6 +38,12 @@ export interface AppState {
   searchQuery: string;
   selectedCategory: string | null;
   sortBy: string;
+  openNowOnly: boolean;
+  happyHourOnly: boolean;
+  priceBands: (PriceBand | number)[];
+  selectedTags: string[];
+  venueTypes: string[];
+  tagMatchMode: 'any' | 'all';
 
   // Hop planner state
   hopVenueIds: string[];
@@ -57,6 +65,13 @@ export interface AppState {
   setSearchQuery: (query: string) => void;
   setSelectedCategory: (category: string | null) => void;
   setSortBy: (sortBy: string) => void;
+  setOpenNowOnly: (openNowOnly: boolean) => void;
+  setHappyHourOnly: (happyHourOnly: boolean) => void;
+  setPriceBands: (priceBands: (PriceBand | number)[]) => void;
+  setSelectedTags: (tags: string[]) => void;
+  setVenueTypes: (types: string[]) => void;
+  setTagMatchMode: (mode: 'any' | 'all') => void;
+  setExploreCriteria: (criteria: VenueFilterCriteria) => void;
   resetFilters: () => void;
   resetSelection: () => void;
   resetAll: () => void;
@@ -84,6 +99,12 @@ export const initialAppState = {
   searchQuery: '',
   selectedCategory: null as string | null,
   sortBy: 'recommended',
+  openNowOnly: false,
+  happyHourOnly: false,
+  priceBands: [] as (PriceBand | number)[],
+  selectedTags: [] as string[],
+  venueTypes: [] as string[],
+  tagMatchMode: 'any' as 'any' | 'all',
   hopVenueIds: [] as string[],
   selectedHopPresetId: null as string | null,
   hopTravelMode: 'walk' as TravelMode,
@@ -105,12 +126,46 @@ export const useAppStore = create<AppState>()((set) => ({
   setSearchQuery: (query) => set({ searchQuery: query }),
   setSelectedCategory: (category) => set({ selectedCategory: category }),
   setSortBy: (sortBy) => set({ sortBy }),
+  setOpenNowOnly: (openNowOnly) => set({ openNowOnly }),
+  setHappyHourOnly: (happyHourOnly) => set({ happyHourOnly }),
+  setPriceBands: (priceBands) => set({ priceBands: [...priceBands] }),
+  setSelectedTags: (selectedTags) => set({ selectedTags: [...selectedTags] }),
+  setVenueTypes: (venueTypes) => set({ venueTypes: [...venueTypes] }),
+  setTagMatchMode: (tagMatchMode) => set({ tagMatchMode }),
+  setExploreCriteria: (criteria) =>
+    set((state) => {
+      const types = criteria.types ? [...criteria.types.map(String)] : [];
+      const hasHappyHour = Boolean(criteria.hasHappyHour);
+      let nextCategory: string | null = null;
+      if (hasHappyHour) {
+        nextCategory = 'happy_hour';
+      } else if (types.length === 1 && ['brewery', 'bar', 'pub', 'lounge'].includes(types[0])) {
+        nextCategory = types[0];
+      }
+      return {
+        searchQuery: criteria.searchQuery ?? state.searchQuery,
+        activeZoneId: criteria.zoneId !== undefined ? criteria.zoneId : state.activeZoneId,
+        openNowOnly: Boolean(criteria.openNow),
+        happyHourOnly: hasHappyHour,
+        priceBands: criteria.priceBands ? [...criteria.priceBands] : [],
+        selectedTags: criteria.tags ? [...criteria.tags] : [],
+        venueTypes: types,
+        tagMatchMode: criteria.tagMatchMode ?? 'any',
+        selectedCategory: nextCategory,
+      };
+    }),
 
   resetFilters: () =>
     set({
       searchQuery: '',
       selectedCategory: null,
       sortBy: 'recommended',
+      openNowOnly: false,
+      happyHourOnly: false,
+      priceBands: [],
+      selectedTags: [],
+      venueTypes: [],
+      tagMatchMode: 'any',
     }),
 
   resetSelection: () =>

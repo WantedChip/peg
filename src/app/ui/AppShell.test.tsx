@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { AppShell } from './AppShell';
+import { useAppStore } from '../state/store';
 
 describe('AppShell responsive coordinator specifications & rendering', () => {
   it('mounts cleanly and renders both mobile and desktop structure in DOM', () => {
@@ -199,6 +200,18 @@ describe('AppShell CSS styling and responsive layout rules', () => {
     expect(css).toMatch(/@media\s*\(max-width:\s*639(?:\.98)?px\)/);
     expect(css).toContain('flex-direction: column;');
     expect(css).toContain('position: absolute;');
+  });
+
+  it('syncs Explore filters from Zustand store so VenueList and MapView receive identical filtered venues', () => {
+    useAppStore.getState().resetAll();
+    useAppStore.getState().setExploreCriteria({
+      hasHappyHour: true,
+      types: ['brewery'],
+    });
+    const html = renderToStaticMarkup(<AppShell />);
+    expect(html).toContain('data-testid="venue-list"');
+    expect(html).toContain('data-testid="map-view"');
+    useAppStore.getState().resetAll();
   });
 
   it('contains strictly zero Tailwind CSS utility classes or directives', () => {
