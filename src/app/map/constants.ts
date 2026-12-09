@@ -37,9 +37,32 @@ export const MMR_BOUNDS: [[number, number], [number, number]] = [
 export const DEFAULT_MAX_BOUNDS = INDIA_BOUNDS;
 
 /**
- * OpenStreetMap Standard raster tile endpoints & inline MapLibre GL styles.
- * Inline style specifications eliminate remote style JSON, TileJSON, and sprite
- * round-trips for near-instant initial map rendering.
+ * OpenFreeMap vector tile source & self-hosted SDF glyph font endpoints.
+ * Documented fallback glyphs URL: https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf
+ */
+export const VECTOR_TILE_SOURCE_ID = 'openmaptiles';
+export const OPENFREEMAP_TILEJSON_URL = 'https://tiles.openfreemap.org/planet';
+export const SELF_HOSTED_GLYPHS_PATH = '/fonts/glyphs/{fontstack}/{range}.pbf';
+export const FALLBACK_GLYPHS_URL = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
+
+export const MAP_FONT_MONO = 'JetBrains Mono Bold';
+export const MAP_FONT_DISPLAY = 'Anton Regular';
+
+/**
+ * Resolves the self-hosted MapLibre SDF glyph endpoint against the current origin
+ * (falling back to a relative path in SSR/test contexts).
+ */
+export function getMapGlyphsUrl(origin?: string): string {
+  const resolvedOrigin =
+    origin ??
+    (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
+      ? window.location.origin
+      : '');
+  return resolvedOrigin ? `${resolvedOrigin}${SELF_HOSTED_GLYPHS_PATH}` : SELF_HOSTED_GLYPHS_PATH;
+}
+
+/**
+ * Legacy OpenStreetMap Standard raster tile constants (superseded by pegStyle vector style).
  */
 export const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 export const OSM_GLYPHS_URL = 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf';
