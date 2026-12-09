@@ -165,6 +165,31 @@ export function applyOverlayTheme(map: MapLibreMap, theme: 'dark' | 'light'): vo
 }
 
 /**
+ * Computes the next MapLibre camera transition for toggling between flat 2D and tilted 3D mode.
+ */
+export function computeNext3DCameraOptions(
+  currentPitch: number,
+  currentZoom: number
+):
+  | { enabled: false; pitch: 0; bearing: 0; duration: number }
+  | { enabled: true; pitch: 50; zoom: number; duration: number } {
+  if (currentPitch > 5) {
+    return {
+      enabled: false,
+      pitch: 0,
+      bearing: 0,
+      duration: 450,
+    };
+  }
+  return {
+    enabled: true,
+    pitch: 50,
+    zoom: Math.max(currentZoom, 14.5),
+    duration: 550,
+  };
+}
+
+/**
  * Registers the 16 MMR coverage zones, inverted world mask, and coming soon layers
  * onto an active MapLibre GL instance.
  */

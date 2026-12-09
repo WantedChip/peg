@@ -14,16 +14,11 @@ import {
   INDIA_BOUNDS,
   MMR_BOUNDS,
   DEFAULT_MAX_BOUNDS,
-  OSM_TILE_URL,
-  OSM_GLYPHS_URL,
-  OSM_RASTER_SOURCE_ID,
-  OSM_RASTER_LAYER_ID,
-  OSM_DARK_STYLE,
-  OSM_LIGHT_STYLE,
-  DEFAULT_MAP_STYLE,
   VECTOR_TILE_SOURCE_ID,
   OPENFREEMAP_TILEJSON_URL,
   SELF_HOSTED_GLYPHS_PATH,
+  FALLBACK_GLYPHS_URL,
+  getMapGlyphsUrl,
   PEG_DARK_STYLE,
   PEG_LIGHT_STYLE,
   createPegMapStyle,
@@ -79,6 +74,8 @@ import {
   createHopRouteGeoJson,
   createHopStopsGeoJson,
   setupHopRouteLayers,
+  applyOverlayTheme,
+  computeNext3DCameraOptions,
   computeMobileCameraPadding,
 } from './index';
 import { AppContainer } from '../ui/AppContainer';
@@ -110,41 +107,26 @@ describe('MapView constants & configuration specifications', () => {
     expect(DEFAULT_MAX_BOUNDS).toEqual(INDIA_BOUNDS);
   });
 
-  it('configures OpenStreetMap raster tile styles with dark default and instant inline spec', () => {
-    expect(OSM_TILE_URL).toBe('https://tile.openstreetmap.org/{z}/{x}/{y}.png');
-    expect(OSM_GLYPHS_URL).toBe('https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf');
-
-    for (const style of [OSM_DARK_STYLE, OSM_LIGHT_STYLE]) {
-      expect(style.version).toBe(8);
-      expect(style.glyphs).toBe(OSM_GLYPHS_URL);
-      expect(style.sources[OSM_RASTER_SOURCE_ID]).toEqual(
-        expect.objectContaining({
-          type: 'raster',
-          tiles: [OSM_TILE_URL],
-          tileSize: 256,
-        })
-      );
-      expect(style.layers.some((l) => l.id === OSM_RASTER_LAYER_ID && l.type === 'raster')).toBe(
-        true
-      );
-    }
-
-    expect(DEFAULT_MAP_STYLE).toBe(OSM_DARK_STYLE);
-  });
-
-  it('configures OpenFreeMap vector styles with identical layer IDs and self-hosted SDF glyphs', () => {
+  it('configures OpenFreeMap vector styles, self-hosted SDF glyphs, and dark/light diff parity', () => {
     const dark = createPegMapStyle('dark', 'https://peg.mishrasoham.com');
     const light = createPegMapStyle('light', 'https://peg.mishrasoham.com');
 
     expect(dark.version).toBe(8);
     expect(dark.glyphs).toBe(`https://peg.mishrasoham.com${SELF_HOSTED_GLYPHS_PATH}`);
     expect(light.glyphs).toBe(`https://peg.mishrasoham.com${SELF_HOSTED_GLYPHS_PATH}`);
-    expect(dark.sources[VECTOR_TILE_SOURCE_ID]).toEqual(
-      expect.objectContaining({
-        type: 'vector',
-        url: OPENFREEMAP_TILEJSON_URL,
-      })
-    );
+    expect(getMapGlyphsUrl('')).toBe(SELF_HOSTED_GLYPHS_PATH);
+    expect(FALLBACK_GLYPHS_URL).toContain('openfreemap.org/fonts/');
+
+    for (const style of [dark, light, PEG_DARK_STYLE, PEG_LIGHT_STYLE]) {
+      expect(style.sources[VECTOR_TILE_SOURCE_ID]).toEqual(
+        expect.objectContaining({
+          type: 'vector',
+          url: OPENFREEMAP_TILEJSON_URL,
+        })
+      );
+      expect(JSON.stringify(style)).not.toContain('tile.openstreetmap.org');
+    }
+
     expect(PEG_DARK_STYLE.layers.map((l) => l.id)).toEqual(
       PEG_LIGHT_STYLE.layers.map((l) => l.id)
     );
@@ -557,6 +539,76 @@ describe('useMapResizeObserver hook functionality', () => {
       left: 16,
       right: 16,
     });
+  });
+
+  it('wires state-tracked mapInstance into useMapResizeObserver inside MapView', () => {
+    const mapViewSource = fs.readFileSync('src/app/map/MapView.tsx', 'utf-8');
+    expect(mapViewSource).toContain('useState<Map | null>(null)');
+    expect(mapViewSource).toContain('setMapInstance(instance)');
+    expect(mapViewSource).toContain('useMapResizeObserver(mapInstance, containerRef)');
+  });
+});
+
+describe('Theme diffing, 3D toggle camera math, and accessible controls', () => {
+  it('applyOverlayTheme synchronously updates fog, zone, cluster, pin, and hop paint properties', () => {
+    const layers = new Set([
+      FOG_WORLD_FILL_LAYER_ID,
+      FOG_WORLD_PATTERN_LAYER_ID,
+      EXPANSION_VEIL_LAYER_ID,
+      ZONE_BORDERS_LAYER_ID,
+      ZONE_LABELS_LAYER_ID,
+      VENUE_CLUSTERS_CIRCLE_LAYER_ID,
+      VENUE_PINS_CIRCLE_LAYER_ID,
+      HOP_ROUTE_FLOW_LAYER_ID,
+    ]);
+    const paintUpdates: Array<[string, string, unknown]> = [];
+    const mockMap = {
+      getLayer: vi.fn((id: string) => (layers.has(id) ? { id } : undefined)),
+      setPaintProperty: vi.fn((layerId: string, prop: string, val: unknown) => {
+        paintUpdates.push([layerId, prop, val]);
+      }),
+    };
+
+    applyOverlayTheme(mockMap as never, 'light');
+    expect(paintUpdates).toContainEqual([FOG_WORLD_FILL_LAYER_ID, 'fill-color', '#e7e4d8']);
+    expect(paintUpdates).toContainEqual([ZONE_BORDERS_LAYER_ID, 'line-color', '#11140f']);
+    expect(paintUpdates).toContainEqual([VENUE_CLUSTERS_CIRCLE_LAYER_ID, 'circle-color', '#11140f']);
+    expect(paintUpdates).toContainEqual([HOP_ROUTE_FLOW_LAYER_ID, 'line-color', '#fbfaf4']);
+
+    paintUpdates.length = 0;
+    applyOverlayTheme(mockMap as never, 'dark');
+    expect(paintUpdates).toContainEqual([FOG_WORLD_FILL_LAYER_ID, 'fill-color', '#090b08']);
+    expect(paintUpdates).toContainEqual([VENUE_CLUSTERS_CIRCLE_LAYER_ID, 'circle-color', '#d7ff58']);
+    expect(paintUpdates).toContainEqual([HOP_ROUTE_FLOW_LAYER_ID, 'line-color', '#0d0f0c']);
+  });
+
+  it('computes 2D <-> 3D camera pitch and zoom targets for the 3D toggle control', () => {
+    expect(computeNext3DCameraOptions(0, 12)).toEqual({
+      enabled: true,
+      pitch: 50,
+      zoom: 14.5,
+      duration: 550,
+    });
+    expect(computeNext3DCameraOptions(0, 16)).toEqual({
+      enabled: true,
+      pitch: 50,
+      zoom: 16,
+      duration: 550,
+    });
+    expect(computeNext3DCameraOptions(48, 15)).toEqual({
+      enabled: false,
+      pitch: 0,
+      bearing: 0,
+      duration: 450,
+    });
+  });
+
+  it('renders accessible keyboard-focusable 3D toggle button with aria-pressed', () => {
+    const html = renderToStaticMarkup(<MapView venues={MOCK_VENUES} />);
+    const toggleMatch = html.match(/<button[^>]*data-testid="map-toggle-3d"[^>]*>/)?.[0] ?? '';
+    expect(toggleMatch).toContain('type="button"');
+    expect(toggleMatch).toContain('aria-pressed="true"');
+    expect(toggleMatch).toContain('aria-label="Switch to 3D tilted view"');
   });
 });
 

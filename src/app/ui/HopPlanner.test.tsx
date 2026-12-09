@@ -134,6 +134,25 @@ describe('HopPlanner component specifications & rendering', () => {
     const addBtnMatch = html.match(/<button[^>]*data-testid="add-stop-btn"[^>]*>/)?.[0] || '';
     expect(addBtnMatch).toContain('disabled');
   });
+
+  it('renders Optimize Route action and >15% savings suggestion banner on zig-zagging Mumbai stops', () => {
+    const html = renderToStaticMarkup(
+      <HopPlanner
+        venues={MOCK_VENUES}
+        initialVenueIds={[
+          'mock_v_colaba_heritage_pub',
+          'mock_v_bandra_craft_taproom',
+          'mock_v_lower_parel_social_loft',
+        ]}
+      />
+    );
+
+    expect(html).toContain('Optimize Route');
+    expect(html).toContain('data-testid="optimize-route-suggestion"');
+    expect(html).toContain('data-testid="optimize-route-suggestion-btn"');
+    expect(html).toContain('Reordering stops saves ~');
+    expect(html).toContain('travel distance');
+  });
 });
 
 describe('HopPlanner.module.css styling specifications', () => {

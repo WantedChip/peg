@@ -8,6 +8,8 @@ import {
   fetchZoneDetail,
   fetchDryDays,
   submitCorrection,
+  fetchHopRoute,
+  getFallbackHopRoute,
   ApiError,
   getMockMetaResponse,
 } from './client';
@@ -23,11 +25,13 @@ import {
   useZoneDetail,
   useDryDays,
   useSubmitCorrection,
+  useHopRoute,
   mergeIndexAndZoneVenues,
   INDEX_STALE_TIME,
   ZONE_STALE_TIME,
   DRY_DAYS_STALE_TIME,
   META_STALE_TIME,
+  HOP_ROUTE_STALE_TIME,
 } from './queries';
 import {
   getMockIndexResponse,
@@ -599,6 +603,84 @@ describe('TanStack Query caching, deduplication, and hooks', () => {
       expect(merged[0].happy_hours).toHaveLength(1);
       expect(merged[0].happy_hours[0].summary).toBe('BOGO Pints');
       expect(merged[0].tags).toEqual([{ id: 'craft_beer', label: 'Craft Beer' }]);
+    });
+  });
+
+  describe('fetchHopRoute & useHopRoute', () => {
+    it('fetches and parses road-following /api/route JSON on HTTP 200', async () => {
+      const mockRoute = {
+        geometry: {
+          type: 'LineString' as const,
+          coordinates: [
+            [72.828, 18.918],
+            [72.83, 18.995],
+          ],
+        },
+        distanceMeters: 9100,
+        durationSeconds: 1200,
+        legs: [{ distanceMeters: 9100, durationSeconds: 1200 }],
+        fallback: false,
+      };
+
+      globalThis.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        statusText: 'OK',
+        json: async () => mockRoute,
+      });
+
+      const stops = [
+        { lat: 18.918, lng: 72.828 },
+        { lat: 18.995, lng: 72.83 },
+      ];
+      const result = await fetchHopRoute(stops, 'driving', { fallbackOnNetworkError: false });
+      expect(result).toEqual(mockRoute);
+      expect(globalThis.fetch).toHaveBeenCalledWith(
+        '/api/route?coords=72.828%2C18.918%3B72.83%2C18.995&profile=driving',
+        expect.objectContaining({ method: 'GET' })
+      );
+    });
+
+    it('falls back to straight-line Haversine RouteResponse on network error', async () => {
+      globalThis.fetch = vi.fn().mockRejectedValue(new Error('Network offline'));
+      const stops = [
+        { lat: 19.055, lng: 72.83 },
+        { lat: 19.065, lng: 72.84 },
+      ];
+
+      const res = await fetchHopRoute(stops, 'foot');
+      expect(res.fallback).toBe(true);
+      expect(res.geometry.type).toBe('LineString');
+      expect(res.geometry.coordinates).toHaveLength(2);
+      expect(res.legs).toHaveLength(1);
+      expect(res).toEqual(getFallbackHopRoute(stops, 'foot'));
+    });
+
+    it('exposes HOP_ROUTE_STALE_TIME and renders useHopRoute without throwing', () => {
+      expect(HOP_ROUTE_STALE_TIME).toBe(10 * 60 * 1000);
+      expect(queryKeys.hopRoute('72.8300,19.0550;72.8400,19.0650', 'foot')).toEqual([
+        'hop-route',
+        'foot',
+        '72.8300,19.0550;72.8400,19.0650',
+      ]);
+
+      const qc = createQueryClient();
+      const TestHopRoute: React.FC = () => {
+        const q = useHopRoute(
+          [
+            { lat: 19.055, lng: 72.83 },
+            { lat: 19.065, lng: 72.84 },
+          ],
+          'driving'
+        );
+        return <div data-testid="hop-route-status">{q.status}</div>;
+      };
+      const html = renderToStaticMarkup(
+        <QueryClientProvider client={qc}>
+          <TestHopRoute />
+        </QueryClientProvider>
+      );
+      expect(html).toContain('data-testid="hop-route-status"');
     });
   });
 });

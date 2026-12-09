@@ -47,6 +47,7 @@ import {
   setupVenuePinsLayers,
   setupHopRouteLayers,
   applyOverlayTheme,
+  computeNext3DCameraOptions,
   type HopStopLocation,
   type HopRouteLayersController,
   type SearchedAreaLayersController,
@@ -829,15 +830,15 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
         // Ignore in mock environments
       }
 
-      const turningOff = currentPitch > 5;
-      if (turningOff) {
+      const nextCamera = computeNext3DCameraOptions(currentPitch, currentZoom);
+      if (!nextCamera.enabled) {
         setIs3DEnabled(false);
         setIs3DPitched(false);
         try {
           map?.easeTo?.({
-            pitch: 0,
-            bearing: 0,
-            duration: 450,
+            pitch: nextCamera.pitch,
+            bearing: nextCamera.bearing,
+            duration: nextCamera.duration,
           });
         } catch {
           // Ignore in mock environments
@@ -847,9 +848,9 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
         setIs3DPitched(true);
         try {
           map?.easeTo?.({
-            pitch: 50,
-            zoom: Math.max(currentZoom, 14.5),
-            duration: 550,
+            pitch: nextCamera.pitch,
+            zoom: nextCamera.zoom,
+            duration: nextCamera.duration,
           });
         } catch {
           // Ignore in mock environments
