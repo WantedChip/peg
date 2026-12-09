@@ -51,6 +51,10 @@ import {
   SEARCHED_AREA_CASING_LAYER_ID,
   SEARCHED_AREA_BORDER_LAYER_ID,
   VENUE_PINS_SOURCE_ID,
+  VENUE_CLUSTERS_GLOW_LAYER_ID,
+  VENUE_CLUSTERS_CIRCLE_LAYER_ID,
+  VENUE_CLUSTERS_COUNT_LAYER_ID,
+  VENUE_PINS_HH_PULSE_LAYER_ID,
   VENUE_PINS_SELECTED_RING_LAYER_ID,
   VENUE_PINS_CIRCLE_LAYER_ID,
   VENUE_PINS_LABEL_LAYER_ID,
@@ -768,7 +772,7 @@ describe('AreaSearchBar, map controls, searched area boundary, and interactive v
     expect(mockMap.removeSource).toHaveBeenCalledWith(SEARCHED_AREA_SOURCE_ID);
   });
 
-  it('createVenuePinsGeoJson and setupVenuePinsLayers render pins, handle click/hover, and highlight active zones', () => {
+  it('createVenuePinsGeoJson and setupVenuePinsLayers render pins, handle click/hover, and highlight active zones', async () => {
     const selectedId = MOCK_VENUES[0].id;
     const pinsGeoJson = createVenuePinsGeoJson(
       MOCK_VENUES,
@@ -777,8 +781,9 @@ describe('AreaSearchBar, map controls, searched area boundary, and interactive v
     );
     expect(pinsGeoJson.features).toHaveLength(MOCK_VENUES.length);
     expect(pinsGeoJson.features[0].properties?.isSelected).toBe(true);
+    expect(typeof pinsGeoJson.features[0].properties?.hasHappyHour).toBe('boolean');
 
-    const sources: Record<string, { setData: ReturnType<typeof vi.fn> }> = {};
+    const sources: Record<string, { setData: ReturnType<typeof vi.fn>; cluster?: boolean }> = {};
     const layers: Record<string, { id: string; type: string }> = {};
     const listeners: Record<string, Array<(...args: unknown[]) => void>> = {};
     const mockCanvas = { style: { cursor: '' } };
@@ -786,7 +791,11 @@ describe('AreaSearchBar, map controls, searched area boundary, and interactive v
     const mockMap = {
       getSource: vi.fn((id: string) => sources[id]),
       addSource: vi.fn((id: string, source: object) => {
-        sources[id] = { ...source, setData: vi.fn() };
+        sources[id] = {
+          ...source,
+          setData: vi.fn(),
+          getClusterExpansionZoom: vi.fn().mockResolvedValue(14),
+        } as unknown as { setData: ReturnType<typeof vi.fn>; cluster?: boolean };
       }),
       getLayer: vi.fn((id: string) => layers[id]),
       addLayer: vi.fn((layer: { id: string; type: string }) => {
@@ -804,6 +813,7 @@ describe('AreaSearchBar, map controls, searched area boundary, and interactive v
         listeners[key].push(handler);
       }),
       off: vi.fn(),
+      easeTo: vi.fn(),
       removeLayer: vi.fn((id: string) => {
         delete layers[id];
       }),
@@ -823,6 +833,11 @@ describe('AreaSearchBar, map controls, searched area boundary, and interactive v
     });
 
     expect(sources[VENUE_PINS_SOURCE_ID]).toBeDefined();
+    expect(sources[VENUE_PINS_SOURCE_ID].cluster).toBe(true);
+    expect(layers[VENUE_CLUSTERS_GLOW_LAYER_ID]).toBeDefined();
+    expect(layers[VENUE_CLUSTERS_CIRCLE_LAYER_ID]).toBeDefined();
+    expect(layers[VENUE_CLUSTERS_COUNT_LAYER_ID]).toBeDefined();
+    expect(layers[VENUE_PINS_HH_PULSE_LAYER_ID]).toBeDefined();
     expect(layers[VENUE_PINS_SELECTED_RING_LAYER_ID]).toBeDefined();
     expect(layers[VENUE_PINS_CIRCLE_LAYER_ID]).toBeDefined();
     expect(layers[VENUE_PINS_LABEL_LAYER_ID]).toBeDefined();
@@ -862,6 +877,25 @@ describe('AreaSearchBar, map controls, searched area boundary, and interactive v
     pinLeave();
     expect(onVenueHover).toHaveBeenLastCalledWith(null);
 
+    // Simulate click on cluster circle
+    const clusterClick = listeners[`click:${VENUE_CLUSTERS_CIRCLE_LAYER_ID}`]?.[0];
+    expect(clusterClick).toBeDefined();
+    await clusterClick({
+      features: [
+        {
+          properties: { cluster_id: 42 },
+          geometry: { type: 'Point', coordinates: [72.836, 19.055] },
+        },
+      ],
+    });
+    expect(mockMap.easeTo).toHaveBeenCalledWith(
+      expect.objectContaining({
+        center: [72.836, 19.055],
+        zoom: 14.6,
+        pitch: 48,
+      })
+    );
+
     // Verify active zone highlight helper
     layers[ZONE_ACTIVE_FILL_LAYER_ID] = { id: ZONE_ACTIVE_FILL_LAYER_ID, type: 'fill' };
     layers[ZONE_ACTIVE_BORDER_LAYER_ID] = { id: ZONE_ACTIVE_BORDER_LAYER_ID, type: 'line' };
@@ -877,6 +911,10 @@ describe('AreaSearchBar, map controls, searched area boundary, and interactive v
     expect(mockMap.removeLayer).toHaveBeenCalledWith(VENUE_PINS_LABEL_LAYER_ID);
     expect(mockMap.removeLayer).toHaveBeenCalledWith(VENUE_PINS_CIRCLE_LAYER_ID);
     expect(mockMap.removeLayer).toHaveBeenCalledWith(VENUE_PINS_SELECTED_RING_LAYER_ID);
+    expect(mockMap.removeLayer).toHaveBeenCalledWith(VENUE_PINS_HH_PULSE_LAYER_ID);
+    expect(mockMap.removeLayer).toHaveBeenCalledWith(VENUE_CLUSTERS_COUNT_LAYER_ID);
+    expect(mockMap.removeLayer).toHaveBeenCalledWith(VENUE_CLUSTERS_CIRCLE_LAYER_ID);
+    expect(mockMap.removeLayer).toHaveBeenCalledWith(VENUE_CLUSTERS_GLOW_LAYER_ID);
     expect(mockMap.removeSource).toHaveBeenCalledWith(VENUE_PINS_SOURCE_ID);
   });
 });

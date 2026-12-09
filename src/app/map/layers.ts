@@ -37,6 +37,10 @@ import {
   SEARCHED_AREA_CASING_LAYER_ID,
   SEARCHED_AREA_BORDER_LAYER_ID,
   VENUE_PINS_SOURCE_ID,
+  VENUE_CLUSTERS_GLOW_LAYER_ID,
+  VENUE_CLUSTERS_CIRCLE_LAYER_ID,
+  VENUE_CLUSTERS_COUNT_LAYER_ID,
+  VENUE_PINS_HH_PULSE_LAYER_ID,
   VENUE_PINS_SELECTED_RING_LAYER_ID,
   VENUE_PINS_CIRCLE_LAYER_ID,
   VENUE_PINS_LABEL_LAYER_ID,
@@ -131,6 +135,16 @@ export function applyOverlayTheme(map: MapLibreMap, theme: 'dark' | 'light'): vo
   setPaint(ZONE_LABELS_LAYER_ID, 'text-halo-color', isLight ? '#fbfaf4' : '#0d0f0c');
   setPaint(COMING_SOON_LAYER_ID, 'text-color', isLight ? '#595b52' : COMING_SOON_COLOR);
   setPaint(COMING_SOON_LAYER_ID, 'text-halo-color', isLight ? '#fbfaf4' : '#0d0f0c');
+  setPaint(VENUE_CLUSTERS_GLOW_LAYER_ID, 'circle-color', isLight ? '#11140f' : '#d7ff58');
+  setPaint(VENUE_CLUSTERS_GLOW_LAYER_ID, 'circle-opacity', isLight ? 0.14 : 0.22);
+  setPaint(VENUE_CLUSTERS_CIRCLE_LAYER_ID, 'circle-color', isLight ? '#11140f' : '#d7ff58');
+  setPaint(
+    VENUE_CLUSTERS_CIRCLE_LAYER_ID,
+    'circle-stroke-color',
+    isLight ? '#d7ff58' : '#0d0f0c'
+  );
+  setPaint(VENUE_CLUSTERS_COUNT_LAYER_ID, 'text-color', isLight ? '#d7ff58' : '#0d0f0c');
+  setPaint(VENUE_PINS_HH_PULSE_LAYER_ID, 'circle-stroke-color', isLight ? '#b93217' : '#d7ff58');
   setPaint(VENUE_PINS_CIRCLE_LAYER_ID, 'circle-stroke-color', isLight ? '#11140f' : '#0d0f0c');
   setPaint(VENUE_PINS_CIRCLE_LAYER_ID, 'circle-color', [
     'case',
@@ -416,13 +430,12 @@ export function setupCoverageLayers(
   const onMapClick = (e: MapMouseEvent) => {
     // Yield to venue pin clicks when a pin sits directly under the pointer
     try {
-      if (
-        typeof map.queryRenderedFeatures === 'function' &&
-        map.getLayer(VENUE_PINS_CIRCLE_LAYER_ID) &&
-        e.point
-      ) {
+      const pinHitLayers = [VENUE_PINS_CIRCLE_LAYER_ID, VENUE_CLUSTERS_CIRCLE_LAYER_ID].filter(
+        (id) => Boolean(map.getLayer(id))
+      );
+      if (typeof map.queryRenderedFeatures === 'function' && pinHitLayers.length > 0 && e.point) {
         const pinHits = map.queryRenderedFeatures(e.point, {
-          layers: [VENUE_PINS_CIRCLE_LAYER_ID],
+          layers: pinHitLayers,
         });
         if (pinHits && pinHits.length > 0) {
           return;
@@ -663,6 +676,7 @@ export interface SetupVenuePinsOptions {
   selectedVenueId?: string | null;
   referenceDate?: Date;
   dryDays?: DryDayItem[];
+  is3DEnabled?: () => boolean;
   onVenueClick?: (venue: Venue) => void;
   onVenueHover?: (hoverInfo: VenueHoverInfo | null) => void;
 }
@@ -727,6 +741,7 @@ export function createVenuePinsGeoJson(
           costForTwoInr: venue.cost_for_two_inr ?? null,
           isSelected: venue.id === selectedVenueId,
           pinState,
+          hasHappyHour,
           statusLabel: timing.label,
           isOpen: timing.isOpen,
           isDryDay: Boolean(timing.isDryDay),
@@ -779,6 +794,83 @@ export function setupVenuePinsLayers(
         map.addSource(VENUE_PINS_SOURCE_ID, {
           type: 'geojson',
           data: pinsData,
+          cluster: true,
+          clusterMaxZoom: 13,
+          clusterRadius: 46,
+          clusterProperties: {
+            openCount: ['+', ['case', ['==', ['get', 'pinState'], 'open'], 1, 0]],
+            happyHourCount: ['+', ['case', ['==', ['get', 'hasHappyHour'], true], 1, 0]],
+          },
+        });
+      }
+
+      if (!map.getLayer(VENUE_CLUSTERS_GLOW_LAYER_ID) && map.getSource(VENUE_PINS_SOURCE_ID)) {
+        map.addLayer({
+          id: VENUE_CLUSTERS_GLOW_LAYER_ID,
+          type: 'circle',
+          source: VENUE_PINS_SOURCE_ID,
+          filter: ['has', 'point_count'],
+          paint: {
+            'circle-color': '#d7ff58',
+            'circle-radius': ['step', ['get', 'point_count'], 22, 10, 26, 25, 30],
+            'circle-opacity': 0.22,
+            'circle-blur': 0.6,
+          },
+        });
+      }
+
+      if (!map.getLayer(VENUE_CLUSTERS_CIRCLE_LAYER_ID) && map.getSource(VENUE_PINS_SOURCE_ID)) {
+        map.addLayer({
+          id: VENUE_CLUSTERS_CIRCLE_LAYER_ID,
+          type: 'circle',
+          source: VENUE_PINS_SOURCE_ID,
+          filter: ['has', 'point_count'],
+          paint: {
+            'circle-color': '#d7ff58',
+            'circle-radius': ['step', ['get', 'point_count'], 15, 10, 18, 25, 22],
+            'circle-stroke-width': 2.5,
+            'circle-stroke-color': '#0d0f0c',
+          },
+        });
+      }
+
+      if (!map.getLayer(VENUE_CLUSTERS_COUNT_LAYER_ID) && map.getSource(VENUE_PINS_SOURCE_ID)) {
+        map.addLayer({
+          id: VENUE_CLUSTERS_COUNT_LAYER_ID,
+          type: 'symbol',
+          source: VENUE_PINS_SOURCE_ID,
+          filter: ['has', 'point_count'],
+          layout: {
+            'text-field': ['get', 'point_count_abbreviated'],
+            'text-font': [MAP_FONT_MONO],
+            'text-size': 13,
+            'text-allow-overlap': true,
+            'text-ignore-placement': true,
+          },
+          paint: {
+            'text-color': '#0d0f0c',
+          },
+        });
+      }
+
+      if (!map.getLayer(VENUE_PINS_HH_PULSE_LAYER_ID) && map.getSource(VENUE_PINS_SOURCE_ID)) {
+        map.addLayer({
+          id: VENUE_PINS_HH_PULSE_LAYER_ID,
+          type: 'circle',
+          source: VENUE_PINS_SOURCE_ID,
+          filter: [
+            'all',
+            ['!', ['has', 'point_count']],
+            ['==', ['get', 'hasHappyHour'], true],
+            ['==', ['get', 'isOpen'], true],
+          ],
+          paint: {
+            'circle-radius': 12,
+            'circle-color': 'rgba(215, 255, 88, 0)',
+            'circle-stroke-width': 2,
+            'circle-stroke-color': '#d7ff58',
+            'circle-stroke-opacity': 0.5,
+          },
         });
       }
 
@@ -790,11 +882,11 @@ export function setupVenuePinsLayers(
           id: VENUE_PINS_SELECTED_RING_LAYER_ID,
           type: 'circle',
           source: VENUE_PINS_SOURCE_ID,
-          filter: ['==', ['get', 'isSelected'], true],
+          filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'isSelected'], true]],
           paint: {
-            'circle-radius': 14,
-            'circle-color': 'rgba(255, 118, 89, 0.26)',
-            'circle-stroke-width': 2,
+            'circle-radius': 16,
+            'circle-color': 'rgba(255, 118, 89, 0.24)',
+            'circle-stroke-width': 2.5,
             'circle-stroke-color': '#ff7659',
           },
         });
@@ -805,8 +897,18 @@ export function setupVenuePinsLayers(
           id: VENUE_PINS_CIRCLE_LAYER_ID,
           type: 'circle',
           source: VENUE_PINS_SOURCE_ID,
+          filter: ['!', ['has', 'point_count']],
           paint: {
-            'circle-radius': ['case', ['==', ['get', 'isSelected'], true], 8.5, 6],
+            'circle-radius': [
+              'case',
+              ['==', ['get', 'isSelected'], true],
+              9.5,
+              ['==', ['get', 'pinState'], 'open'],
+              7.5,
+              ['==', ['get', 'pinState'], 'closed'],
+              5.5,
+              6.5,
+            ],
             'circle-color': [
               'case',
               ['==', ['get', 'isSelected'], true],
@@ -817,7 +919,7 @@ export function setupVenuePinsLayers(
               '#77796f',
               '#9ba092',
             ],
-            'circle-stroke-width': 2,
+            'circle-stroke-width': 2.5,
             'circle-stroke-color': '#0d0f0c',
             'circle-opacity': 0.96,
           },
@@ -829,7 +931,8 @@ export function setupVenuePinsLayers(
           id: VENUE_PINS_LABEL_LAYER_ID,
           type: 'symbol',
           source: VENUE_PINS_SOURCE_ID,
-          minzoom: 12.5,
+          minzoom: 13.2,
+          filter: ['!', ['has', 'point_count']],
           layout: {
             'text-field': ['get', 'name'],
             'text-font': [MAP_FONT_MONO],
@@ -910,21 +1013,129 @@ export function setupVenuePinsLayers(
     }
   };
 
+  const onClusterEnter = () => {
+    try {
+      map.getCanvas().style.cursor = 'pointer';
+    } catch {
+      // Ignore
+    }
+  };
+
+  const onClusterLeave = () => {
+    try {
+      map.getCanvas().style.cursor = '';
+    } catch {
+      // Ignore
+    }
+  };
+
+  const onClusterClick = async (
+    e: MapMouseEvent & {
+      features?: Array<{
+        properties?: Record<string, unknown>;
+        geometry?: { type: string; coordinates?: unknown };
+      }>;
+    }
+  ) => {
+    const feature = e.features?.[0];
+    if (!feature?.properties) return;
+    const clusterId = Number(feature.properties.cluster_id);
+    if (!Number.isFinite(clusterId)) return;
+
+    const rawCoords = feature.geometry?.type === 'Point' ? feature.geometry.coordinates : undefined;
+    const coords =
+      Array.isArray(rawCoords) &&
+      rawCoords.length >= 2 &&
+      typeof rawCoords[0] === 'number' &&
+      typeof rawCoords[1] === 'number'
+        ? ([rawCoords[0], rawCoords[1]] as [number, number])
+        : undefined;
+
+    const source = map.getSource(VENUE_PINS_SOURCE_ID) as
+      | { getClusterExpansionZoom?: (id: number) => Promise<number> }
+      | undefined;
+
+    if (!source || typeof source.getClusterExpansionZoom !== 'function') return;
+
+    try {
+      const expansionZoom = await source.getClusterExpansionZoom(clusterId);
+      const is3D = options.is3DEnabled ? options.is3DEnabled() : true;
+      if (coords && typeof map.easeTo === 'function') {
+        map.easeTo({
+          center: coords,
+          zoom: Math.min(expansionZoom + 0.6, 15.5),
+          pitch: is3D && expansionZoom >= 13 ? 48 : 0,
+          duration: 550,
+        });
+      }
+    } catch {
+      // Ignore non-fatal cluster expansion failures
+    }
+  };
+
   try {
     map.on('mouseenter', VENUE_PINS_CIRCLE_LAYER_ID, onPinEnter);
     map.on('mousemove', VENUE_PINS_CIRCLE_LAYER_ID, onPinMove);
     map.on('mouseleave', VENUE_PINS_CIRCLE_LAYER_ID, onPinLeave);
     map.on('click', VENUE_PINS_CIRCLE_LAYER_ID, onPinClick);
+    map.on('mouseenter', VENUE_CLUSTERS_CIRCLE_LAYER_ID, onClusterEnter);
+    map.on('mouseleave', VENUE_CLUSTERS_CIRCLE_LAYER_ID, onClusterLeave);
+    map.on('click', VENUE_CLUSTERS_CIRCLE_LAYER_ID, onClusterClick);
   } catch {
     // Ignore in mock/non-DOM environments
   }
 
+  // Lightweight Happy Hour radar pulse animation loop
+  let rafId: number | null = null;
+  let pulseCleanedUp = false;
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const shouldAnimatePulse =
+    !prefersReducedMotion &&
+    typeof window !== 'undefined' &&
+    typeof requestAnimationFrame === 'function' &&
+    typeof map.setPaintProperty === 'function' &&
+    typeof map.getLayer === 'function';
+
+  if (shouldAnimatePulse) {
+    const PERIOD_MS = 2000;
+    const stepPulse = (now: number) => {
+      if (pulseCleanedUp) return;
+      if (typeof document === 'undefined' || !document.hidden) {
+        const t = (now % PERIOD_MS) / PERIOD_MS;
+        const radius = 9 + t * 9;
+        const opacity = Math.max(0, 0.65 * (1 - t));
+        try {
+          if (map.getLayer(VENUE_PINS_HH_PULSE_LAYER_ID)) {
+            map.setPaintProperty(VENUE_PINS_HH_PULSE_LAYER_ID, 'circle-radius', radius);
+            map.setPaintProperty(VENUE_PINS_HH_PULSE_LAYER_ID, 'circle-stroke-opacity', opacity);
+          }
+        } catch {
+          // Ignore non-fatal style races
+        }
+      }
+      rafId = requestAnimationFrame(stepPulse);
+    };
+    rafId = requestAnimationFrame(stepPulse);
+  }
+
   const cleanup = () => {
+    pulseCleanedUp = true;
+    if (rafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     try {
       map.off('mouseenter', VENUE_PINS_CIRCLE_LAYER_ID, onPinEnter);
       map.off('mousemove', VENUE_PINS_CIRCLE_LAYER_ID, onPinMove);
       map.off('mouseleave', VENUE_PINS_CIRCLE_LAYER_ID, onPinLeave);
       map.off('click', VENUE_PINS_CIRCLE_LAYER_ID, onPinClick);
+      map.off('mouseenter', VENUE_CLUSTERS_CIRCLE_LAYER_ID, onClusterEnter);
+      map.off('mouseleave', VENUE_CLUSTERS_CIRCLE_LAYER_ID, onClusterLeave);
+      map.off('click', VENUE_CLUSTERS_CIRCLE_LAYER_ID, onClusterClick);
 
       if (map.getLayer(VENUE_PINS_LABEL_LAYER_ID)) {
         map.removeLayer(VENUE_PINS_LABEL_LAYER_ID);
@@ -934,6 +1145,18 @@ export function setupVenuePinsLayers(
       }
       if (map.getLayer(VENUE_PINS_SELECTED_RING_LAYER_ID)) {
         map.removeLayer(VENUE_PINS_SELECTED_RING_LAYER_ID);
+      }
+      if (map.getLayer(VENUE_PINS_HH_PULSE_LAYER_ID)) {
+        map.removeLayer(VENUE_PINS_HH_PULSE_LAYER_ID);
+      }
+      if (map.getLayer(VENUE_CLUSTERS_COUNT_LAYER_ID)) {
+        map.removeLayer(VENUE_CLUSTERS_COUNT_LAYER_ID);
+      }
+      if (map.getLayer(VENUE_CLUSTERS_CIRCLE_LAYER_ID)) {
+        map.removeLayer(VENUE_CLUSTERS_CIRCLE_LAYER_ID);
+      }
+      if (map.getLayer(VENUE_CLUSTERS_GLOW_LAYER_ID)) {
+        map.removeLayer(VENUE_CLUSTERS_GLOW_LAYER_ID);
       }
       if (map.getSource(VENUE_PINS_SOURCE_ID)) {
         map.removeSource(VENUE_PINS_SOURCE_ID);

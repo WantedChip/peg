@@ -320,6 +320,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           selectedVenueId: selectedVenueIdRef.current,
           referenceDate: referenceDateRef.current,
           dryDays: dryDaysRef.current,
+          is3DEnabled: () => is3DEnabledRef.current,
           onVenueClick: (venue) => onVenueClickRef.current?.(venue),
           onVenueHover: (info) => setHoveredVenue(info),
         });
@@ -584,6 +585,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
             selectedVenueId,
             referenceDate,
             dryDays,
+            is3DEnabled: () => is3DEnabledRef.current,
             onVenueClick: (venue) => onVenueClickRef.current?.(venue),
             onVenueHover: (info) => setHoveredVenue(info),
           });

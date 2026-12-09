@@ -177,6 +177,10 @@ export const SEARCHED_AREA_BORDER_LAYER_ID = 'searched-area-border';
  * Venue Pins GeoJSON source & layer IDs
  */
 export const VENUE_PINS_SOURCE_ID = 'venue-pins-source';
+export const VENUE_CLUSTERS_GLOW_LAYER_ID = 'venue-clusters-glow';
+export const VENUE_CLUSTERS_CIRCLE_LAYER_ID = 'venue-clusters-circle';
+export const VENUE_CLUSTERS_COUNT_LAYER_ID = 'venue-clusters-count';
+export const VENUE_PINS_HH_PULSE_LAYER_ID = 'venue-pins-hh-pulse';
 export const VENUE_PINS_SELECTED_RING_LAYER_ID = 'venue-pins-selected-ring';
 export const VENUE_PINS_CIRCLE_LAYER_ID = 'venue-pins-circle';
 export const VENUE_PINS_LABEL_LAYER_ID = 'venue-pins-label';
