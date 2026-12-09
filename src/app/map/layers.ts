@@ -62,6 +62,76 @@ export interface CoverageLayersOptions {
 }
 
 /**
+ * Checks whether the MapLibre style JSON has been parsed (`getStyle().layers` exists),
+ * regardless of whether external network tiles have finished downloading.
+ * Falls back to `true` for lightweight unit-test mocks that omit `getStyle()`.
+ */
+export function isMapStyleReady(map: MapLibreMap): boolean {
+  try {
+    if (typeof map.getStyle === 'function') {
+      const style = map.getStyle();
+      return Boolean(style && Array.isArray(style.layers));
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Updates paint properties on all PEG custom overlay layers so theme switches
+ * apply synchronously alongside the base map style without stale dark/light hexes.
+ */
+export function applyOverlayTheme(map: MapLibreMap, theme: 'dark' | 'light'): void {
+  if (typeof map.getLayer !== 'function' || typeof map.setPaintProperty !== 'function') {
+    return;
+  }
+
+  const isLight = theme === 'light';
+  const setPaint = (
+    layerId: string,
+    prop: Parameters<MapLibreMap['setPaintProperty']>[1],
+    value: Parameters<MapLibreMap['setPaintProperty']>[2]
+  ) => {
+    try {
+      if (map.getLayer(layerId)) {
+        map.setPaintProperty(layerId, prop, value);
+      }
+    } catch {
+      // Ignore non-fatal style races
+    }
+  };
+
+  setPaint(GREY_MASK_LAYER_ID, 'fill-color', isLight ? '#e7e4d8' : '#0d0f0c');
+  setPaint(
+    ZONE_BORDER_CASING_LAYER_ID,
+    'line-color',
+    isLight ? 'rgba(17, 20, 15, 0.14)' : ZONE_BORDER_CASING_COLOR
+  );
+  setPaint(ZONE_BORDERS_LAYER_ID, 'line-color', isLight ? '#11140f' : ZONE_BORDER_COLOR);
+  setPaint(ZONE_ACTIVE_BORDER_LAYER_ID, 'line-color', isLight ? '#b93217' : ZONE_BORDER_COLOR);
+  setPaint(ZONE_LABELS_LAYER_ID, 'text-color', isLight ? '#11140f' : ZONE_LABEL_COLOR);
+  setPaint(ZONE_LABELS_LAYER_ID, 'text-halo-color', isLight ? '#fbfaf4' : '#0d0f0c');
+  setPaint(COMING_SOON_LAYER_ID, 'text-color', isLight ? '#595b52' : COMING_SOON_COLOR);
+  setPaint(COMING_SOON_LAYER_ID, 'text-halo-color', isLight ? '#fbfaf4' : '#0d0f0c');
+  setPaint(VENUE_PINS_CIRCLE_LAYER_ID, 'circle-stroke-color', isLight ? '#11140f' : '#0d0f0c');
+  setPaint(VENUE_PINS_CIRCLE_LAYER_ID, 'circle-color', [
+    'case',
+    ['==', ['get', 'isSelected'], true],
+    '#ff7659',
+    ['==', ['get', 'pinState'], 'open'],
+    '#d7ff58',
+    ['==', ['get', 'pinState'], 'closed'],
+    '#77796f',
+    isLight ? '#595b52' : '#9ba092',
+  ]);
+  setPaint(VENUE_PINS_LABEL_LAYER_ID, 'text-color', isLight ? '#11140f' : '#fbfaf4');
+  setPaint(VENUE_PINS_LABEL_LAYER_ID, 'text-halo-color', isLight ? '#fbfaf4' : '#0d0f0c');
+  setPaint(HOP_ROUTE_CASING_LAYER_ID, 'line-color', isLight ? '#11140f' : HOP_ROUTE_CASING_COLOR);
+  setPaint(HOP_STOPS_CIRCLE_LAYER_ID, 'circle-stroke-color', isLight ? '#11140f' : HOP_STOP_STROKE_COLOR);
+}
+
+/**
  * Registers the 16 MMR coverage zones, inverted world mask, and coming soon layers
  * onto an active MapLibre GL instance.
  */
@@ -69,12 +139,8 @@ export function setupCoverageLayers(
   map: MapLibreMap,
   options: CoverageLayersOptions = {}
 ): () => void {
-  try {
-    if (typeof map.isStyleLoaded === 'function' && !map.isStyleLoaded()) {
-      return () => {};
-    }
-  } catch {
-    // Ignore in non-DOM environments
+  if (!isMapStyleReady(map)) {
+    return () => {};
   }
   const zonesData = (options.zones || rawZonesData) as FeatureCollection<Polygon>;
   const maskData = computeInvertedMask(zonesData);
@@ -430,20 +496,7 @@ export function setupSearchedAreaLayers(
   initialArea: AreaSearchResult | null = null
 ): SearchedAreaLayersController {
   const ensureLayers = (area: AreaSearchResult | null) => {
-    try {
-      if (typeof map.isStyleLoaded === 'function' && !map.isStyleLoaded()) {
-        const onStyleData = () => {
-          if (map.isStyleLoaded()) {
-            map.off('styledata', onStyleData);
-            ensureLayers(area);
-          }
-        };
-        map.on('styledata', onStyleData);
-        return;
-      }
-    } catch {
-      // Ignore in mock/non-DOM environments
-    }
+    if (!isMapStyleReady(map)) return;
 
     try {
       const geojson = createSearchedAreaGeoJson(area);
@@ -651,20 +704,7 @@ export function setupVenuePinsLayers(
     currentSelectedId = selectedVenueId;
     venuesById = new globalThis.Map(venues.map((v) => [v.id, v]));
 
-    try {
-      if (typeof map.isStyleLoaded === 'function' && !map.isStyleLoaded()) {
-        const onStyleData = () => {
-          if (map.isStyleLoaded()) {
-            map.off('styledata', onStyleData);
-            ensureLayers(venues, selectedVenueId);
-          }
-        };
-        map.on('styledata', onStyleData);
-        return;
-      }
-    } catch {
-      // Ignore in mock/non-DOM environments
-    }
+    if (!isMapStyleReady(map)) return;
 
     try {
       const pinsData = createVenuePinsGeoJson(
@@ -965,20 +1005,7 @@ export function setupHopRouteLayers(
   const ensureLayers = (stops: HopStopLocation[]) => {
     currentStops = [...stops];
 
-    try {
-      if (typeof map.isStyleLoaded === 'function' && !map.isStyleLoaded()) {
-        const onStyleData = () => {
-          if (map.isStyleLoaded()) {
-            map.off('styledata', onStyleData);
-            ensureLayers(stops);
-          }
-        };
-        map.on('styledata', onStyleData);
-        return;
-      }
-    } catch {
-      // Ignore in mock/non-DOM environments
-    }
+    if (!isMapStyleReady(map)) return;
 
     try {
       const routeData = createHopRouteGeoJson(stops);

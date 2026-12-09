@@ -12,6 +12,7 @@ import {
   getStoredTheme,
   resolveActiveTheme,
   applyThemeToDocument,
+  applyThemeAtomically,
 } from './themeUtils';
 import { useAppStore } from '../state/store';
 import styles from './ThemeToggle.module.css';
@@ -92,7 +93,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
       setStoreTheme(nextTheme);
     }
 
-    applyThemeToDocument(nextTheme);
+    applyThemeAtomically(nextTheme);
     onThemeChange?.(nextTheme);
   }, [activeTheme, controlledTheme, onThemeChange, setStoreTheme]);
 

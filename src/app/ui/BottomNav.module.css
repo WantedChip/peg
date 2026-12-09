@@ -70,6 +70,13 @@
   color: var(--acid);
 }
 
+:global([data-theme='light']) .tabActive,
+:global(.theme-light) .tabActive,
+:global([data-theme='light']) .tabActive:hover,
+:global(.theme-light) .tabActive:hover {
+  color: var(--coral-accessible, #b93217);
+}
+
 .iconWrapper {
   display: flex;
   align-items: center;
@@ -96,6 +103,11 @@
   height: 2px;
   background-color: var(--acid);
   border-radius: 0 0 2px 2px;
+}
+
+:global([data-theme='light']) .activeIndicator,
+:global(.theme-light) .activeIndicator {
+  background-color: var(--coral-accessible, #b93217);
 }
 
 /* Hide on tablet, desktop, and dual-screen viewports (>=640px) */

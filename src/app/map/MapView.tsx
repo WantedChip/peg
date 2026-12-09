@@ -18,8 +18,11 @@ import {
   DEFAULT_MAX_ZOOM,
   DEFAULT_MAX_BOUNDS,
   DEFAULT_MAP_STYLE,
+  OSM_LIGHT_STYLE,
   OSM_BACKGROUND_LAYER_ID,
   OSM_RASTER_LAYER_ID,
+  ZONES_SOURCE_ID,
+  VENUE_PINS_SOURCE_ID,
   OUTSIDE_ZONE_TOAST_MESSAGE,
   TOAST_AUTO_DISMISS_MS,
 } from './constants';
@@ -30,6 +33,7 @@ import {
   setupSearchedAreaLayers,
   setupVenuePinsLayers,
   setupHopRouteLayers,
+  applyOverlayTheme,
   type HopStopLocation,
   type HopRouteLayersController,
   type SearchedAreaLayersController,
@@ -48,6 +52,7 @@ if (typeof window !== 'undefined' && typeof setWorkerUrl === 'function' && mapli
 export interface MapViewProps {
   className?: string;
   styleUrl?: string | StyleSpecification;
+  theme?: 'dark' | 'light';
   center?: [number, number];
   zoom?: number;
   minZoom?: number;
@@ -95,6 +100,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     {
       className = '',
       styleUrl = DEFAULT_MAP_STYLE,
+      theme: themeProp,
       center = DEFAULT_CENTER,
       zoom = DEFAULT_ZOOM,
       minZoom = DEFAULT_MIN_ZOOM,
@@ -125,6 +131,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
   ) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<Map | null>(null);
+    const [mapInstance, setMapInstance] = useState<Map | null>(null);
     const cleanupLayersRef = useRef<(() => void) | null>(null);
     const searchedAreaLayersRef = useRef<SearchedAreaLayersController | null>(null);
     const venuePinsLayersRef = useRef<VenuePinsLayersController | null>(null);
@@ -133,6 +140,9 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
 
     const storeActiveZoneId = useAppStore((state) => state.activeZoneId);
     const setActiveZoneId = useAppStore((state) => state.setActiveZoneId);
+    const storeTheme = useAppStore((state) => state.theme);
+    const effectiveTheme: 'dark' | 'light' =
+      themeProp ?? (styleUrl === OSM_LIGHT_STYLE ? 'light' : storeTheme);
     const effectiveActiveZoneId =
       controlledActiveZoneId !== undefined ? controlledActiveZoneId : storeActiveZoneId;
 
@@ -180,6 +190,9 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     const initialMaxZoomRef = useRef(maxZoom);
     const initialMaxBoundsRef = useRef(maxBounds);
     const isMapLoadedRef = useRef(false);
+    const isStyleReadyRef = useRef(false);
+    const effectiveThemeRef = useRef(effectiveTheme);
+    effectiveThemeRef.current = effectiveTheme;
 
     const prevSelectedVenueIdRef = useRef<string | null>(selectedVenueId);
     const prevActiveZoneIdRef = useRef<string | null>(effectiveActiveZoneId);
@@ -232,7 +245,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     }, []);
 
     // Attach resize observer hook to the active map instance and container
-    useMapResizeObserver(mapRef.current, containerRef);
+    useMapResizeObserver(mapInstance, containerRef);
 
     const registerMapOverlays = useCallback((mapInstance: Map) => {
       // Explicitly enforce flat Web Mercator projection
@@ -302,17 +315,23 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           onStopClick: onStopClickRef.current,
         });
       }
+
+      applyOverlayTheme(mapInstance, effectiveThemeRef.current);
     }, [showCoverageLayers]);
 
     useEffect(() => {
       // Guard against SSR / non-DOM environments
       if (typeof window === 'undefined' || !containerRef.current) return;
 
-      let mapInstance: Map | null = null;
+      let instance: Map | null = null;
       isMapLoadedRef.current = false;
+      isStyleReadyRef.current = false;
+
+      let handleStyleLoad: (() => void) | undefined;
+      let handleMapLoaded: (() => void) | undefined;
 
       try {
-        mapInstance = new Map({
+        instance = new Map({
           container: containerRef.current,
           style: initialStyleUrlRef.current,
           center: initialCenterRef.current,
@@ -327,26 +346,40 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           attributionControl: false, // Managed via permanent React attribution overlay
         });
 
-        mapRef.current = mapInstance;
+        mapRef.current = instance;
+        setMapInstance(instance);
 
-        let overlaysRegistered = false;
-        const ensureOverlaysRegistered = () => {
-          if (!mapInstance || overlaysRegistered) return;
-          overlaysRegistered = true;
-          registerMapOverlays(mapInstance);
+        handleStyleLoad = () => {
+          if (!instance || mapRef.current !== instance) return;
+          isStyleReadyRef.current = true;
+          registerMapOverlays(instance);
         };
 
-        const handleMapLoaded = () => {
-          if (!mapInstance) return;
+        handleMapLoaded = () => {
+          if (!instance || mapRef.current !== instance) return;
           isMapLoadedRef.current = true;
-          ensureOverlaysRegistered();
-          onMapReadyRef.current?.(mapInstance);
+          try {
+            instance.resize();
+          } catch {
+            // Ignore in mock environments
+          }
+
+          const hasGetSource = typeof instance.getSource === 'function';
+          const missingZones = showCoverageLayers && hasGetSource && !instance.getSource(ZONES_SOURCE_ID);
+          const missingPins =
+            Boolean(venuesRef.current) && hasGetSource && !instance.getSource(VENUE_PINS_SOURCE_ID);
+
+          if (!isStyleReadyRef.current || missingZones || missingPins) {
+            isStyleReadyRef.current = true;
+            registerMapOverlays(instance);
+          }
+          onMapReadyRef.current?.(instance);
         };
 
-        mapInstance.on('style.load', ensureOverlaysRegistered);
-        mapInstance.on('load', handleMapLoaded);
+        instance.on('style.load', handleStyleLoad);
+        instance.on('load', handleMapLoaded);
 
-        mapInstance.on('error', (e) => {
+        instance.on('error', (e) => {
           // Non-fatal tile fetch warnings are ignored; fatal context losses report error
           if (e.error) {
             const err = e.error instanceof Error ? e.error : new Error(e.error.message);
@@ -361,6 +394,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
 
       return () => {
         isMapLoadedRef.current = false;
+        isStyleReadyRef.current = false;
         if (hopLayersRef.current) {
           hopLayersRef.current.cleanup();
           hopLayersRef.current = null;
@@ -377,12 +411,15 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           cleanupLayersRef.current();
           cleanupLayersRef.current = null;
         }
-        if (mapInstance) {
-          mapInstance.remove();
+        if (instance) {
+          if (handleStyleLoad) instance.off('style.load', handleStyleLoad);
+          if (handleMapLoaded) instance.off('load', handleMapLoaded);
+          instance.remove();
           mapRef.current = null;
+          setMapInstance(null);
         }
       };
-    }, [interactive, registerMapOverlays]);
+    }, [interactive, registerMapOverlays, showCoverageLayers]);
 
     // Switch base map style cleanly without tearing down WebGL context or worker
     useEffect(() => {
@@ -420,24 +457,31 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
             }
           }
         }
-        return;
+        applyOverlayTheme(map, effectiveTheme);
+        return undefined;
       }
 
       if (typeof map.setStyle === 'function') {
-        const handleStyleLoad = () => {
+        isStyleReadyRef.current = false;
+        const handleStyleReload = () => {
           if (mapRef.current === map) {
+            isStyleReadyRef.current = true;
             registerMapOverlays(map);
           }
         };
-        map.once('style.load', handleStyleLoad);
+        map.once('style.load', handleStyleReload);
         map.setStyle(styleUrl);
+        return () => {
+          map.off('style.load', handleStyleReload);
+        };
       }
-    }, [styleUrl, registerMapOverlays]);
+      return undefined;
+    }, [styleUrl, effectiveTheme, registerMapOverlays]);
 
     // Dynamically update venue pins and ease camera when selectedVenueId changes
     useEffect(() => {
       const map = mapRef.current;
-      if (!map) return;
+      if (!map || !isStyleReadyRef.current) return;
 
       if (venues) {
         if (venuePinsLayersRef.current) {
@@ -451,6 +495,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
             onVenueHover: (info) => setHoveredVenue(info),
           });
         }
+        applyOverlayTheme(map, effectiveThemeRef.current);
       }
 
       if (selectedVenueId && selectedVenueId !== prevSelectedVenueIdRef.current && venues) {
@@ -485,7 +530,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     // Highlight active zone and smoothly fit bounds when activeZoneId changes
     useEffect(() => {
       const map = mapRef.current;
-      if (!map || !showCoverageLayers) return;
+      if (!map || !showCoverageLayers || !isStyleReadyRef.current) return;
 
       const zoneChanged = effectiveActiveZoneId !== prevActiveZoneIdRef.current;
       prevActiveZoneIdRef.current = effectiveActiveZoneId;
@@ -501,7 +546,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     // Dynamically update hop route lines and pins when hopStops change
     useEffect(() => {
       const map = mapRef.current;
-      if (!map) return;
+      if (!map || !isStyleReadyRef.current) return;
 
       if (showHopRoute && hopStops && hopStops.length > 0) {
         if (hopLayersRef.current) {

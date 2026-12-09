@@ -113,6 +113,13 @@
   outline-offset: 2px;
 }
 
+:global([data-theme='light']) .attributionLink:hover,
+:global(.theme-light) .attributionLink:hover,
+:global([data-theme='light']) .attributionLink:focus-visible,
+:global(.theme-light) .attributionLink:focus-visible {
+  color: var(--coral-accessible, #b93217);
+}
+
 .attributionSeparator {
   color: var(--app-text-subtle, #6d7265);
 }
@@ -218,12 +225,12 @@
 
 .toastDismiss:hover {
   color: var(--app-text, #fbfaf4);
-  background-color: rgba(251, 250, 244, 0.08);
+  background-color: var(--app-chip-hover-bg, rgba(251, 250, 244, 0.08));
 }
 
 .toastDismiss:focus-visible {
   color: var(--app-text, #fbfaf4);
-  background-color: rgba(251, 250, 244, 0.08);
+  background-color: var(--app-chip-hover-bg, rgba(251, 250, 244, 0.08));
   outline: var(--app-focus-ring, 3px solid var(--acid));
   outline-offset: 2px;
 }
@@ -305,6 +312,11 @@
 .controlButton:hover {
   background-color: var(--app-chip-hover-bg, rgba(251, 250, 244, 0.12));
   color: var(--acid, #d7ff58);
+}
+
+:global([data-theme='light']) .controlButton:hover,
+:global(.theme-light) .controlButton:hover {
+  color: var(--coral-accessible, #b93217);
 }
 
 .controlButton:focus-visible {

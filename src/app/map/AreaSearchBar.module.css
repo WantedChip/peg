@@ -37,6 +37,12 @@
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.52);
 }
 
+:global([data-theme='light']) .searchBar:focus-within,
+:global(.theme-light) .searchBar:focus-within {
+  border-color: var(--ink, #11140f);
+  box-shadow: 0 8px 28px rgba(17, 20, 15, 0.16);
+}
+
 .searchIcon {
   width: 16px;
   height: 16px;
@@ -217,7 +223,7 @@
 }
 
 .statusPillOutside {
-  border-color: rgba(255, 118, 89, 0.45);
+  border-color: var(--app-badge-hh-border, rgba(255, 118, 89, 0.45));
 }
 
 .statusDot {

@@ -384,3 +384,15 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* ==========================================================================
+   8. ATOMIC THEME SWITCHING (1-Frame Transition Suppression)
+   ========================================================================== */
+
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+  animation-duration: 0.001ms !important;
+}

@@ -6,7 +6,7 @@ import { AppShell } from './AppShell';
 import { ErrorBoundary } from './ErrorBoundary';
 import { usePlanHashSync } from '../hooks/usePlanHashSync';
 import { useAppStore } from '../state/store';
-import { resolveActiveTheme, applyThemeToDocument } from './themeUtils';
+import { resolveActiveTheme, applyThemeAtomically } from './themeUtils';
 import type { NavTab } from './navTypes';
 import type { Venue } from '../../core/types';
 import './theme.css';
@@ -140,7 +140,7 @@ export const AppContainer: React.FC<AppContainerProps> = ({
   React.useEffect(() => {
     if (themeProp !== undefined) {
       setStoreTheme(themeProp);
-      applyThemeToDocument(themeProp);
+      applyThemeAtomically(themeProp);
     } else {
       const resolved = resolveActiveTheme();
       if (resolved !== useAppStore.getState().theme) {

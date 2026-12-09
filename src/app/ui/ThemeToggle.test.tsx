@@ -8,6 +8,7 @@ import {
   getSystemTheme,
   resolveActiveTheme,
   applyThemeToDocument,
+  applyThemeAtomically,
 } from './themeUtils';
 
 describe('themeUtils specifications', () => {
@@ -117,6 +118,28 @@ describe('themeUtils specifications', () => {
     expect(classListSet.has('theme-dark')).toBe(true);
     expect(classListSet.has('theme-light')).toBe(false);
     expect(storageMap[THEME_STORAGE_KEY]).toBe('dark');
+  });
+
+  it('applies theme atomically with 1-frame .theme-switching transition suppression', () => {
+    const rafCallbacks: Array<() => void> = [];
+    (globalThis as unknown as { requestAnimationFrame?: unknown }).requestAnimationFrame = vi.fn(
+      (cb: () => void) => {
+        rafCallbacks.push(cb);
+        return rafCallbacks.length;
+      }
+    );
+
+    applyThemeAtomically('light');
+    expect(rootAttributes['data-theme']).toBe('light');
+    expect(classListSet.has('theme-switching')).toBe(true);
+    expect(classListSet.has('theme-light')).toBe(true);
+
+    // Flush nested requestAnimationFrame callbacks
+    while (rafCallbacks.length > 0) {
+      const cb = rafCallbacks.shift();
+      cb?.();
+    }
+    expect(classListSet.has('theme-switching')).toBe(false);
   });
 });
 

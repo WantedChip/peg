@@ -423,6 +423,39 @@ describe('setupCoverageLayers MapLibre integration and tap handling', () => {
     cleanup();
     expect(mockMap.off).toHaveBeenCalledWith('click', expect.any(Function));
   });
+
+  it('registers coverage and venue pin layers immediately on style.load even when map.isStyleLoaded() returns false', () => {
+    const sources: Record<string, unknown> = {};
+    const layers: Record<string, { id: string; type: string }> = {};
+    const mockMap = {
+      isStyleLoaded: vi.fn(() => false),
+      getStyle: vi.fn(() => ({ version: 8, sources: {}, layers: [] })),
+      getSource: vi.fn((id: string) => sources[id]),
+      addSource: vi.fn((id: string, source: unknown) => {
+        sources[id] = source;
+      }),
+      getLayer: vi.fn((id: string) => layers[id]),
+      addLayer: vi.fn((layer: { id: string; type: string }) => {
+        layers[layer.id] = layer;
+      }),
+      on: vi.fn(),
+      off: vi.fn(),
+      getCanvas: vi.fn(() => ({ style: { cursor: '' } })),
+    };
+
+    const cleanupCoverage = setupCoverageLayers(mockMap as never, { zones });
+    const pinsController = setupVenuePinsLayers(mockMap as never, MOCK_VENUES);
+
+    expect(sources[ZONES_SOURCE_ID]).toBeDefined();
+    expect(layers[ZONE_BORDERS_LAYER_ID]).toBeDefined();
+    expect(sources[VENUE_PINS_SOURCE_ID]).toBeDefined();
+    expect(layers[VENUE_PINS_CIRCLE_LAYER_ID]).toBeDefined();
+    // Must not attach stale styledata retry listeners
+    expect(mockMap.on).not.toHaveBeenCalledWith('styledata', expect.any(Function));
+
+    cleanupCoverage();
+    pinsController.cleanup();
+  });
 });
 
 describe('useMapResizeObserver hook functionality', () => {

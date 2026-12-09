@@ -68,3 +68,42 @@ export function applyThemeToDocument(theme: ThemeMode): void {
     // Ignore storage quota or security errors
   }
 }
+
+/**
+ * Applies a theme change atomically across the document root and app container
+ * while suppressing CSS transitions for a single paint frame so cards, sheets,
+ * borders, and map overlays snap in unison without staggered animation lag.
+ */
+export function applyThemeAtomically(nextTheme: ThemeMode): void {
+  if (typeof document === 'undefined') return;
+
+  const root = document.documentElement;
+  root.classList.add('theme-switching');
+
+  applyThemeToDocument(nextTheme);
+
+  const containerRoot =
+    typeof document.querySelector === 'function'
+      ? document.querySelector<HTMLElement>('.app-container-root')
+      : null;
+  if (containerRoot) {
+    containerRoot.setAttribute('data-theme', nextTheme);
+    containerRoot.classList.toggle('theme-light', nextTheme === 'light');
+    containerRoot.classList.toggle('theme-dark', nextTheme === 'dark');
+  }
+
+  // Force synchronous style/layout flush while .theme-switching is active
+  void root.offsetHeight;
+
+  const clearSwitching = () => {
+    root.classList.remove('theme-switching');
+  };
+
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(clearSwitching);
+    });
+  } else {
+    clearSwitching();
+  }
+}
