@@ -22,6 +22,8 @@ import {
   estimateTravel,
   generatePermutations,
   getVenueDisplayName,
+  optimizeHopOrder,
+  computeTotalRouteDistanceKm,
   validateStopOperatingHours,
   isStopInHappyHour,
   solveHopRoute,
@@ -729,6 +731,38 @@ describe('src/core/hop.ts', () => {
         'Short Name'
       );
       expect(getVenueDisplayName({ id: 'v3', lat: 0, lng: 0 })).toBe('v3');
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // 9. Exact TSP Optimal Stop Ordering (optimizeHopOrder)
+  // -------------------------------------------------------------------------
+  describe('optimizeHopOrder', () => {
+    const colaba = { id: 'colaba', name: 'Colaba', lat: 18.918, lng: 72.828 };
+    const lowerParel = { id: 'lower-parel', name: 'Lower Parel', lat: 18.995, lng: 72.83 };
+    const bandra = { id: 'bandra', name: 'Bandra', lat: 19.055, lng: 72.836 };
+    const andheri = { id: 'andheri', name: 'Andheri', lat: 19.121, lng: 72.846 };
+
+    it('returns unchanged order when 0, 1, or 2 stops are provided', () => {
+      expect(optimizeHopOrder([])).toEqual([]);
+      expect(optimizeHopOrder([colaba])).toEqual([colaba]);
+      expect(optimizeHopOrder([bandra, colaba])).toEqual([bandra, colaba]);
+    });
+
+    it('reorders zig-zagging Mumbai stops (Colaba -> Bandra -> Lower Parel) to (Colaba -> Lower Parel -> Bandra)', () => {
+      const zigZag = [colaba, bandra, lowerParel];
+      const optimized = optimizeHopOrder(zigZag, { lockFirst: true });
+
+      expect(optimized.map((s) => s.id)).toEqual(['colaba', 'lower-parel', 'bandra']);
+      expect(computeTotalRouteDistanceKm(optimized)).toBeLessThan(
+        computeTotalRouteDistanceKm(zigZag)
+      );
+    });
+
+    it('solves 4-stop optimal path fixing start when lockFirst is true', () => {
+      const zigZag = [colaba, andheri, lowerParel, bandra];
+      const optimized = optimizeHopOrder(zigZag, { lockFirst: true });
+      expect(optimized.map((s) => s.id)).toEqual(['colaba', 'lower-parel', 'bandra', 'andheri']);
     });
   });
 });

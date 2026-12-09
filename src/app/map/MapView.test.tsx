@@ -73,6 +73,7 @@ import {
   HOP_STOPS_SOURCE_ID,
   HOP_ROUTE_CASING_LAYER_ID,
   HOP_ROUTE_LINE_LAYER_ID,
+  HOP_ROUTE_FLOW_LAYER_ID,
   HOP_STOPS_CIRCLE_LAYER_ID,
   HOP_STOPS_LABEL_LAYER_ID,
   createHopRouteGeoJson,
@@ -617,6 +618,24 @@ describe('Hop route dynamic GeoJSON layers and marker generator', () => {
     expect(singleStopRoute.features).toHaveLength(0);
   });
 
+  it('createHopRouteGeoJson uses road-following LineString geometry when provided', () => {
+    const roadLine = {
+      type: 'LineString' as const,
+      coordinates: [
+        [72.83, 19.055],
+        [72.832, 19.058],
+        [72.835, 19.06],
+        [72.84, 19.065],
+      ],
+    };
+    const geojson = createHopRouteGeoJson(sampleStops, roadLine);
+    expect(geojson.features).toHaveLength(1);
+    expect(geojson.features[0].properties?.type).toBe('hop-route-road');
+    if (geojson.features[0].geometry.type === 'LineString') {
+      expect(geojson.features[0].geometry.coordinates).toHaveLength(4);
+    }
+  });
+
   it('createHopStopsGeoJson generates numbered Point features for each stop', () => {
     const geojson = createHopStopsGeoJson(sampleStops);
     expect(geojson.type).toBe('FeatureCollection');
@@ -684,6 +703,7 @@ describe('Hop route dynamic GeoJSON layers and marker generator', () => {
 
     expect(layers[HOP_ROUTE_CASING_LAYER_ID]).toBeDefined();
     expect(layers[HOP_ROUTE_LINE_LAYER_ID]).toBeDefined();
+    expect(layers[HOP_ROUTE_FLOW_LAYER_ID]).toBeDefined();
     expect(layers[HOP_STOPS_CIRCLE_LAYER_ID]).toBeDefined();
     expect(layers[HOP_STOPS_LABEL_LAYER_ID]).toBeDefined();
 
@@ -701,6 +721,7 @@ describe('Hop route dynamic GeoJSON layers and marker generator', () => {
     controller.cleanup();
     expect(mockMap.removeLayer).toHaveBeenCalledWith(HOP_STOPS_LABEL_LAYER_ID);
     expect(mockMap.removeLayer).toHaveBeenCalledWith(HOP_STOPS_CIRCLE_LAYER_ID);
+    expect(mockMap.removeLayer).toHaveBeenCalledWith(HOP_ROUTE_FLOW_LAYER_ID);
     expect(mockMap.removeLayer).toHaveBeenCalledWith(HOP_ROUTE_LINE_LAYER_ID);
     expect(mockMap.removeLayer).toHaveBeenCalledWith(HOP_ROUTE_CASING_LAYER_ID);
     expect(mockMap.removeSource).toHaveBeenCalledWith(HOP_STOPS_SOURCE_ID);

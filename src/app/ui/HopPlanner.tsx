@@ -23,6 +23,8 @@ import { MOCK_VENUES } from '../../../fixtures';
 import { useAppStore } from '../state/store';
 import {
   solveHopRoute,
+  optimizeHopOrder,
+  computeTotalRouteDistanceKm,
   MAX_HOP_VENUES,
   MIN_HOP_VENUES,
   DEFAULT_DWELL_MINUTES,
@@ -303,8 +305,31 @@ export const HopPlanner: React.FC<HopPlannerProps> = ({
     setSelectedPresetId,
   ]);
 
+  const optimizationAnalysis = useMemo(() => {
+    if (orderedVenues.length < 3) {
+      return { shouldSuggest: false, savingsPct: 0, optimalIds: [] as string[] };
+    }
+    const currentDist = computeTotalRouteDistanceKm(orderedVenues);
+    const optimalStops = optimizeHopOrder(orderedVenues, { lockFirst: true });
+    const optimalDist = computeTotalRouteDistanceKm(optimalStops);
+    const optimalIds = optimalStops.map((s) => s.id);
+    const changed = optimalIds.some((id, idx) => id !== orderedVenues[idx]?.id);
+    const savingsRatio = currentDist > 0 ? (currentDist - optimalDist) / currentDist : 0;
+    return {
+      shouldSuggest: changed && savingsRatio > 0.15,
+      savingsPct: Math.round(savingsRatio * 100),
+      optimalIds,
+    };
+  }, [orderedVenues]);
+
   const handleOptimizeOrder = useCallback(() => {
     if (orderedVenues.length < MIN_HOP_VENUES) return;
+    if (optimizationAnalysis.shouldSuggest && optimizationAnalysis.optimalIds.length > 0) {
+      setHopVenueIds(optimizationAnalysis.optimalIds);
+      setSelectedPresetId(null);
+      return;
+    }
+
     const optimal = solveHopRoute(orderedVenues, {
       startTime: referenceDate,
       mode: travelMode,
@@ -320,6 +345,7 @@ export const HopPlanner: React.FC<HopPlannerProps> = ({
     }
   }, [
     orderedVenues,
+    optimizationAnalysis,
     referenceDate,
     travelMode,
     dwellMinutes,
@@ -518,11 +544,11 @@ export const HopPlanner: React.FC<HopPlannerProps> = ({
             className={styles.actionButton}
             onClick={handleOptimizeOrder}
             disabled={orderedVenues.length < MIN_HOP_VENUES}
-            aria-label="Auto-optimize crawl stop order"
+            aria-label="Optimize route stop order"
             data-testid="optimize-order-btn"
           >
             <BoltIcon size={13} />
-            <span>Optimize Order</span>
+            <span>Optimize Route</span>
           </button>
 
           <button
@@ -549,6 +575,29 @@ export const HopPlanner: React.FC<HopPlannerProps> = ({
           </button>
         </div>
       </div>
+
+      {optimizationAnalysis.shouldSuggest && (
+        <div
+          className={styles.optimizeSuggestion}
+          role="status"
+          data-testid="optimize-route-suggestion"
+        >
+          <span className={styles.optimizeSuggestionText}>
+            Reordering stops saves ~{optimizationAnalysis.savingsPct}% travel distance
+          </span>
+          <button
+            type="button"
+            className={styles.optimizeSuggestionBtn}
+            onClick={() => {
+              setHopVenueIds(optimizationAnalysis.optimalIds);
+              setSelectedPresetId(null);
+            }}
+            data-testid="optimize-route-suggestion-btn"
+          >
+            Optimize Route
+          </button>
+        </div>
+      )}
 
       {/* Itinerary Timeline */}
       <HopTimeline

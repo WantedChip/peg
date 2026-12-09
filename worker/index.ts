@@ -4,6 +4,7 @@ import { handleDryDays } from './routes/dryDays';
 import { handleIndex } from './routes/indexApi';
 import { handleZone } from './routes/zoneApi';
 import { handleCorrections } from './routes/corrections';
+import { handleRoute } from './routes/routeApi';
 
 export interface Env {
   DB: D1Database;
@@ -40,6 +41,10 @@ export default {
 
     if (url.pathname === '/api/corrections') {
       return handleCorrections(request, env, ctx);
+    }
+
+    if (url.pathname === '/api/route') {
+      return handleRoute(request, env, ctx);
     }
 
     return env.ASSETS.fetch(request);

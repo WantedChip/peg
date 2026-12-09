@@ -850,6 +850,124 @@ export function solveHopRoute(
 }
 
 /**
+ * Computes total straight-line Haversine distance across an ordered sequence of stops in km.
+ */
+export function computeTotalRouteDistanceKm(
+  stops: ReadonlyArray<{ lat: number; lng: number }>
+): number {
+  let total = 0;
+  for (let i = 1; i < stops.length; i++) {
+    total += haversineDistanceKm(stops[i - 1].lat, stops[i - 1].lng, stops[i].lat, stops[i].lng);
+  }
+  return total;
+}
+
+/**
+ * Computes an exact optimal stop order minimizing total travel distance via
+ * Held-Karp dynamic programming (exact TSP for 3..8 stops; unchanged for N <= 2).
+ *
+ * When `lockFirst` is true, Stop 1 remains fixed at index 0.
+ */
+export function optimizeHopOrder<T extends { lat: number; lng: number }>(
+  stops: readonly T[],
+  options: { lockFirst?: boolean } = {}
+): T[] {
+  const n = stops.length;
+  if (n <= 2) return [...stops];
+  if (n > 10) {
+    // Safety fallback for >10 stops: greedy nearest neighbor
+    const remaining = new Set<number>(Array.from({ length: n }, (_, i) => i));
+    const ordered: T[] = [stops[0]];
+    remaining.delete(0);
+    let currentIdx = 0;
+    while (remaining.size > 0) {
+      let bestNext = -1;
+      let bestDist = Infinity;
+      for (const candidate of remaining) {
+        const d = haversineDistanceKm(
+          stops[currentIdx].lat,
+          stops[currentIdx].lng,
+          stops[candidate].lat,
+          stops[candidate].lng
+        );
+        if (d < bestDist) {
+          bestDist = d;
+          bestNext = candidate;
+        }
+      }
+      ordered.push(stops[bestNext]);
+      remaining.delete(bestNext);
+      currentIdx = bestNext;
+    }
+    return ordered;
+  }
+
+  const dist: number[][] = Array.from({ length: n }, () => new Array<number>(n).fill(0));
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const d = haversineDistanceKm(stops[i].lat, stops[i].lng, stops[j].lat, stops[j].lng);
+      dist[i][j] = d;
+      dist[j][i] = d;
+    }
+  }
+
+  const numMasks = 1 << n;
+  const dp = new Float64Array(numMasks * n).fill(Infinity);
+  const parent = new Int16Array(numMasks * n).fill(-1);
+
+  if (options.lockFirst) {
+    dp[(1 << 0) * n + 0] = 0;
+  } else {
+    for (let i = 0; i < n; i++) {
+      dp[(1 << i) * n + i] = 0;
+    }
+  }
+
+  for (let mask = 1; mask < numMasks; mask++) {
+    for (let last = 0; last < n; last++) {
+      if ((mask & (1 << last)) === 0) continue;
+      const curCost = dp[mask * n + last];
+      if (!Number.isFinite(curCost)) continue;
+
+      for (let next = 0; next < n; next++) {
+        if ((mask & (1 << next)) !== 0) continue;
+        const nextMask = mask | (1 << next);
+        const nextCost = curCost + dist[last][next];
+        const idx = nextMask * n + next;
+        if (nextCost < dp[idx]) {
+          dp[idx] = nextCost;
+          parent[idx] = last;
+        }
+      }
+    }
+  }
+
+  const fullMask = numMasks - 1;
+  let bestLast = 0;
+  let bestTotal = Infinity;
+  for (let last = 0; last < n; last++) {
+    const cost = dp[fullMask * n + last];
+    if (cost < bestTotal) {
+      bestTotal = cost;
+      bestLast = last;
+    }
+  }
+
+  const pathIndices: number[] = [];
+  let curMask = fullMask;
+  let curNode = bestLast;
+  while (curNode !== -1) {
+    pathIndices.push(curNode);
+    const prev = parent[curMask * n + curNode];
+    curMask ^= 1 << curNode;
+    curNode = prev;
+  }
+  pathIndices.reverse();
+
+  return pathIndices.map((idx) => stops[idx]);
+}
+
+/**
  * Formats a HopRouteResult into a structured, human-readable itinerary string.
  */
 export function formatHopRouteSummary(route: HopRouteResult): string {

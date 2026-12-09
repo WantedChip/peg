@@ -1,5 +1,5 @@
 import type { Map as MapLibreMap, MapMouseEvent, PaddingOptions } from 'maplibre-gl';
-import type { FeatureCollection, Polygon, MultiPolygon } from 'geojson';
+import type { FeatureCollection, LineString, Polygon, MultiPolygon } from 'geojson';
 import rawZonesData from './zones.geojson';
 import rawCitiesData from './cities.geojson';
 import type { Venue, DryDayItem } from '../../core/types';
@@ -48,6 +48,7 @@ import {
   HOP_STOPS_SOURCE_ID,
   HOP_ROUTE_CASING_LAYER_ID,
   HOP_ROUTE_LINE_LAYER_ID,
+  HOP_ROUTE_FLOW_LAYER_ID,
   HOP_STOPS_CIRCLE_LAYER_ID,
   HOP_STOPS_LABEL_LAYER_ID,
   HOP_ROUTE_COLOR,
@@ -159,6 +160,7 @@ export function applyOverlayTheme(map: MapLibreMap, theme: 'dark' | 'light'): vo
   setPaint(VENUE_PINS_LABEL_LAYER_ID, 'text-color', isLight ? '#11140f' : '#fbfaf4');
   setPaint(VENUE_PINS_LABEL_LAYER_ID, 'text-halo-color', isLight ? '#fbfaf4' : '#0d0f0c');
   setPaint(HOP_ROUTE_CASING_LAYER_ID, 'line-color', isLight ? '#11140f' : HOP_ROUTE_CASING_COLOR);
+  setPaint(HOP_ROUTE_FLOW_LAYER_ID, 'line-color', isLight ? '#fbfaf4' : '#0d0f0c');
   setPaint(HOP_STOPS_CIRCLE_LAYER_ID, 'circle-stroke-color', isLight ? '#11140f' : HOP_STOP_STROKE_COLOR);
 }
 
@@ -430,9 +432,11 @@ export function setupCoverageLayers(
   const onMapClick = (e: MapMouseEvent) => {
     // Yield to venue pin clicks when a pin sits directly under the pointer
     try {
-      const pinHitLayers = [VENUE_PINS_CIRCLE_LAYER_ID, VENUE_CLUSTERS_CIRCLE_LAYER_ID].filter(
-        (id) => Boolean(map.getLayer(id))
-      );
+      const pinHitLayers = [
+        VENUE_PINS_CIRCLE_LAYER_ID,
+        VENUE_CLUSTERS_CIRCLE_LAYER_ID,
+        HOP_STOPS_CIRCLE_LAYER_ID,
+      ].filter((id) => Boolean(map.getLayer(id)));
       if (typeof map.queryRenderedFeatures === 'function' && pinHitLayers.length > 0 && e.point) {
         const pinHits = map.queryRenderedFeatures(e.point, {
           layers: pinHitLayers,
@@ -1191,11 +1195,12 @@ export interface HopStopLocation {
 }
 
 export interface SetupHopRouteOptions {
+  routeGeometry?: LineString | null;
   onStopClick?: (stopIndex: number, venueId?: string) => void;
 }
 
 export interface HopRouteLayersController {
-  updateStops: (stops: HopStopLocation[]) => void;
+  updateStops: (stops: HopStopLocation[], routeGeometry?: LineString | null) => void;
   fitBounds: (stops?: HopStopLocation[]) => void;
   cleanup: () => void;
 }
@@ -1217,10 +1222,13 @@ function isValidLocation(loc: HopStopLocation): boolean {
 }
 
 /**
- * Creates GeoJSON FeatureCollection for the hop crawl connector line.
- * Connects consecutive stops in sequence with a straight LineString.
+ * Creates GeoJSON FeatureCollection for the hop crawl route line.
+ * Prefers road-following routeGeometry when available, falling back to a straight connector.
  */
-export function createHopRouteGeoJson(stops: HopStopLocation[]): FeatureCollection {
+export function createHopRouteGeoJson(
+  stops: HopStopLocation[],
+  routeGeometry?: LineString | null
+): FeatureCollection {
   const validStops = stops.filter(isValidLocation);
 
   if (validStops.length < 2) {
@@ -1230,17 +1238,25 @@ export function createHopRouteGeoJson(stops: HopStopLocation[]): FeatureCollecti
     };
   }
 
+  const hasRoadGeometry =
+    Boolean(routeGeometry) &&
+    routeGeometry?.type === 'LineString' &&
+    Array.isArray(routeGeometry.coordinates) &&
+    routeGeometry.coordinates.length >= 2;
+
   return {
     type: 'FeatureCollection',
     features: [
       {
         type: 'Feature',
-        geometry: {
-          type: 'LineString',
-          coordinates: validStops.map((s) => [s.lng, s.lat]),
-        },
+        geometry: hasRoadGeometry
+          ? (routeGeometry as LineString)
+          : {
+              type: 'LineString',
+              coordinates: validStops.map((s) => [s.lng, s.lat]),
+            },
         properties: {
-          type: 'hop-route-connector',
+          type: hasRoadGeometry ? 'hop-route-road' : 'hop-route-connector',
           stopCount: validStops.length,
         },
       },
@@ -1285,15 +1301,20 @@ export function setupHopRouteLayers(
   options: SetupHopRouteOptions = {}
 ): HopRouteLayersController {
   let currentStops = [...initialStops];
+  let currentGeometry: LineString | null | undefined = options.routeGeometry;
 
   // 1. Initialize or update sources & layers
-  const ensureLayers = (stops: HopStopLocation[]) => {
+  const ensureLayers = (
+    stops: HopStopLocation[],
+    routeGeometry: LineString | null | undefined = currentGeometry
+  ) => {
     currentStops = [...stops];
+    currentGeometry = routeGeometry;
 
     if (!isMapStyleReady(map)) return;
 
     try {
-      const routeData = createHopRouteGeoJson(stops);
+      const routeData = createHopRouteGeoJson(stops, routeGeometry);
       const stopsData = createHopStopsGeoJson(stops);
 
       // Route line source
@@ -1341,6 +1362,25 @@ export function setupHopRouteLayers(
             'line-color': HOP_ROUTE_COLOR,
             'line-width': HOP_ROUTE_LINE_WIDTH,
             'line-opacity': 0.95,
+          },
+        });
+      }
+
+      // Directional flow dash overlay showing crawl direction from Stop 1 -> Stop N
+      if (!map.getLayer(HOP_ROUTE_FLOW_LAYER_ID) && map.getSource(HOP_ROUTE_SOURCE_ID)) {
+        map.addLayer({
+          id: HOP_ROUTE_FLOW_LAYER_ID,
+          type: 'line',
+          source: HOP_ROUTE_SOURCE_ID,
+          layout: {
+            'line-cap': 'butt',
+            'line-join': 'round',
+          },
+          paint: {
+            'line-color': '#0d0f0c',
+            'line-width': 2,
+            'line-opacity': 0.65,
+            'line-dasharray': [0, 4, 3],
           },
         });
       }
@@ -1468,8 +1508,65 @@ export function setupHopRouteLayers(
     }
   };
 
-  // 5. Cleanup function
+  // 5. Animated directional dash sequence for crawl flow
+  const DASH_SEQUENCE: number[][] = [
+    [0, 4, 3],
+    [0.5, 4, 2.5],
+    [1, 4, 2],
+    [1.5, 4, 1.5],
+    [2, 4, 1],
+    [2.5, 4, 0.5],
+    [3, 4, 0],
+    [0, 0.5, 3, 3.5],
+    [0, 1, 3, 3],
+    [0, 1.5, 3, 2.5],
+    [0, 2, 3, 2],
+    [0, 2.5, 3, 1.5],
+    [0, 3, 3, 1],
+    [0, 3.5, 3, 0.5],
+  ];
+  let hopFlowRafId: number | null = null;
+  let hopFlowCleanedUp = false;
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (
+    !prefersReducedMotion &&
+    typeof window !== 'undefined' &&
+    typeof requestAnimationFrame === 'function' &&
+    typeof map.setPaintProperty === 'function' &&
+    typeof map.getLayer === 'function'
+  ) {
+    let lastStep = -1;
+    const animateFlow = (ts: number) => {
+      if (hopFlowCleanedUp) return;
+      if (typeof document === 'undefined' || !document.hidden) {
+        const step = Math.floor((ts / 90) % DASH_SEQUENCE.length);
+        if (step !== lastStep) {
+          lastStep = step;
+          try {
+            if (map.getLayer(HOP_ROUTE_FLOW_LAYER_ID)) {
+              map.setPaintProperty(HOP_ROUTE_FLOW_LAYER_ID, 'line-dasharray', DASH_SEQUENCE[step]);
+            }
+          } catch {
+            // Ignore non-fatal style races
+          }
+        }
+      }
+      hopFlowRafId = requestAnimationFrame(animateFlow);
+    };
+    hopFlowRafId = requestAnimationFrame(animateFlow);
+  }
+
+  // 6. Cleanup function
   const cleanup = () => {
+    hopFlowCleanedUp = true;
+    if (hopFlowRafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(hopFlowRafId);
+      hopFlowRafId = null;
+    }
     try {
       map.off('mouseenter', HOP_STOPS_CIRCLE_LAYER_ID, onStopEnter);
       map.off('mouseleave', HOP_STOPS_CIRCLE_LAYER_ID, onStopLeave);
@@ -1477,6 +1574,7 @@ export function setupHopRouteLayers(
 
       if (map.getLayer(HOP_STOPS_LABEL_LAYER_ID)) map.removeLayer(HOP_STOPS_LABEL_LAYER_ID);
       if (map.getLayer(HOP_STOPS_CIRCLE_LAYER_ID)) map.removeLayer(HOP_STOPS_CIRCLE_LAYER_ID);
+      if (map.getLayer(HOP_ROUTE_FLOW_LAYER_ID)) map.removeLayer(HOP_ROUTE_FLOW_LAYER_ID);
       if (map.getLayer(HOP_ROUTE_LINE_LAYER_ID)) map.removeLayer(HOP_ROUTE_LINE_LAYER_ID);
       if (map.getLayer(HOP_ROUTE_CASING_LAYER_ID)) map.removeLayer(HOP_ROUTE_CASING_LAYER_ID);
 
@@ -1488,7 +1586,8 @@ export function setupHopRouteLayers(
   };
 
   return {
-    updateStops: (newStops: HopStopLocation[]) => ensureLayers(newStops),
+    updateStops: (newStops: HopStopLocation[], routeGeometry?: LineString | null) =>
+      ensureLayers(newStops, routeGeometry),
     fitBounds,
     cleanup,
   };

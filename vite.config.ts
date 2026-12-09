@@ -139,6 +139,15 @@ export default defineConfig({
     }),
   ],
   base: '/',
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          maplibre: ['maplibre-gl'],
+        },
+      },
+    },
+  },
   server: {
     watch: {
       ignored: ['**/.wrangler/**'],

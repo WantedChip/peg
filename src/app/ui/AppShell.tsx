@@ -206,6 +206,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const tagMatchMode = useAppStore((state) => state.tagMatchMode);
   const theme = useAppStore((state) => state.theme);
   const hopVenueIds = useAppStore((state) => state.hopVenueIds);
+  const hopTravelMode = useAppStore((state) => state.hopTravelMode);
   const storePlanNotification = useAppStore((state) => state.planLoadNotification);
   const clearPlanNotification = useAppStore((state) => state.clearPlanNotification);
 
@@ -447,6 +448,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             sheetSnap={sheetSnap}
             isDesktop={isDesktop}
             hopStops={activeTab === 'hop' || hopStops.length > 0 ? hopStops : undefined}
+            hopTravelMode={hopTravelMode}
             onStopClick={(_idx, venueId) => {
               if (venueId) {
                 const venue = venues.find((v) => v.id === venueId);

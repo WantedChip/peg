@@ -13,6 +13,8 @@
 
 export type ZoneStatus = 'live' | 'planned';
 
+import type { LineString } from 'geojson';
+
 export type VenueType = 'bar' | 'pub' | 'brewery' | 'lounge' | 'club' | 'shop';
 
 export type TaxProfile = 'standalone' | 'star_hotel' | 'unknown';
@@ -311,4 +313,23 @@ export interface CorrectionResponse {
   message?: string;
   error?: string;
   details?: unknown;
+}
+
+// ---------------------------------------------------------------------------
+// 8. Hop Road-Following Routing Contract
+// ---------------------------------------------------------------------------
+
+export type RouteProfile = 'driving' | 'foot';
+
+export interface RouteLeg {
+  distanceMeters: number;
+  durationSeconds: number;
+}
+
+export interface RouteResponse {
+  geometry: LineString;
+  distanceMeters: number;
+  durationSeconds: number;
+  legs: RouteLeg[];
+  fallback: boolean;
 }

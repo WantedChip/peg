@@ -37,7 +37,8 @@ import {
 import { PEG_DARK_STYLE, PEG_LIGHT_STYLE } from './styles/pegStyle';
 import { registerSprites, registerSpriteById } from './sprites';
 import rawCitiesData from './cities.geojson';
-import type { FeatureCollection } from 'geojson';
+import type { FeatureCollection, LineString } from 'geojson';
+import { useHopRoute } from '../api/queries';
 import { useMapResizeObserver } from './useMapResizeObserver';
 import {
   setupCoverageLayers,
@@ -87,6 +88,8 @@ export interface MapViewProps {
   referenceDate?: Date;
   dryDays?: DryDayItem[];
   hopStops?: HopStopLocation[];
+  hopTravelMode?: 'cab' | 'walk';
+  hopRouteGeometry?: LineString | null;
   showHopRoute?: boolean;
   onStopClick?: (stopIndex: number, venueId?: string) => void;
   sheetSnap?: SheetSnap;
@@ -137,6 +140,8 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       referenceDate,
       dryDays,
       hopStops,
+      hopTravelMode = 'walk',
+      hopRouteGeometry: hopRouteGeometryProp,
       showHopRoute = true,
       onStopClick,
       sheetSnap,
@@ -193,6 +198,19 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       cameraPaddingRef.current = undefined;
     }
 
+    const hopRouteProfile = hopTravelMode === 'cab' ? 'driving' : 'foot';
+    const hopRouteQuery = useHopRoute(hopStops, hopRouteProfile, {
+      enabled:
+        showHopRoute &&
+        (hopStops?.length ?? 0) >= 2 &&
+        hopRouteGeometryProp === undefined &&
+        typeof window !== 'undefined',
+    });
+    const resolvedHopRouteGeometry =
+      hopRouteGeometryProp !== undefined
+        ? hopRouteGeometryProp
+        : (hopRouteQuery.data?.geometry ?? null);
+
     // Refs to keep map-init effect stable across prop updates
     const venuesRef = useRef(venues);
     venuesRef.current = venues;
@@ -206,6 +224,8 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     selectedAreaRef.current = selectedArea;
     const hopStopsRef = useRef(hopStops);
     hopStopsRef.current = hopStops;
+    const hopRouteGeometryRef = useRef(resolvedHopRouteGeometry);
+    hopRouteGeometryRef.current = resolvedHopRouteGeometry;
     const onStopClickRef = useRef(onStopClick);
     onStopClickRef.current = onStopClick;
     const showHopRouteRef = useRef(showHopRoute);
@@ -360,6 +380,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
 
       if (showHopRouteRef.current && hopStopsRef.current && hopStopsRef.current.length > 0) {
         hopLayersRef.current = setupHopRouteLayers(mapInstance, hopStopsRef.current, {
+          routeGeometry: hopRouteGeometryRef.current,
           onStopClick: onStopClickRef.current,
         });
       }
@@ -703,23 +724,24 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       }
     }, [sheetSnap, isDesktop]);
 
-    // Dynamically update hop route lines and pins when hopStops change
+    // Dynamically update hop route lines and pins when hopStops or route geometry change
     useEffect(() => {
       const map = mapRef.current;
       if (!map || !isStyleReadyRef.current) return;
 
       if (showHopRoute && hopStops && hopStops.length > 0) {
         if (hopLayersRef.current) {
-          hopLayersRef.current.updateStops(hopStops);
+          hopLayersRef.current.updateStops(hopStops, resolvedHopRouteGeometry);
         } else {
           hopLayersRef.current = setupHopRouteLayers(map, hopStops, {
+            routeGeometry: resolvedHopRouteGeometry,
             onStopClick,
           });
         }
       } else if (hopLayersRef.current) {
-        hopLayersRef.current.updateStops([]);
+        hopLayersRef.current.updateStops([], null);
       }
-    }, [hopStops, showHopRoute, onStopClick]);
+    }, [hopStops, resolvedHopRouteGeometry, showHopRoute, onStopClick]);
 
     const handleSelectArea = useCallback(
       (area: AreaSearchResult) => {

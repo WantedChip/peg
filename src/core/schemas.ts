@@ -24,6 +24,7 @@ import type {
   Correction,
   CorrectionSubmission,
   CorrectionResponse,
+  RouteResponse,
 } from './types';
 
 // ---------------------------------------------------------------------------
@@ -701,4 +702,38 @@ export function parseCorrectionResponse(data: unknown): CorrectionResponse {
 
 export function safeParseCorrectionResponse(data: unknown) {
   return correctionResponseSchema.safeParse(data);
+}
+
+// ---------------------------------------------------------------------------
+// 8. Hop Route API Contracts
+// ---------------------------------------------------------------------------
+
+export const routeProfileSchema = z.enum(['driving', 'foot']);
+
+export const routeLineStringSchema = z.object({
+  type: z.literal('LineString'),
+  coordinates: z
+    .array(z.tuple([z.number().finite(), z.number().finite()]))
+    .min(2, 'LineString must contain at least 2 positions'),
+});
+
+export const routeLegSchema = z.object({
+  distanceMeters: z.number().finite().min(0),
+  durationSeconds: z.number().finite().min(0),
+});
+
+export const routeResponseSchema = z.object({
+  geometry: routeLineStringSchema,
+  distanceMeters: z.number().finite().min(0),
+  durationSeconds: z.number().finite().min(0),
+  legs: z.array(routeLegSchema),
+  fallback: z.boolean(),
+});
+
+export function parseRouteResponse(data: unknown): RouteResponse {
+  return routeResponseSchema.parse(data) as RouteResponse;
+}
+
+export function safeParseRouteResponse(data: unknown) {
+  return routeResponseSchema.safeParse(data);
 }

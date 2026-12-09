@@ -197,6 +197,7 @@ export const HOP_STOPS_SOURCE_ID = 'hop-stops-source';
  */
 export const HOP_ROUTE_CASING_LAYER_ID = 'hop-route-casing';
 export const HOP_ROUTE_LINE_LAYER_ID = 'hop-route-line';
+export const HOP_ROUTE_FLOW_LAYER_ID = 'hop-route-flow';
 export const HOP_STOPS_CIRCLE_LAYER_ID = 'hop-stops-circle';
 export const HOP_STOPS_LABEL_LAYER_ID = 'hop-stops-label';
 
@@ -205,7 +206,7 @@ export const HOP_STOPS_LABEL_LAYER_ID = 'hop-stops-label';
  */
 export const HOP_ROUTE_COLOR = '#d7ff58';
 export const HOP_ROUTE_CASING_COLOR = '#0d0f0c';
-export const HOP_ROUTE_LINE_WIDTH = 3.5;
+export const HOP_ROUTE_LINE_WIDTH = 4;
 export const HOP_ROUTE_CASING_WIDTH = 7;
 export const HOP_STOP_CIRCLE_RADIUS = 14;
 export const HOP_STOP_CIRCLE_COLOR = '#d7ff58';

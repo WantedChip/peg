@@ -18,6 +18,7 @@ import {
   safeParseZoneResponse,
   safeParseDryDaysResponse,
   safeParseCorrectionResponse,
+  safeParseRouteResponse,
 } from '../../core/schemas';
 import type {
   MetaResponse,
@@ -26,7 +27,12 @@ import type {
   DryDaysResponse,
   CorrectionSubmission,
   CorrectionResponse,
+  RouteLeg,
+  RouteProfile,
+  RouteResponse,
 } from '../../core/types';
+import { haversineDistanceKm } from '../../core/filter';
+import { CIRCUITY_FACTOR, SPEED_KMH } from '../../core/hop';
 import {
   getMockIndexResponse,
   getMockZoneResponse,
@@ -388,5 +394,123 @@ export async function submitCorrection(
       0,
       'Network Error'
     );
+  }
+}
+
+export interface RouteStopCoord {
+  lat: number;
+  lng: number;
+}
+
+/**
+ * Computes a straight-line Haversine fallback RouteResponse when /api/route is unreachable.
+ */
+export function getFallbackHopRoute(
+  stops: ReadonlyArray<RouteStopCoord>,
+  profile: RouteProfile = 'driving'
+): RouteResponse {
+  const valid = stops.filter(
+    (s) =>
+      typeof s.lat === 'number' &&
+      typeof s.lng === 'number' &&
+      Number.isFinite(s.lat) &&
+      Number.isFinite(s.lng)
+  );
+  if (valid.length < 2) {
+    const pt: [number, number] = valid[0] ? [valid[0].lng, valid[0].lat] : [72.8777, 19.076];
+    return {
+      geometry: { type: 'LineString', coordinates: [pt, pt] },
+      distanceMeters: 0,
+      durationSeconds: 0,
+      legs: [],
+      fallback: true,
+    };
+  }
+
+  const mode = profile === 'driving' ? 'cab' : 'walk';
+  const speedKmh = SPEED_KMH[mode];
+  const legs: RouteLeg[] = [];
+  let distanceMeters = 0;
+  let durationSeconds = 0;
+
+  for (let i = 1; i < valid.length; i++) {
+    const prev = valid[i - 1];
+    const curr = valid[i];
+    const straightKm = haversineDistanceKm(prev.lat, prev.lng, curr.lat, curr.lng);
+    const effectiveKm = straightKm * CIRCUITY_FACTOR;
+    const legDist = Math.round(effectiveKm * 1000);
+    const legDur = Math.round((effectiveKm / speedKmh) * 3600);
+    legs.push({ distanceMeters: legDist, durationSeconds: legDur });
+    distanceMeters += legDist;
+    durationSeconds += legDur;
+  }
+
+  return {
+    geometry: {
+      type: 'LineString',
+      coordinates: valid.map((s) => [s.lng, s.lat]),
+    },
+    distanceMeters,
+    durationSeconds,
+    legs,
+    fallback: true,
+  };
+}
+
+/**
+ * Fetches road-following route geometry and leg metrics from GET /api/route.
+ */
+export async function fetchHopRoute(
+  stops: ReadonlyArray<RouteStopCoord>,
+  profile: RouteProfile = 'driving',
+  options?: FetchOptions
+): Promise<RouteResponse> {
+  const { signal, baseUrl = '', fallbackOnNetworkError = true } = options ?? {};
+  const valid = stops.filter(
+    (s) =>
+      typeof s.lat === 'number' &&
+      typeof s.lng === 'number' &&
+      Number.isFinite(s.lat) &&
+      Number.isFinite(s.lng)
+  );
+  if (valid.length < 2) {
+    return getFallbackHopRoute(valid, profile);
+  }
+
+  const coordsParam = valid.map((s) => `${s.lng},${s.lat}`).join(';');
+  const url = `${baseUrl}/api/route?coords=${encodeURIComponent(coordsParam)}&profile=${encodeURIComponent(profile)}`;
+
+  try {
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal,
+    });
+
+    if (!response.ok) {
+      if (fallbackOnNetworkError) {
+        return getFallbackHopRoute(valid, profile);
+      }
+      throw new ApiError(`HTTP error ${response.status}`, response.status, response.statusText);
+    }
+
+    const json: unknown = await response.json();
+    const parsed = safeParseRouteResponse(json);
+    if (!parsed.success) {
+      if (fallbackOnNetworkError) {
+        return getFallbackHopRoute(valid, profile);
+      }
+      throw new ApiError('Invalid route response schema', response.status, response.statusText);
+    }
+
+    return parsed.data;
+  } catch (err) {
+    if (fallbackOnNetworkError) {
+      return getFallbackHopRoute(valid, profile);
+    }
+    if (err instanceof ApiError) {
+      throw err;
+    }
+    throw new ApiError(err instanceof Error ? err.message : String(err), 0, 'Network Error');
   }
 }

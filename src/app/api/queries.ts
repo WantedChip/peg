@@ -29,8 +29,10 @@ import {
   fetchVenueIndex,
   fetchZoneDetail,
   fetchDryDays,
+  fetchHopRoute,
   submitCorrection,
   type FetchOptions,
+  type RouteStopCoord,
 } from './client';
 import type {
   MetaResponse,
@@ -41,6 +43,8 @@ import type {
   DryDaysResponse,
   CorrectionSubmission,
   CorrectionResponse,
+  RouteProfile,
+  RouteResponse,
   Venue,
   PriceBand,
   VenueHoursBlock,
@@ -58,6 +62,7 @@ export const META_STALE_TIME = 5 * 60 * 1000; // 5 minutes
 export const INDEX_STALE_TIME = 5 * 60 * 1000; // 5 minutes
 export const ZONE_STALE_TIME = 10 * 60 * 1000; // 10 minutes
 export const DRY_DAYS_STALE_TIME = 60 * 60 * 1000; // 1 hour
+export const HOP_ROUTE_STALE_TIME = 10 * 60 * 1000; // 10 minutes
 export { DEFAULT_GC_TIME } from './queryClient';
 
 export const queryKeys = {
@@ -68,6 +73,8 @@ export const queryKeys = {
     version !== undefined ? (['zone', zoneId, version] as const) : (['zone', zoneId] as const),
   dryDays: (version?: number) =>
     version !== undefined ? (['dry-days', version] as const) : (['dry-days'] as const),
+  hopRoute: (coordsKey: string, profile: RouteProfile) =>
+    ['hop-route', profile, coordsKey] as const,
 };
 
 export interface QueryHookOptions<TData, TError = Error>
@@ -172,6 +179,42 @@ export function useDryDays(
           ...fetchOptions,
         }),
       staleTime: DRY_DAYS_STALE_TIME,
+      gcTime: DEFAULT_GC_TIME,
+      ...queryOptions,
+    },
+    client ?? defaultQueryClient
+  );
+}
+
+/**
+ * Hook to fetch road-following OSRM route geometry for a sequence of 2..8 Hop stops.
+ */
+export function useHopRoute(
+  stops: ReadonlyArray<RouteStopCoord> | undefined,
+  profile: RouteProfile = 'driving',
+  options?: QueryHookOptions<RouteResponse>
+): UseQueryResult<RouteResponse, Error> {
+  const { enabled = true, client, fetchOptions, ...queryOptions } = options ?? {};
+  const validStops = (stops ?? []).filter(
+    (s) =>
+      typeof s.lat === 'number' &&
+      typeof s.lng === 'number' &&
+      Number.isFinite(s.lat) &&
+      Number.isFinite(s.lng)
+  );
+  const coordsKey = validStops.map((s) => `${s.lng.toFixed(4)},${s.lat.toFixed(4)}`).join(';');
+  const isEnabled = validStops.length >= 2 && enabled;
+
+  return useQuery(
+    {
+      queryKey: queryKeys.hopRoute(coordsKey || 'empty', profile),
+      queryFn: ({ signal }) =>
+        fetchHopRoute(validStops, profile, {
+          signal,
+          ...fetchOptions,
+        }),
+      enabled: isEnabled,
+      staleTime: HOP_ROUTE_STALE_TIME,
       gcTime: DEFAULT_GC_TIME,
       ...queryOptions,
     },
@@ -319,6 +362,7 @@ export default {
   useVenueIndex,
   useZoneDetail,
   useDryDays,
+  useHopRoute,
   useSubmitCorrection,
   mergeIndexAndZoneVenues,
   queryKeys,
