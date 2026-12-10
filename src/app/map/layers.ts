@@ -144,10 +144,12 @@ export function applyOverlayTheme(map: MapLibreMap, theme: 'dark' | 'light'): vo
   setPaint(
     ZONE_BORDER_CASING_LAYER_ID,
     'line-color',
-    isLight ? 'rgba(17, 20, 15, 0.16)' : ZONE_BORDER_CASING_COLOR
+    isLight ? 'rgba(251, 250, 244, 0.7)' : ZONE_BORDER_CASING_COLOR
   );
   setPaint(ZONE_BORDERS_LAYER_ID, 'line-color', isLight ? '#11140f' : ZONE_BORDER_COLOR);
-  setPaint(ZONE_ACTIVE_BORDER_LAYER_ID, 'line-color', isLight ? '#b93217' : ZONE_BORDER_COLOR);
+  setPaint(ZONE_ACTIVE_FILL_LAYER_ID, 'fill-color', isLight ? '#11140f' : ZONE_FILL_COLOR);
+  setPaint(ZONE_ACTIVE_FILL_LAYER_ID, 'fill-opacity', isLight ? 0.02 : 0.055);
+  setPaint(ZONE_ACTIVE_BORDER_LAYER_ID, 'line-color', isLight ? '#11140f' : ZONE_BORDER_COLOR);
   setPaint(ZONE_LABELS_LAYER_ID, 'text-color', ZONE_LABEL_COLOR);
   setPaint(ZONE_LABELS_LAYER_ID, 'text-halo-color', isLight ? '#11140f' : '#0d0f0c');
   setPaint(COMING_SOON_LAYER_ID, 'text-color', isLight ? '#595b52' : COMING_SOON_COLOR);
@@ -460,8 +462,9 @@ export function setupCoverageLayers(
         },
         paint: {
           'line-color': ZONE_BORDER_COLOR,
-          'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2, 12, 2.6, 16, 3.6],
-          'line-opacity': 0.95,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.2, 12, 2.9, 16, 3.8],
+          'line-opacity': 0.98,
+          'line-dasharray': [2.4, 1.8],
         },
       },
       labelBeforeId

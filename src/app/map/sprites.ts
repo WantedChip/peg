@@ -52,44 +52,60 @@ function setPixel(
   data[idx + 3] = a;
 }
 
+function setPixelBlended(
+  data: Uint8Array,
+  width: number,
+  x: number,
+  y: number,
+  r: number,
+  g: number,
+  b: number,
+  a: number
+): void {
+  if (a <= 0) return;
+  const idx = (y * width + x) * 4;
+  const srcA = a / 255;
+  const dstA = data[idx + 3] / 255;
+  const outA = srcA + dstA * (1 - srcA);
+  if (outA <= 0) return;
+
+  data[idx] = Math.round((r * srcA + data[idx] * dstA * (1 - srcA)) / outA);
+  data[idx + 1] = Math.round((g * srcA + data[idx + 1] * dstA * (1 - srcA)) / outA);
+  data[idx + 2] = Math.round((b * srcA + data[idx + 2] * dstA * (1 - srcA)) / outA);
+  data[idx + 3] = Math.round(outA * 255);
+}
+
 /**
- * 96x96px (@2x DPR = 48x48 CSS px) silky stylized bathymetric water shimmer tile
- * inspired by clean GTA-style ocean rendering without jagged high-contrast noise.
+ * 18x18px (@2x DPR = 9x9 CSS px) crisp staggered halftone dot matrix for ocean,
+ * creeks, and rivers, using pixel-centered soft dots to prevent perspective Moiré.
  */
-function buildWaterWaves(
-  crestR: number,
-  crestG: number,
-  crestB: number,
-  troughR: number,
-  troughG: number,
-  troughB: number
-): RgbaImageData {
-  const size = 96;
+function buildWaterHalftone(dotR: number, dotG: number, dotB: number, maxAlpha: number): RgbaImageData {
+  const size = 18;
   const data = new Uint8Array(size * size * 4);
-
-  const bands: Array<{ ox: number; oy: number; len: number }> = [
-    { ox: 8, oy: 18, len: 30 },
-    { ox: 54, oy: 36, len: 28 },
-    { ox: 18, oy: 62, len: 32 },
-    { ox: 62, oy: 82, len: 24 },
+  const centers: Array<[number, number]> = [
+    [4.5, 4.5],
+    [13.5, 13.5],
   ];
+  const radius = 1.65;
 
-  for (const r of bands) {
-    for (let dx = 0; dx < r.len; dx++) {
-      const t = dx / Math.max(1, r.len - 1);
-      const waveY = Math.sin(t * Math.PI * 2) * 1.4;
-      const taper = Math.sin(t * Math.PI);
-      const px = (r.ox + dx) % size;
-
-      for (let dy = -1; dy <= 2; dy++) {
-        const py = (Math.round(r.oy + waveY) + dy + size) % size;
-        if (dy <= 0) {
-          const alpha = Math.round(72 * taper * (dy === 0 ? 1 : 0.4));
-          setPixel(data, size, px, py, crestR, crestG, crestB, alpha);
-        } else {
-          const alpha = Math.round(48 * taper);
-          setPixel(data, size, px, py, troughR, troughG, troughB, alpha);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      let bestCoverage = 0;
+      for (const [cx, cy] of centers) {
+        let dx = Math.abs(x + 0.5 - cx);
+        let dy = Math.abs(y + 0.5 - cy);
+        if (dx > size / 2) dx = size - dx;
+        if (dy > size / 2) dy = size - dy;
+        const dist = Math.hypot(dx, dy);
+        // Smooth radial falloff avoids high-frequency aliasing under camera tilt
+        const t = Math.max(0, Math.min(1, (radius - dist) / 0.95));
+        const coverage = t * t * (3 - 2 * t);
+        if (coverage > bestCoverage) {
+          bestCoverage = coverage;
         }
+      }
+      if (bestCoverage > 0) {
+        setPixel(data, size, x, y, dotR, dotG, dotB, Math.round(maxAlpha * bestCoverage));
       }
     }
   }
@@ -98,54 +114,94 @@ function buildWaterWaves(
 }
 
 /**
- * 96x96px (@2x DPR = 48x48 CSS px) seamless organic cluster of miniature 3D tree
- * canopies in varied radii so parks, mangroves, and forests scatter naturally.
+ * 120x120px (@2x DPR = 60x60 CSS px) seamless architectural park texture combining
+ * a crisp 24px (12 CSS px) square grid with sparsely scattered, miniature outlined
+ * tree canopies so parks read cleanly at both overview and zoomed 3D scales.
  */
-function buildParkCanopies(
-  shadowR: number,
-  shadowG: number,
-  shadowB: number,
-  rimR: number,
-  rimG: number,
-  rimB: number,
-  midR: number,
-  midG: number,
-  midB: number,
-  topR: number,
-  topG: number,
-  topB: number
-): RgbaImageData {
-  const size = 96;
+function buildParkGridAndTrees(options: {
+  gridR: number;
+  gridG: number;
+  gridB: number;
+  gridAlpha: number;
+  nodeAlpha: number;
+  shadowR: number;
+  shadowG: number;
+  shadowB: number;
+  shadowAlpha: number;
+  rimR: number;
+  rimG: number;
+  rimB: number;
+  midR: number;
+  midG: number;
+  midB: number;
+  topR: number;
+  topG: number;
+  topB: number;
+}): RgbaImageData {
+  const size = 120;
+  const gridStep = 24;
   const data = new Uint8Array(size * size * 4);
 
+  // 1. Crisp fine architectural square grid
+  for (let y = 0; y < size; y++) {
+    const onHoriz = y % gridStep === 0;
+    for (let x = 0; x < size; x++) {
+      const onVert = x % gridStep === 0;
+      if (onHoriz || onVert) {
+        const isIntersection = onHoriz && onVert;
+        setPixel(
+          data,
+          size,
+          x,
+          y,
+          options.gridR,
+          options.gridG,
+          options.gridB,
+          isIntersection ? options.nodeAlpha : options.gridAlpha
+        );
+      }
+    }
+  }
+
+  // 2. Sparsely scattered miniature 3D-shaded tree canopies in natural clusters
   const trees: Array<{ cx: number; cy: number; r: number }> = [
-    { cx: 14, cy: 16, r: 7.4 },
-    { cx: 41, cy: 11, r: 5.0 },
-    { cx: 74, cy: 20, r: 6.6 },
-    { cx: 29, cy: 38, r: 4.5 },
-    { cx: 56, cy: 44, r: 7.8 },
-    { cx: 86, cy: 52, r: 4.4 },
-    { cx: 16, cy: 66, r: 6.0 },
-    { cx: 43, cy: 76, r: 5.6 },
-    { cx: 72, cy: 82, r: 6.8 },
+    { cx: 14, cy: 18, r: 4.1 },
+    { cx: 22, cy: 14, r: 3.1 },
+    { cx: 66, cy: 28, r: 4.4 },
+    { cx: 40, cy: 62, r: 3.6 },
+    { cx: 47, cy: 68, r: 2.9 },
+    { cx: 96, cy: 54, r: 4.2 },
+    { cx: 20, cy: 96, r: 3.4 },
+    { cx: 84, cy: 102, r: 4.0 },
+    { cx: 92, cy: 97, r: 3.0 },
   ];
 
-  // Draw ground shadows first so overlapping tree canopies layer cleanly above shadows
+  // Soft cast ground shadows first
   for (const tree of trees) {
     const rMax = Math.ceil(tree.r + 3);
     for (let dy = -rMax; dy <= rMax; dy++) {
       for (let dx = -rMax; dx <= rMax; dx++) {
         const px = (tree.cx + dx + size) % size;
         const py = (tree.cy + dy + size) % size;
-        const distShadow = Math.hypot(dx - 2.2, dy - 2.2);
-        if (distShadow <= tree.r) {
-          const edgeAlpha = distShadow <= tree.r - 1 ? 140 : 70;
-          setPixel(data, size, px, py, shadowR, shadowG, shadowB, edgeAlpha);
+        const distShadow = Math.hypot(dx - 1.6, dy - 1.6);
+        const cov = Math.max(0, Math.min(1, tree.r - distShadow + 0.4));
+        if (cov > 0) {
+          setPixelBlended(
+            data,
+            size,
+            px,
+            py,
+            options.shadowR,
+            options.shadowG,
+            options.shadowB,
+            Math.round(options.shadowAlpha * cov)
+          );
         }
       }
     }
   }
 
+  // Outlined canopies with subtle top-left directional highlight
   for (const tree of trees) {
     const rMax = Math.ceil(tree.r + 1);
     for (let dy = -rMax; dy <= rMax; dy++) {
@@ -153,17 +209,26 @@ function buildParkCanopies(
         const px = (tree.cx + dx + size) % size;
         const py = (tree.cy + dy + size) % size;
         const distBody = Math.hypot(dx, dy);
+        const edgeCov = Math.max(0, Math.min(1, tree.r - distBody + 0.45));
+        if (edgeCov <= 0) continue;
 
-        if (distBody <= tree.r) {
-          if (distBody >= tree.r - 1.2) {
-            setPixel(data, size, px, py, rimR, rimG, rimB, 230);
-          } else {
-            const lightFactor = Math.max(0, Math.min(1, (-dx - dy) / (tree.r * 1.65) + 0.45));
-            const r = Math.round(midR + (topR - midR) * lightFactor);
-            const g = Math.round(midG + (topG - midG) * lightFactor);
-            const b = Math.round(midB + (topB - midB) * lightFactor);
-            setPixel(data, size, px, py, r, g, b, 240);
-          }
+        if (distBody >= tree.r - 1.05) {
+          setPixelBlended(
+            data,
+            size,
+            px,
+            py,
+            options.rimR,
+            options.rimG,
+            options.rimB,
+            Math.round(220 * edgeCov)
+          );
+        } else {
+          const lightFactor = Math.max(0, Math.min(1, (-dx - dy) / (tree.r * 1.55) + 0.48));
+          const r = Math.round(options.midR + (options.topR - options.midR) * lightFactor);
+          const g = Math.round(options.midG + (options.topG - options.midG) * lightFactor);
+          const b = Math.round(options.midB + (options.topB - options.midB) * lightFactor);
+          setPixelBlended(data, size, px, py, r, g, b, Math.round(238 * edgeCov));
         }
       }
     }
@@ -313,43 +378,55 @@ const PILL_STRETCH_METADATA: Partial<StyleImageMetadata> = {
 export function createSpriteImageData(id: string): RgbaImageData | null {
   switch (id) {
     case WATER_HALFTONE_DARK_ID:
-      // Smooth GTA-style dark coastal bathymetry shimmer over #162733 ocean
-      return buildWaterWaves(0x28, 0x48, 0x5c, 0x0f, 0x1c, 0x26);
+      // Crisp staggered slate-teal halftone dot matrix over #162733 ocean
+      return buildWaterHalftone(0x36, 0x58, 0x6d, 175);
     case WATER_HALFTONE_LIGHT_ID:
-      // Crisp silky GTA Leonida turquoise coastal shimmer over #9ecad0 water
-      return buildWaterWaves(0xc6, 0xe6, 0xe8, 0x72, 0xa5, 0xac);
+      // Crisp staggered seafoam-slate halftone dot matrix over #a4ccd0 water
+      return buildWaterHalftone(0x64, 0x90, 0x96, 175);
     case PARK_GRID_DARK_ID:
-      // Organic scattered dark-mode olive & emerald tree canopies
-      return buildParkCanopies(
-        0x11,
-        0x1b,
-        0x10,
-        0x1c,
-        0x2e,
-        0x1a,
-        0x34,
-        0x54,
-        0x2a,
-        0x68,
-        0x99,
-        0x48
-      );
+      // Crisp dark-mode olive-lime architectural grid + subtle miniature canopies
+      return buildParkGridAndTrees({
+        gridR: 0x4b,
+        gridG: 0x7a,
+        gridB: 0x3e,
+        gridAlpha: 135,
+        nodeAlpha: 195,
+        shadowR: 0x0b,
+        shadowG: 0x12,
+        shadowB: 0x0a,
+        shadowAlpha: 145,
+        rimR: 0x16,
+        rimG: 0x26,
+        rimB: 0x15,
+        midR: 0x2c,
+        midG: 0x4b,
+        midB: 0x25,
+        topR: 0x52,
+        topG: 0x82,
+        topB: 0x40,
+      });
     case PARK_GRID_LIGHT_ID:
-      // Organic scattered lush sage-emerald tree canopies
-      return buildParkCanopies(
-        0x72,
-        0x8d,
-        0x61,
-        0x48,
-        0x63,
-        0x3e,
-        0x95,
-        0xbd,
-        0x7f,
-        0xc2,
-        0xe4,
-        0xa6
-      );
+      // Crisp light-mode sage architectural grid + outlined miniature canopies
+      return buildParkGridAndTrees({
+        gridR: 0x82,
+        gridG: 0xa4,
+        gridB: 0x76,
+        gridAlpha: 132,
+        nodeAlpha: 192,
+        shadowR: 0x52,
+        shadowG: 0x6b,
+        shadowB: 0x46,
+        shadowAlpha: 115,
+        rimR: 0x36,
+        rimG: 0x4c,
+        rimB: 0x31,
+        midR: 0x88,
+        midG: 0xb7,
+        midB: 0x74,
+        topR: 0xbe,
+        topG: 0xe2,
+        topB: 0xa3,
+      });
     case FOG_HATCH_DARK_ID:
       // Subtle muted olive-lime diagonal hatch on dark fog
       return buildFogHatch(0x9b, 0xa0, 0x92, 42);
