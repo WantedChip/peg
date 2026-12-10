@@ -421,7 +421,7 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           dragRotate: true,
           pitchWithRotate: true,
           touchPitch: true,
-          attributionControl: false, // Managed via permanent React attribution overlay
+          attributionControl: false, // Map attributions are documented on /terms, /privacy, and /legal
         });
 
         mapRef.current = instance;
@@ -1109,42 +1109,6 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
               <line x1="19" y1="12" x2="22" y2="12" />
             </svg>
           </button>
-        </div>
-
-        {/* Permanently visible map attribution for OpenStreetMap contributors & MapLibre */}
-        <div
-          className={styles.attribution}
-          data-testid="map-attribution"
-          role="contentinfo"
-          aria-label="Map data attribution"
-        >
-          <span className={styles.attributionSeparator}>&copy;</span>
-          <a
-            href="https://www.openstreetmap.org/copyright"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.attributionLink}
-          >
-            OpenStreetMap contributors
-          </a>
-          <span className={styles.attributionSeparator}>&middot;</span>
-          <a
-            href="https://openfreemap.org"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.attributionLink}
-          >
-            OpenFreeMap
-          </a>
-          <span className={styles.attributionSeparator}>&middot;</span>
-          <a
-            href="https://maplibre.org"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.attributionLink}
-          >
-            MapLibre
-          </a>
         </div>
 
         {children && <div className={styles.overlays}>{children}</div>}

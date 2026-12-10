@@ -8,21 +8,20 @@ test.describe('Explore Flow E2E Suite', () => {
     });
   });
 
-  test('loads map view, vector container, attribution and venue listing', async ({ page }) => {
+  test('loads map view, vector container and venue listing', async ({ page }) => {
     await page.goto('/app');
 
     // 1. Verify primary app container and layout
     const appContainer = page.locator('[data-testid="app-container"]');
     await expect(appContainer).toBeVisible();
 
-    // 2. Verify MapView rendering and attribution
+    // 2. Verify MapView rendering without on-map attribution overlay
     const mapArea = page.locator('[data-testid="app-map-area"]');
     await expect(mapArea).toBeVisible();
 
-    const mapAttribution = page.locator('[data-testid="map-attribution"]');
-    await expect(mapAttribution).toBeVisible();
-    await expect(mapAttribution).toContainText('OpenStreetMap contributors');
-    await expect(mapAttribution).toContainText('MapLibre');
+    const mapCanvas = page.locator('[data-testid="map-canvas"]');
+    await expect(mapCanvas).toBeVisible();
+    await expect(page.locator('[data-testid="map-attribution"]')).toHaveCount(0);
 
     // 3. Verify Venue cards list is loaded with venues
     const cardsList = page.locator('[data-testid="venue-cards-list"]:visible');

@@ -347,19 +347,12 @@ describe('MapView static rendering & DOM structure', () => {
     expect(html).toContain('data-testid="map-canvas"');
   });
 
-  it('renders permanent attribution with OpenStreetMap and MapLibre credits', () => {
+  it('omits on-map OpenStreetMap, OpenFreeMap, and MapLibre attribution text from MapView', () => {
     const html = renderToStaticMarkup(<MapView />);
-    expect(html).toContain('data-testid="map-attribution"');
-    expect(html).toContain('role="contentinfo"');
-    expect(html).toContain('aria-label="Map data attribution"');
-    expect(html).toContain('href="https://openfreemap.org"');
-    expect(html).toContain('OpenFreeMap');
-    expect(html).toContain('href="https://www.openstreetmap.org/copyright"');
-    expect(html).toContain('OpenStreetMap contributors');
-    expect(html).toContain('href="https://maplibre.org"');
-    expect(html).toContain('MapLibre');
-    expect(html).toContain('target="_blank"');
-    expect(html).toContain('rel="noopener noreferrer"');
+    expect(html).not.toContain('data-testid="map-attribution"');
+    expect(html).not.toContain('OpenFreeMap');
+    expect(html).not.toContain('OpenStreetMap contributors');
+    expect(html).not.toContain('MapLibre');
   });
 
   it('renders the "Not covered yet" toast when initialToastMessage is provided', () => {
@@ -403,11 +396,12 @@ describe('MapView.module.css styling specifications', () => {
     expect(css).toContain('z-index: var(--app-z-map, 1);');
   });
 
-  it('styles attribution bar with semantic surface overlay and blur', () => {
+  it('styles mapControls with semantic surface overlay, blur, and bottom-right placement', () => {
+    expect(css).toContain('.mapControls {');
     expect(css).toContain('position: absolute;');
     expect(css).toContain('right: 8px;');
     expect(css).toContain('background-color: var(--app-surface-overlay');
-    expect(css).toContain('backdrop-filter: blur(8px);');
+    expect(css).toContain('backdrop-filter: blur(10px);');
     expect(css).toContain('font-family: var(--mono, monospace);');
   });
 
@@ -720,7 +714,6 @@ describe('AppContainer integration with MapView', () => {
     const html = renderToStaticMarkup(<AppContainer />);
     expect(html).toContain('data-testid="map-view"');
     expect(html).toContain('data-testid="map-canvas"');
-    expect(html).toContain('data-testid="map-attribution"');
   });
 
   it('allows disabling MapView with showMap={false}', () => {

@@ -6,6 +6,8 @@ import { Footer } from './components/Footer/Footer';
 import { VenueDetail } from './app/ui/VenueDetail';
 import Legal from './pages/Legal';
 import Data from './pages/Data';
+import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
 import { AgeGateModal } from './app/ui/AgeGateModal';
 import { MapView } from './app/map/MapView';
 import { MOCK_VENUES } from '../fixtures';
@@ -50,29 +52,39 @@ describe('v0.9.3 Legal, Content & Disclaimer Review (DoD Audit)', () => {
     });
   });
 
-  describe('DoD 2: Map & Data Attribution Permanently Visible', () => {
-    it('permanently renders OpenStreetMap contributors and MapLibre credits on MapView', () => {
+  describe('DoD 2: Map & Data Attribution Moved Off Map to Policy/Legal Pages', () => {
+    it('omits on-map attribution overlay from MapView', () => {
       const html = renderToStaticMarkup(<MapView />);
-      expect(html).toContain('data-testid="map-attribution"');
-      expect(html).toContain('role="contentinfo"');
-      expect(html).toContain('aria-label="Map data attribution"');
-
-      // OpenStreetMap contributors
-      expect(html).toContain('OpenStreetMap contributors');
-      expect(html).toContain('https://www.openstreetmap.org/copyright');
-
-      // MapLibre
-      expect(html).toContain('MapLibre');
-      expect(html).toContain('https://maplibre.org');
+      expect(html).not.toContain('data-testid="map-attribution"');
+      expect(html).not.toContain('OpenStreetMap contributors');
+      expect(html).not.toContain('OpenFreeMap');
+      expect(html).not.toContain('MapLibre');
     });
 
-    it('credits OpenStreetMap contributors and MapLibre on /legal', () => {
+    it('credits OpenStreetMap contributors, OpenFreeMap, and MapLibre on /terms and /privacy', () => {
+      for (const PageComponent of [Terms, Privacy]) {
+        const html = renderToStaticMarkup(
+          <MemoryRouter>
+            <PageComponent />
+          </MemoryRouter>
+        );
+        expect(html).toContain('OpenStreetMap contributors');
+        expect(html).toContain('https://www.openstreetmap.org/copyright');
+        expect(html).toContain('OpenFreeMap');
+        expect(html).toContain('https://openfreemap.org');
+        expect(html).toContain('MapLibre');
+        expect(html).toContain('https://maplibre.org');
+      }
+    });
+
+    it('credits OpenStreetMap contributors, OpenFreeMap, and MapLibre on /legal', () => {
       const html = renderToStaticMarkup(
         <MemoryRouter>
           <Legal />
         </MemoryRouter>
       );
       expect(html).toContain('OpenStreetMap');
+      expect(html).toContain('OpenFreeMap');
       expect(html).toContain('MapLibre GL');
     });
 

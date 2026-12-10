@@ -129,6 +129,44 @@ export const Terms: React.FC = () => {
               return home safely.
             </p>
           </div>
+        </section>
+
+        <section className={styles.section} data-testid="terms-map-attributions">
+          <h2 className={styles.sectionTitle}>7. Map &amp; Data Attributions</h2>
+          <div className={styles.prose}>
+            <p>
+              PEG&rsquo;s interactive Mumbai map relies on open geographic data, vector tile hosting, and
+              open-source rendering software:
+            </p>
+            <ul>
+              <li>
+                <strong>OpenStreetMap contributors:</strong> Map geometry, road networks, parks,
+                waterways, buildings, and area boundaries are &copy;{' '}
+                <a
+                  href="https://www.openstreetmap.org/copyright"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  OpenStreetMap contributors ↗
+                </a>
+                , available under the Open Database License (ODbL).
+              </li>
+              <li>
+                <strong>OpenFreeMap:</strong> Vector map tiles are served via{' '}
+                <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">
+                  OpenFreeMap ↗
+                </a>{' '}
+                using the OpenMapTiles schema.
+              </li>
+              <li>
+                <strong>MapLibre:</strong> Interactive 2D/3D WebGL map rendering is powered by{' '}
+                <a href="https://maplibre.org" target="_blank" rel="noopener noreferrer">
+                  MapLibre GL JS ↗
+                </a>{' '}
+                under the 3-Clause BSD License.
+              </li>
+            </ul>
+          </div>
 
           <div className={styles.actions}>
             <Link to="/app" className={styles.buttonPrimary}>

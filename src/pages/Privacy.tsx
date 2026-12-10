@@ -123,6 +123,43 @@ export const Privacy: React.FC = () => {
           </div>
         </section>
 
+        <section className={styles.section} data-testid="privacy-map-attributions">
+          <h2 className={styles.sectionTitle}>Third-Party Map Tiles &amp; Attributions</h2>
+          <div className={styles.prose}>
+            <p>
+              When displaying the interactive map, your browser fetches public vector map tiles directly
+              without cookies, user identifiers, or tracking pixels:
+            </p>
+            <ul>
+              <li>
+                <strong>OpenFreeMap:</strong> Vector tiles are delivered by{' '}
+                <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">
+                  OpenFreeMap ↗
+                </a>
+                .
+              </li>
+              <li>
+                <strong>OpenStreetMap contributors:</strong> Underlying map data is &copy;{' '}
+                <a
+                  href="https://www.openstreetmap.org/copyright"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  OpenStreetMap contributors ↗
+                </a>{' '}
+                (Open Database License).
+              </li>
+              <li>
+                <strong>MapLibre:</strong> Map tiles and styles are rendered client-side using{' '}
+                <a href="https://maplibre.org" target="_blank" rel="noopener noreferrer">
+                  MapLibre GL JS ↗
+                </a>{' '}
+                (3-Clause BSD License).
+              </li>
+            </ul>
+          </div>
+        </section>
+
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Contact Us</h2>
           <div className={styles.prose}>

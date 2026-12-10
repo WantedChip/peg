@@ -100,10 +100,10 @@ describe('AppShell responsive coordinator specifications & rendering', () => {
 
   it('respects showMap prop and omits MapView when showMap={false}', () => {
     const htmlWithMap = renderToStaticMarkup(<AppShell showMap={true} />);
-    expect(htmlWithMap).toContain('data-testid="map-attribution"');
+    expect(htmlWithMap).toContain('data-testid="map-view"');
 
     const htmlWithoutMap = renderToStaticMarkup(<AppShell showMap={false} />);
-    expect(htmlWithoutMap).not.toContain('data-testid="map-attribution"');
+    expect(htmlWithoutMap).not.toContain('data-testid="map-view"');
   });
 
   it('displays dry day warning banner on active dry day in explore view', () => {
