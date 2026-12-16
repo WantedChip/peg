@@ -421,7 +421,8 @@ export function setupCoverageLayers(
         },
         paint: {
           'line-color': ZONE_BORDER_CASING_COLOR,
-          'line-width': ['interpolate', ['linear'], ['zoom'], 8, 4, 12, 6, 16, 8],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 8, 4.5, 12, 6.5, 16, 8.5],
+          'line-dasharray': [0.15, 2.1],
         },
       },
       labelBeforeId
@@ -442,7 +443,7 @@ export function setupCoverageLayers(
           'line-color': ZONE_BORDER_COLOR,
           'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.8, 12, 2.4, 16, 3.0],
           'line-opacity': 0.94,
-          'line-dasharray': [2.2, 2.0],
+          'line-dasharray': [0.15, 2.1],
         },
       },
       labelBeforeId
@@ -464,7 +465,7 @@ export function setupCoverageLayers(
           'line-color': ZONE_BORDER_COLOR,
           'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.2, 12, 2.9, 16, 3.8],
           'line-opacity': 0.98,
-          'line-dasharray': [2.4, 1.8],
+          'line-dasharray': [0.2, 1.8],
         },
       },
       labelBeforeId

@@ -30,6 +30,7 @@
     "pipeline:build": "node scripts/runner.js vite-node --script pipeline/buildDb.ts --execute",
     "pipeline:integrity": "node scripts/runner.js vite-node --script pipeline/integrity.ts --execute",
     "pipeline:eval": "node scripts/runner.js vite-node --script pipeline/eval.ts --execute",
+    "map:zones": "node scripts/generate-zones.mjs",
     "map:glyphs": "node scripts/generate-map-glyphs.mjs"
   },
   "dependencies": {
