@@ -8,7 +8,7 @@ A free, open-source web application for discovering bars, planning multi-stop cr
 [![Coverage](https://img.shields.io/badge/coverage-16%20MMR%20Zones-blue.svg)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Cloudflare%20Workers%20%26%20D1-orange.svg)]()
-[![Architecture](https://img.shields.io/badge/architecture-100%25%20Free%20Tier%20%7C%20Cookieless-green.svg)]()
+[![Architecture](https://img.shields.io/badge/architecture-Serverless%20%7C%20Cookieless-green.svg)]()
 
 ---
 
@@ -157,7 +157,7 @@ npm run pipeline:eval
 npm run db:export:d1
 ```
 
-*Note: For Windows environments with NTFS junction traversal limits, use the runner commands (`npm run test:runner`, `npm run build:runner`, `npm run preview:runner`).*
+*Note: For Windows environments with NTFS junction traversal limits, append `:runner` to npm scripts (e.g., `npm run test:runner`, `npm run build:runner`, `npm run db:seed:local:runner`).*
 
 ---
 
