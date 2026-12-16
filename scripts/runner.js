@@ -25,15 +25,30 @@ function needsVirtualDrive() {
 
 function getOrMountDrive() {
   const drive = 'P:';
+  const projectDir = process.cwd();
+  const parentDir = path.dirname(projectDir);
+  const projectName = path.basename(projectDir);
+  const canUseParent = parentDir && parentDir !== projectDir;
+  const mountTarget = canUseParent ? parentDir : projectDir;
+
   try {
     const substOutput = execSync('subst', { encoding: 'utf8' });
-    if (!substOutput.includes(`${drive}\\:`)) {
-      execSync(`subst ${drive} "${process.cwd()}"`);
+    const existingLine = substOutput
+      .split(/\r?\n/)
+      .find((line) => line.startsWith(`${drive}\\:`));
+    if (existingLine) {
+      const existingTarget = existingLine.split('=>')[1]?.trim();
+      if (existingTarget && existingTarget.toLowerCase() !== mountTarget.toLowerCase()) {
+        execSync(`subst ${drive} /D`);
+        execSync(`subst ${drive} "${mountTarget}"`);
+      }
+    } else {
+      execSync(`subst ${drive} "${mountTarget}"`);
     }
   } catch (e) {
     console.error('Failed to configure virtual drive for junction resolution:', e);
   }
-  return `${drive}\\`;
+  return canUseParent ? path.join(`${drive}\\`, projectName) : `${drive}\\`;
 }
 
 const args = process.argv.slice(2);
