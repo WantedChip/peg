@@ -136,6 +136,14 @@ describe('Vite & Workbox Configuration in vite.config.ts', () => {
     expect(config).toContain('maxAgeSeconds: 60 * 60 * 24 * 7');
   });
 
+  it('configures StaleWhileRevalidate caching for OpenFreeMap and VersaTiles vector tiles', () => {
+    expect(config).toContain("cacheName: 'peg-vector-tiles'");
+    expect(config).toContain('tiles\\.openfreemap\\.org');
+    expect(config).toContain("cacheName: 'peg-building-tiles'");
+    expect(config).toContain('tiles\\.versatiles\\.org');
+    expect(config).toContain('maxAgeSeconds: 60 * 60 * 24 * 14');
+  });
+
   it('configures navigation fallback to /index.html with API exclusion', () => {
     expect(config).toContain("navigateFallback: '/index.html'");
     expect(config).toMatch(/navigateFallbackDenylist:\s*\[\/[\\^]*\/api\/\]/);

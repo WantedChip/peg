@@ -121,6 +121,20 @@ export default defineConfig({
             },
           },
           {
+            urlPattern: /^https:\/\/tiles\.versatiles\.org\/.*/i,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'peg-building-tiles',
+              expiration: {
+                maxEntries: 400,
+                maxAgeSeconds: 60 * 60 * 24 * 14, // 14 days
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+          {
             urlPattern: /\/fonts\/glyphs\/.*\.pbf$/i,
             handler: 'CacheFirst',
             options: {
