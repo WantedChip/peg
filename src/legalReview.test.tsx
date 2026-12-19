@@ -58,10 +58,11 @@ describe('v0.9.3 Legal, Content & Disclaimer Review (DoD Audit)', () => {
       expect(html).not.toContain('data-testid="map-attribution"');
       expect(html).not.toContain('OpenStreetMap contributors');
       expect(html).not.toContain('OpenFreeMap');
+      expect(html).not.toContain('VersaTiles');
       expect(html).not.toContain('MapLibre');
     });
 
-    it('credits OpenStreetMap contributors, OpenFreeMap, and MapLibre on /terms and /privacy', () => {
+    it('credits OpenStreetMap contributors, OpenFreeMap, VersaTiles, and MapLibre on /terms and /privacy', () => {
       for (const PageComponent of [Terms, Privacy]) {
         const html = renderToStaticMarkup(
           <MemoryRouter>
@@ -72,12 +73,14 @@ describe('v0.9.3 Legal, Content & Disclaimer Review (DoD Audit)', () => {
         expect(html).toContain('https://www.openstreetmap.org/copyright');
         expect(html).toContain('OpenFreeMap');
         expect(html).toContain('https://openfreemap.org');
+        expect(html).toContain('VersaTiles');
+        expect(html).toContain('https://versatiles.org');
         expect(html).toContain('MapLibre');
         expect(html).toContain('https://maplibre.org');
       }
     });
 
-    it('credits OpenStreetMap contributors, OpenFreeMap, and MapLibre on /legal', () => {
+    it('credits OpenStreetMap contributors, OpenFreeMap, VersaTiles, and MapLibre on /legal', () => {
       const html = renderToStaticMarkup(
         <MemoryRouter>
           <Legal />
@@ -85,6 +88,8 @@ describe('v0.9.3 Legal, Content & Disclaimer Review (DoD Audit)', () => {
       );
       expect(html).toContain('OpenStreetMap');
       expect(html).toContain('OpenFreeMap');
+      expect(html).toContain('VersaTiles');
+      expect(html).toContain('https://versatiles.org');
       expect(html).toContain('MapLibre GL');
     });
 

@@ -154,6 +154,14 @@ export const Legal: React.FC = () => {
                 .
               </li>
               <li>
+                <strong>VersaTiles:</strong> High-zoom unmerged 3D building footprint tiles (zoom
+                14+) are hosted and served by{' '}
+                <a href="https://versatiles.org" target="_blank" rel="noopener noreferrer">
+                  VersaTiles ↗
+                </a>
+                .
+              </li>
+              <li>
                 <strong>MapLibre GL:</strong> Interactive map visual rendering uses MapLibre GL JS, an
                 open-source community fork under the 3-Clause BSD License.
               </li>

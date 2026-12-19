@@ -159,6 +159,14 @@ export const Terms: React.FC = () => {
                 using the OpenMapTiles schema.
               </li>
               <li>
+                <strong>VersaTiles:</strong> High-zoom unmerged 3D building footprint tiles (zoom
+                14+) are served via{' '}
+                <a href="https://versatiles.org" target="_blank" rel="noopener noreferrer">
+                  VersaTiles ↗
+                </a>{' '}
+                using the Shortbread schema.
+              </li>
+              <li>
                 <strong>MapLibre:</strong> Interactive 2D/3D WebGL map rendering is powered by{' '}
                 <a href="https://maplibre.org" target="_blank" rel="noopener noreferrer">
                   MapLibre GL JS ↗

@@ -139,6 +139,14 @@ export const Privacy: React.FC = () => {
                 .
               </li>
               <li>
+                <strong>VersaTiles:</strong> High-zoom 3D building footprint tiles (zoom 14+) are
+                delivered by{' '}
+                <a href="https://versatiles.org" target="_blank" rel="noopener noreferrer">
+                  VersaTiles ↗
+                </a>
+                .
+              </li>
+              <li>
                 <strong>OpenStreetMap contributors:</strong> Underlying map data is &copy;{' '}
                 <a
                   href="https://www.openstreetmap.org/copyright"
