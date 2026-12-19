@@ -143,19 +143,20 @@ describe('MapView constants & configuration specifications', () => {
     expect(dark.light).toEqual({
       anchor: 'viewport',
       color: '#f3f8ee',
-      intensity: 0.78,
-      position: [1.3, 210, 26],
+      intensity: 0.72,
+      position: [1.35, 222, 44],
     });
     expect(light.light).toEqual({
       anchor: 'viewport',
       color: '#ffffff',
-      intensity: 0.52,
-      position: [1.3, 210, 26],
+      intensity: 0.56,
+      position: [1.35, 222, 44],
     });
 
     const darkBg = dark.layers.find((l) => l.id === 'peg-background');
     const darkWater = dark.layers.find((l) => l.id === 'peg-water-fill');
     const darkBuilding = dark.layers.find((l) => l.id === 'peg-building-3d');
+    const darkBuildingDetailed = dark.layers.find((l) => l.id === 'peg-building-3d-detailed');
     const darkTallAccent = dark.layers.find((l) => l.id === 'peg-building-tall-accent');
     const placeSuburb = dark.layers.find((l) => l.id === 'peg-place-neighborhood');
 
@@ -167,6 +168,16 @@ describe('MapView constants & configuration specifications', () => {
     );
     expect(darkBuilding?.type).toBe('fill-extrusion');
     expect(darkBuilding?.minzoom).toBe(12.8);
+    expect(darkBuilding?.maxzoom).toBe(14);
+    expect(darkBuildingDetailed?.type).toBe('fill-extrusion');
+    expect(darkBuildingDetailed?.minzoom).toBe(14);
+    expect(dark.sources['versatiles-buildings']).toEqual(
+      expect.objectContaining({
+        type: 'vector',
+        minzoom: 14,
+        maxzoom: 14,
+      })
+    );
     expect(darkTallAccent?.type).toBe('fill-extrusion');
     expect(placeSuburb && 'filter' in placeSuburb ? placeSuburb.filter : undefined).toEqual([
       'in',

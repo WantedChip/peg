@@ -1,7 +1,9 @@
-import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import type { ExpressionSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
 import {
   VECTOR_TILE_SOURCE_ID,
   OPENFREEMAP_TILEJSON_URL,
+  VERSATILES_BUILDINGS_SOURCE_ID,
+  VERSATILES_BUILDINGS_TILE_URL,
   MAP_FONT_MONO,
   MAP_FONT_DISPLAY,
   getMapGlyphsUrl,
@@ -51,6 +53,9 @@ interface ThemePalette {
   buildingLow: string;
   buildingMid: string;
   buildingTall: string;
+  buildingShades: [string, string, string, string, string];
+  buildingMidShades: [string, string, string];
+  buildingTallShades: [string, string];
   buildingOutline: string;
   buildingOutlineOpacity: number;
   buildingTallAccent: string;
@@ -92,14 +97,17 @@ const DARK_PALETTE: ThemePalette = {
   highwayCenterline: '#8da86c',
   highwayCenterlineOpacity: 0.72,
   rail: '#4a5743',
-  buildingShadow: 'rgba(5, 7, 5, 0.45)',
-  buildingLow: '#2b3427',
-  buildingMid: '#3b4735',
-  buildingTall: '#4d5d46',
-  buildingOutline: '#070907',
+  buildingShadow: 'rgba(4, 6, 4, 0.56)',
+  buildingLow: '#313c2d',
+  buildingMid: '#41503b',
+  buildingTall: '#566b52',
+  buildingShades: ['#232b20', '#303c2c', '#3e4c38', '#334747', '#4a5a41'],
+  buildingMidShades: ['#3c4c38', '#384b49', '#495b42'],
+  buildingTallShades: ['#4c5f48', '#566b52'],
+  buildingOutline: '#060806',
   buildingOutlineOpacity: 0.95,
   buildingTallAccent: '#c4ef4f',
-  buildingTallAccentOpacity: 0.44,
+  buildingTallAccentOpacity: 0.26,
   roadLabel: '#bfc5b6',
   placeLabel: '#fbfaf4',
   labelHalo: '#11140f',
@@ -137,22 +145,79 @@ const LIGHT_PALETTE: ThemePalette = {
   highwayCenterline: '#c94d32',
   highwayCenterlineOpacity: 0.95,
   rail: '#6d6a5f',
-  buildingShadow: 'rgba(25, 24, 20, 0.16)',
-  buildingLow: '#f5efe1',
-  buildingMid: '#e8e0cc',
-  buildingTall: '#d3dfe3',
-  buildingOutline: 'rgba(24, 24, 18, 0.82)',
+  buildingShadow: 'rgba(20, 26, 30, 0.20)',
+  buildingLow: '#dfd9c9',
+  buildingMid: '#b5c1c4',
+  buildingTall: '#8da3b3',
+  buildingShades: ['#ede7da', '#dbd5c5', '#c9c6b9', '#b8c4c7', '#a7b7bf'],
+  buildingMidShades: ['#a4b6c0', '#b4c2c8', '#95a9b6'],
+  buildingTallShades: ['#8fa5b5', '#7c94a5'],
+  buildingOutline: 'rgba(24, 28, 30, 0.68)',
   buildingOutlineOpacity: 1,
-  buildingTallAccent: '#f2f7f8',
-  buildingTallAccentOpacity: 0.78,
+  buildingTallAccent: '#eef5f7',
+  buildingTallAccentOpacity: 0.65,
   roadLabel: '#45483f',
   placeLabel: '#11140f',
   labelHalo: '#fbfaf4',
 };
 
 /**
+ * Builds a deterministic bucket index (`0..buckets-1`) from a VersaTiles OSM building
+ * feature ID (stripping the trailing type digit and mixing prime factors so adjacent
+ * sequential OSM ways never stripe into identical shades).
+ */
+function buildingShadeBucket(buckets: number): ExpressionSpecification {
+  return [
+    '%',
+    [
+      'floor',
+      [
+        '*',
+        ['%', ['floor', ['/', ['coalesce', ['to-number', ['id']], 0], 10]], 997],
+        37,
+      ],
+    ],
+    buckets,
+  ];
+}
+
+/**
+ * Scales building height in meters with 1:1 visual fidelity across low/mid-rises
+ * (0–50m) while smoothly compressing extreme OSM outliers (e.g. 450m typos).
+ */
+function scaledBuildingHeight(
+  sourceProp: 'render_height' | 'height',
+  fallback: number
+): ExpressionSpecification {
+  const rawHeight: ExpressionSpecification =
+    sourceProp === 'render_height'
+      ? ['coalesce', ['get', 'render_height'], ['get', 'height'], fallback]
+      : ['coalesce', ['get', 'height'], fallback];
+  return [
+    'interpolate',
+    ['linear'],
+    rawHeight,
+    0,
+    7,
+    5,
+    7.25,
+    20,
+    29,
+    50,
+    72.5,
+    100,
+    130,
+    250,
+    175,
+    500,
+    190,
+  ];
+}
+
+/**
  * Builds the Hybrid "Nightlife Radar x Arcade 3D" MapLibre GL StyleSpecification
- * backed by OpenFreeMap OpenMapTiles vector tiles and self-hosted SDF glyphs.
+ * backed by OpenFreeMap OpenMapTiles vector tiles, VersaTiles unmerged 3D buildings,
+ * and self-hosted SDF glyphs.
  *
  * Dark and light variants share identical source IDs and layer IDs so theme
  * toggles diff seamlessly on the GPU with zero tile reloads or canvas flashes.
@@ -607,17 +672,31 @@ export function createPegMapStyle(
       source: VECTOR_TILE_SOURCE_ID,
       'source-layer': 'building',
       minzoom: 12.8,
+      maxzoom: 14,
+      filter: ['!=', ['get', 'hide_3d'], true],
       paint: {
         'fill-extrusion-color': [
-          'interpolate',
-          ['linear'],
-          ['coalesce', ['get', 'render_height'], ['get', 'height'], 6],
-          0,
-          p.buildingLow,
-          18,
-          p.buildingMid,
-          45,
-          p.buildingTall,
+          'step',
+          ['coalesce', ['get', 'render_height'], ['get', 'height'], 5],
+          p.buildingShades[0],
+          4,
+          p.buildingShades[1],
+          5,
+          p.buildingShades[2],
+          8,
+          p.buildingShades[3],
+          11,
+          p.buildingShades[4],
+          15,
+          p.buildingMidShades[0],
+          19,
+          p.buildingMidShades[1],
+          26,
+          p.buildingMidShades[2],
+          35,
+          p.buildingTallShades[0],
+          50,
+          p.buildingTallShades[1],
         ],
         'fill-extrusion-height': [
           'interpolate',
@@ -626,9 +705,57 @@ export function createPegMapStyle(
           12.8,
           0,
           14.0,
-          ['max', 7, ['*', ['coalesce', ['get', 'render_height'], ['get', 'height'], 6], 1.45]],
+          scaledBuildingHeight('render_height', 5),
         ],
         'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+        'fill-extrusion-vertical-gradient': true,
+        'fill-extrusion-opacity': 1,
+      },
+    },
+    {
+      id: 'peg-building-3d-detailed',
+      type: 'fill-extrusion',
+      source: VERSATILES_BUILDINGS_SOURCE_ID,
+      'source-layer': 'buildings',
+      minzoom: 14,
+      filter: ['!=', ['get', 'hide_3d'], true],
+      paint: {
+        'fill-extrusion-color': [
+          'case',
+          ['>=', ['coalesce', ['get', 'height'], 5], 40],
+          [
+            'match',
+            buildingShadeBucket(2),
+            0,
+            p.buildingTallShades[0],
+            p.buildingTallShades[1],
+          ],
+          ['>=', ['coalesce', ['get', 'height'], 5], 18],
+          [
+            'match',
+            buildingShadeBucket(3),
+            0,
+            p.buildingMidShades[0],
+            1,
+            p.buildingMidShades[1],
+            p.buildingMidShades[2],
+          ],
+          [
+            'match',
+            buildingShadeBucket(5),
+            0,
+            p.buildingShades[0],
+            1,
+            p.buildingShades[1],
+            2,
+            p.buildingShades[2],
+            3,
+            p.buildingShades[3],
+            p.buildingShades[4],
+          ],
+        ],
+        'fill-extrusion-height': scaledBuildingHeight('height', 5),
+        'fill-extrusion-base': ['coalesce', ['get', 'min_height'], 0],
         'fill-extrusion-vertical-gradient': true,
         'fill-extrusion-opacity': 1,
       },
@@ -639,7 +766,7 @@ export function createPegMapStyle(
       source: VECTOR_TILE_SOURCE_ID,
       'source-layer': 'building',
       minzoom: 13.4,
-      filter: ['>=', ['coalesce', ['get', 'render_height'], ['get', 'height'], 0], 22],
+      filter: ['>=', ['coalesce', ['get', 'render_height'], ['get', 'height'], 0], 30],
       paint: {
         'fill-extrusion-color': p.buildingTallAccent,
         'fill-extrusion-base': [
@@ -649,7 +776,7 @@ export function createPegMapStyle(
           12.8,
           0,
           14.0,
-          ['max', 7, ['*', ['coalesce', ['get', 'render_height'], ['get', 'height'], 22], 1.45]],
+          scaledBuildingHeight('render_height', 30),
         ],
         'fill-extrusion-height': [
           'interpolate',
@@ -658,11 +785,7 @@ export function createPegMapStyle(
           12.8,
           0,
           14.0,
-          [
-            '+',
-            ['max', 7, ['*', ['coalesce', ['get', 'render_height'], ['get', 'height'], 22], 1.45]],
-            0.85,
-          ],
+          ['+', scaledBuildingHeight('render_height', 30), 0.85],
         ],
         'fill-extrusion-opacity': p.buildingTallAccentOpacity,
       },
@@ -743,8 +866,8 @@ export function createPegMapStyle(
     light: {
       anchor: 'viewport',
       color: theme === 'dark' ? '#f3f8ee' : '#ffffff',
-      intensity: theme === 'dark' ? 0.78 : 0.52,
-      position: [1.3, 210, 26],
+      intensity: theme === 'dark' ? 0.72 : 0.56,
+      position: [1.35, 222, 44],
     },
     glyphs: getMapGlyphsUrl(origin),
     sources: {
@@ -752,6 +875,13 @@ export function createPegMapStyle(
         type: 'vector',
         url: OPENFREEMAP_TILEJSON_URL,
         attribution: '© OpenStreetMap contributors · OpenFreeMap',
+      },
+      [VERSATILES_BUILDINGS_SOURCE_ID]: {
+        type: 'vector',
+        tiles: [VERSATILES_BUILDINGS_TILE_URL],
+        minzoom: 14,
+        maxzoom: 14,
+        attribution: '© OpenStreetMap contributors · VersaTiles',
       },
     },
     layers,

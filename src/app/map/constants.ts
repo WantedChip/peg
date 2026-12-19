@@ -43,6 +43,8 @@ export const DEFAULT_MAX_BOUNDS = INDIA_BOUNDS;
  */
 export const VECTOR_TILE_SOURCE_ID = 'openmaptiles';
 export const OPENFREEMAP_TILEJSON_URL = 'https://tiles.openfreemap.org/planet';
+export const VERSATILES_BUILDINGS_SOURCE_ID = 'versatiles-buildings';
+export const VERSATILES_BUILDINGS_TILE_URL = 'https://tiles.versatiles.org/tiles/osm/{z}/{x}/{y}';
 export const SELF_HOSTED_GLYPHS_PATH = '/fonts/glyphs/{fontstack}/{range}.pbf';
 export const FALLBACK_GLYPHS_URL = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 
