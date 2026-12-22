@@ -46,6 +46,7 @@ describe('zoneBoundaries automatic non-rectangular Voronoi generator', () => {
       ['bandra', 'bkc'],
       ['bkc', 'kurla'],
       ['kurla', 'vidyavihar'],
+      ['kurla', 'ghatkopar'],
       ['kurla', 'sakinaka'],
       ['ghatkopar', 'vidyavihar'],
       ['ghatkopar', 'sakinaka'],
@@ -71,7 +72,7 @@ describe('zoneBoundaries automatic non-rectangular Voronoi generator', () => {
       ['Gateway of India', 18.922, 72.8347, 'colaba'],
       ['Cuffe Parade Metro', 18.913, 72.8202, 'colaba'],
       ['Four Seasons Worli', 18.9944, 72.8203, 'worli'],
-      ['Atria Mall Worli', 18.9922, 72.8208, 'worli'],
+      ['Atria Mall Worli', 18.99116, 72.81444, 'worli'],
       ['Worli Metro L3', 19.0072, 72.8187, 'worli'],
       ['High Street Phoenix', 18.994, 72.8244, 'lower-parel'],
       ['Kamala Mills', 19.0025, 72.8289, 'lower-parel'],
@@ -87,12 +88,12 @@ describe('zoneBoundaries automatic non-rectangular Voronoi generator', () => {
       ['Pant Nagar', 19.0833, 72.9115, 'ghatkopar'],
       ['Garodia Nagar', 19.0751, 72.9093, 'ghatkopar'],
       ['R City Mall', 19.0908, 72.9077, 'ghatkopar'],
-      ['Chandivali Studio', 19.1015, 72.9053, 'powai'],
-      ['Nahar Amrit Shakti', 19.1098, 72.8995, 'powai'],
+      ['Chandivali Studio', 19.1137, 72.8948, 'powai'],
+      ['Nahar Amrit Shakti', 19.1091, 72.8973, 'powai'],
       ['Aarey JVLR L3', 19.131, 72.8843, 'andheri'],
       ['SEEPZ L3', 19.1258, 72.8734, 'andheri'],
       ['MIDC Andheri L3', 19.1174, 72.8738, 'andheri'],
-      ['Lokhandwala Circle', 19.1394, 72.8256, 'dn-nagar'],
+      ['Lokhandwala Circle', 19.134, 72.8266, 'dn-nagar'],
       ['Four Bungalows', 19.1247, 72.8272, 'dn-nagar'],
       ['Seven Bungalows', 19.1291, 72.817, 'versova'],
       ['Thane Station', 19.1865, 72.9755, 'thane'],
@@ -104,6 +105,99 @@ describe('zoneBoundaries automatic non-rectangular Voronoi generator', () => {
       const match = findZoneAtPoint([lng, lat], generated);
       expect(match.isInside, `${label} should be inside coverage`).toBe(true);
       expect(match.zoneId, `${label} zone mismatch`).toBe(expectedZone);
+    }
+  });
+
+  it('protects fixed nightlife corridors and keeps water/runway/neighbor buffers excluded', () => {
+    const insideChecks: Array<[string, number, number, string]> = [
+      // Bandra Hill Road / Chimbai / Carter Rd S
+      ['Mehboob Studios', 19.0524, 72.825, 'bandra'],
+      ['Hill Rd W', 19.0528, 72.824, 'bandra'],
+      ['Hill Rd / BJ Rd', 19.0532, 72.8235, 'bandra'],
+      ["St. Andrew's Church", 19.055, 72.8244, 'bandra'],
+      ['Hill Rd / Chimbai', 19.0555, 72.824, 'bandra'],
+      ['Hill Rd / Turner Rd', 19.055, 72.8255, 'bandra'],
+      ['Chimbai Village', 19.0582, 72.8225, 'bandra'],
+      ['Carter Rd South', 19.06, 72.822, 'bandra'],
+      ['Bandra Reclamation', 19.0505, 72.829, 'bandra'],
+      // Colaba waterfront
+      ['Sea Palace Hotel', 18.919, 72.8321, 'colaba'],
+      ['Gulf Hotel / Koyla', 18.9183, 72.8309, 'colaba'],
+      ['Radio Club', 18.91741, 72.83157, 'colaba'],
+      ['Apollo Bunder', 18.9186, 72.8333, 'colaba'],
+      // Worli & Lower Parel
+      ['NSCI Dome Worli', 18.9865, 72.8157, 'worli'],
+      ['Lotus Colony', 18.9868, 72.8143, 'worli'],
+      ['Worli Dairy', 18.9987, 72.8126, 'worli'],
+      ['Worli Sea Face S', 19.004, 72.8152, 'worli'],
+      ['Worli Sea Face mid', 19.0125, 72.8148, 'worli'],
+      ['Worli Sea Face N', 19.017, 72.8155, 'worli'],
+      ['Century Bazaar', 19.011, 72.822, 'worli'],
+      ['Century Bhavan', 19.01288, 72.8236, 'worli'],
+      ['The Bombay Canteen', 19.0016, 72.8234, 'lower-parel'],
+      // Ghatkopar / Sakinaka / Kurla / Powai
+      ['Ghatkopar W Station Rd S', 19.082, 72.905, 'ghatkopar'],
+      ['Jagruti Nagar Metro', 19.09258, 72.90187, 'ghatkopar'],
+      ['Asalpha Metro', 19.09635, 72.89488, 'sakinaka'],
+      ['Safed Pul', 19.09858, 72.88123, 'sakinaka'],
+      ['Jarimari', 19.09205, 72.8821, 'sakinaka'],
+      ['L&T Business Park', 19.1281, 72.8943, 'powai'],
+      ['Chandivali Farm Rd', 19.1091, 72.8946, 'powai'],
+      // Versova / DN Nagar / Andheri
+      ['Versova Beach mid', 19.1285, 72.8135, 'versova'],
+      ['Yari Rd N', 19.14034, 72.80646, 'versova'],
+      ['Versova Jetty', 19.1436, 72.8034, 'versova'],
+      ['Versova Social', 19.1278, 72.8239, 'versova'],
+      ['Lokhandwala Complex', 19.1431, 72.8246, 'dn-nagar'],
+      ['Lokhandwala Back Rd W', 19.14231, 72.82097, 'dn-nagar'],
+      ['Oshiwara Metro L2A', 19.146, 72.834, 'dn-nagar'],
+      ['Bulldogs Veera Desai', 19.1301, 72.8375, 'dn-nagar'],
+      ['Road House Bluez', 19.1274, 72.8361, 'dn-nagar'],
+      ['Veera Desai mid', 19.1396, 72.8372, 'dn-nagar'],
+      ['Sahar Rd Metro L3', 19.1021, 72.8648, 'andheri'],
+      ['Times Square / Marol Naka', 19.1083, 72.8841, 'andheri'],
+      ['Marol Naka Metro', 19.1082, 72.8795, 'andheri'],
+      // Bhandup / Mulund / Thane
+      ['Sonapur LBS', 19.161, 72.9357, 'bhandup'],
+      ['Fortis Hospital Mulund', 19.1605, 72.9446, 'mulund'],
+      ['Cypress / Vasant Garden', 19.1807, 72.9393, 'mulund'],
+      ['Gavanpada E', 19.1645, 72.969, 'mulund'],
+      ['Wagle Estate W', 19.1985, 72.948, 'thane'],
+      ['Waghbil', 19.266, 72.9848, 'thane'],
+      ['Anand Nagar GB Rd', 19.2665, 72.971, 'thane'],
+      ['Kasarvadavali Metro', 19.2713, 72.9689, 'thane'],
+    ];
+
+    for (const [label, lat, lng, expectedZone] of insideChecks) {
+      const match = findZoneAtPoint([lng, lat], generated);
+      expect(match.isInside, `${label} should be inside ${expectedZone}`).toBe(true);
+      expect(match.zoneId, `${label} zone mismatch`).toBe(expectedZone);
+    }
+
+    const outsideChecks: Array<[string, number, number]> = [
+      ['Arabian Sea off Bandra 19.055', 19.055, 72.8185],
+      ['Arabian Sea off Bandra 19.058', 19.058, 72.8185],
+      ['Arabian Sea off Bandra 19.061', 19.061, 72.8185],
+      ['Khar Social', 19.068, 72.836],
+      ['Mahim Creek South', 19.0455, 72.837],
+      ['Mumbai Harbour E of Colaba', 18.921, 72.8395],
+      ['Worli NW water spike apex', 19.03183, 72.80476],
+      ['Worli NW Mahim Bay', 19.028, 72.81],
+      ['Haji Ali Dargah', 18.9825, 72.8088],
+      ['Siddhivinayak', 19.01692, 72.83041],
+      ['CSMIA Runway 32 threshold', 19.08172, 72.87543],
+      ['Vikhroli Parksite', 19.1042, 72.9162],
+      ['Malad Creek mid', 19.15, 72.81],
+      ['Bar Stock Exchange Juhu/VP W', 19.1152, 72.8351],
+      ['Kanjurmarg East Station', 19.1352, 72.9357],
+      ['Mulund outer salt pans', 19.168, 72.976],
+      ['Kalwa Station', 19.19606, 72.99757],
+      ['Yeoor Hills buffer', 19.24, 72.938],
+    ];
+
+    for (const [label, lat, lng] of outsideChecks) {
+      const match = findZoneAtPoint([lng, lat], generated);
+      expect(match.isInside, `${label} should be outside all live zones`).toBe(false);
     }
   });
 
