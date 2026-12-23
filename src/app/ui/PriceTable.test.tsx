@@ -178,10 +178,23 @@ describe('PriceTable component specifications & rendering', () => {
     expect(html).not.toContain('data-testid="venue-price-disclaimer"');
   });
 
-  it('displays empty state message when no items are provided', () => {
-    const html = renderToStaticMarkup(<PriceTable items={[]} />);
+  it('displays coming soon empty state without misleading provenance when no items are provided', () => {
+    const html = renderToStaticMarkup(
+      <PriceTable items={[]} sourceCount={2} agreementStatus="2 sources agree" />
+    );
     expect(html).toContain('data-testid="price-table-empty"');
-    expect(html).toContain('No menu items currently available for this venue.');
+    expect(html).toContain('Menu coming soon — verified pricing will be added shortly.');
+    expect(html).not.toContain('No menu items currently available');
+    expect(html).not.toContain('data-testid="price-table-provenance"');
+    expect(html).not.toContain('data-testid="price-table-verification-badge"');
+    expect(html).not.toContain('data-testid="price-table-agreement-status"');
+    expect(html).not.toContain('sources agree');
+    expect(html).not.toContain('Verified by');
+
+    const htmlZero = renderToStaticMarkup(<PriceTable items={[]} sourceCount={0} />);
+    expect(htmlZero).toContain('data-testid="price-table-empty"');
+    expect(htmlZero).not.toContain('data-testid="price-table-provenance"');
+    expect(htmlZero).not.toContain('0 independent source');
   });
 
   it('verifies formatServingSize helper for all edge cases', () => {

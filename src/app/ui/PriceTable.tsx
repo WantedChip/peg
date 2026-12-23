@@ -116,105 +116,107 @@ export const PriceTable: React.FC<PriceTableProps> = ({
         </div>
       )}
 
-      {/* Verification & Provenance Metadata Bar (Step 2: verified badge, last verified date, source count) */}
-      <div className={styles.provenanceBar} data-testid="price-table-provenance">
-        <VerificationBadge
-          status={verificationStatus}
-          verifiedAt={latestVerifiedAt}
-          sourceCount={sourceCount}
-          data-testid="price-table-verification-badge"
-        />
-        <div
-          className={styles.agreementText}
-          data-testid="price-table-agreement-status"
-          title={`Verified by ${sourceCount} independent sources${formattedDate ? ` in ${formattedDate}` : ''}`}
-        >
-          <span>Agreement: {resolvedAgreement}</span>
-          {formattedDate && <span>(Last checked {formattedDate})</span>}
-        </div>
-      </div>
-
       {/* Categorized Menu Groups */}
       {normalizedItems.length === 0 ? (
         <div className={styles.emptyText} data-testid="price-table-empty">
-          No menu items currently available for this venue.
+          Menu coming soon — verified pricing will be added shortly.
         </div>
       ) : (
-        CATEGORY_ORDER.map(({ key, label, match }) => {
-          const categoryItems = normalizedItems.filter((m) => match(m.category));
-          if (categoryItems.length === 0) return null;
-
-          return (
+        <>
+          {/* Verification & Provenance Metadata Bar (Step 2: verified badge, last verified date, source count) */}
+          <div className={styles.provenanceBar} data-testid="price-table-provenance">
+            <VerificationBadge
+              status={verificationStatus}
+              verifiedAt={latestVerifiedAt}
+              sourceCount={sourceCount}
+              data-testid="price-table-verification-badge"
+            />
             <div
-              key={key}
-              className={styles.categoryGroup}
-              data-testid={`category-group-${key}`}
+              className={styles.agreementText}
+              data-testid="price-table-agreement-status"
+              title={`Verified by ${sourceCount} independent source${sourceCount === 1 ? '' : 's'}${formattedDate ? ` in ${formattedDate}` : ''}`}
             >
-              <div className={styles.categoryHeader}>
-                {label} ({categoryItems.length})
-              </div>
-              <div className={styles.tableWrapper}>
-                <table
-                  className={styles.priceTable}
-                  aria-label={`${label} menu prices`}
-                  data-testid={`price-table-${key}`}
-                >
-                  <thead>
-                    <tr>
-                      <th scope="col">Item</th>
-                      <th scope="col">Serving</th>
-                      <th scope="col" style={{ textAlign: 'right' }}>
-                        Price
-                      </th>
-                      <th scope="col" style={{ textAlign: 'right' }}>
-                        Tax
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {categoryItems.map((item) => {
-                      const taxLabel =
-                        item.inclTax === true
-                          ? 'incl. tax'
-                          : item.inclTax === false
-                            ? '+ taxes'
-                            : 'taxes unverified';
-
-                      const formattedServing = formatServingSize(item.serving, item.volumeMl);
-
-                      return (
-                        <tr key={item.id} data-testid={`menu-item-row-${item.id}`}>
-                          <td>
-                            <div className={styles.itemNameCell}>
-                              <span className={styles.itemName}>{item.name}</span>
-                              {item.isSignature && (
-                                <span className={styles.signatureBadge}>Signature</span>
-                              )}
-                              {item.brand && (
-                                <span className={styles.brandText}>{item.brand}</span>
-                              )}
-                            </div>
-                          </td>
-                          <td className={styles.servingCell} data-testid={`item-serving-${item.id}`}>
-                            {formattedServing}
-                          </td>
-                          {/* Exact integer INR value without rounding per Rule G8 and DoD */}
-                          <td
-                            className={styles.priceCell}
-                            data-testid={`item-price-${item.id}`}
-                          >
-                            ₹{item.priceInr}
-                          </td>
-                          <td className={styles.taxCell}>{taxLabel}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              <span>Agreement: {resolvedAgreement}</span>
+              {formattedDate && <span>(Last checked {formattedDate})</span>}
             </div>
-          );
-        })
+          </div>
+
+          {CATEGORY_ORDER.map(({ key, label, match }) => {
+            const categoryItems = normalizedItems.filter((m) => match(m.category));
+            if (categoryItems.length === 0) return null;
+
+            return (
+              <div
+                key={key}
+                className={styles.categoryGroup}
+                data-testid={`category-group-${key}`}
+              >
+                <div className={styles.categoryHeader}>
+                  {label} ({categoryItems.length})
+                </div>
+                <div className={styles.tableWrapper}>
+                  <table
+                    className={styles.priceTable}
+                    aria-label={`${label} menu prices`}
+                    data-testid={`price-table-${key}`}
+                  >
+                    <thead>
+                      <tr>
+                        <th scope="col">Item</th>
+                        <th scope="col">Serving</th>
+                        <th scope="col" style={{ textAlign: 'right' }}>
+                          Price
+                        </th>
+                        <th scope="col" style={{ textAlign: 'right' }}>
+                          Tax
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {categoryItems.map((item) => {
+                        const taxLabel =
+                          item.inclTax === true
+                            ? 'incl. tax'
+                            : item.inclTax === false
+                              ? '+ taxes'
+                              : 'taxes unverified';
+
+                        const formattedServing = formatServingSize(item.serving, item.volumeMl);
+
+                        return (
+                          <tr key={item.id} data-testid={`menu-item-row-${item.id}`}>
+                            <td>
+                              <div className={styles.itemNameCell}>
+                                <span className={styles.itemName}>{item.name}</span>
+                                {item.isSignature && (
+                                  <span className={styles.signatureBadge}>Signature</span>
+                                )}
+                                {item.brand && (
+                                  <span className={styles.brandText}>{item.brand}</span>
+                                )}
+                              </div>
+                            </td>
+                            <td className={styles.servingCell} data-testid={`item-serving-${item.id}`}>
+                              {formattedServing}
+                            </td>
+                            {/* Exact integer INR value without rounding per Rule G8 and DoD */}
+                            <td
+                              className={styles.priceCell}
+                              data-testid={`item-price-${item.id}`}
+                            >
+                              ₹{item.priceInr}
+                            </td>
+                            <td className={styles.taxCell}>{taxLabel}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            );
+          })}
+        </>
       )}
     </div>
   );
