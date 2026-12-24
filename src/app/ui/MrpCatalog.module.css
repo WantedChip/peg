@@ -228,8 +228,7 @@
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.card:hover,
-.cardExpanded {
+.card:hover {
   border-color: var(--app-border-strong, rgba(215, 255, 88, 0.4));
 }
 
@@ -358,35 +357,6 @@
   font-family: var(--sans);
   font-size: 11px;
   color: var(--app-text-muted, #9ba092);
-}
-
-.tastingNotes {
-  padding: 8px 12px 12px;
-  border-top: 1px solid var(--app-border-subtle, rgba(251, 250, 244, 0.08));
-  background: rgba(0, 0, 0, 0.16);
-}
-
-:global([data-theme='light']) .tastingNotes,
-:global(.theme-light) .tastingNotes {
-  background: rgba(17, 20, 15, 0.04);
-}
-
-.notesLabel {
-  display: block;
-  font-family: var(--mono);
-  font-size: 9px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--app-text-muted, #9ba092);
-  margin-bottom: 4px;
-}
-
-.notesText {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--app-text, #e7e4d8);
 }
 
 /* Status & skeletons */

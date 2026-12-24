@@ -1,0 +1,260 @@
+/* Editorial liquor detail modal styled to match PEG Mumbai Liquor Index reference */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(7, 10, 5, 0.84);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  animation: modalFadeIn 0.16s ease-out;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.dialog {
+  position: relative;
+  width: 100%;
+  max-width: 880px;
+  background: #131a0e;
+  border: 2px solid #c9f24b;
+  border-radius: 16px;
+  box-shadow: 10px 10px 0 #050703;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(240px, 0.85fr) minmax(0, 1.15fr);
+  color: #e9ead8;
+  animation: modalPopIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.closeBtn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #0d1109;
+  color: #e9ead8;
+  border: 1.5px solid rgba(143, 163, 130, 0.42);
+  font-family: var(--mono, monospace);
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.closeBtn:hover,
+.closeBtn:focus-visible {
+  border-color: #c9f24b;
+  color: #c9f24b;
+  outline: none;
+}
+
+.leftStage {
+  position: relative;
+  background: #0d1109;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid rgba(143, 163, 130, 0.22);
+  overflow: hidden;
+}
+
+.bottleAura {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 242, 75, 0.14) 0%, rgba(13, 17, 9, 0) 70%);
+  pointer-events: none;
+}
+
+.bottleImg {
+  position: relative;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.65));
+}
+
+.rightPane {
+  padding: 28px 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.brand {
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8fa382;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--display, 'Anton', Impact, sans-serif);
+  font-size: clamp(28px, 3.6vw, 40px);
+  line-height: 0.98;
+  text-transform: uppercase;
+  color: #e9ead8;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  padding-right: 36px;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.pricePill {
+  font-family: var(--mono, monospace);
+  font-size: 14px;
+  font-weight: 800;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #c9f24b;
+  color: #0d1109;
+}
+
+.tagPill {
+  font-family: var(--mono, monospace);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(143, 163, 130, 0.42);
+  color: #e9ead8;
+}
+
+.tastingBox {
+  background: rgba(233, 234, 216, 0.06);
+  border-left: 3px solid #c9f24b;
+  padding: 12px 14px;
+  border-radius: 0 8px 8px 0;
+}
+
+.tastingLabel {
+  display: block;
+  font-family: var(--mono, monospace);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #8fa382;
+  margin-bottom: 4px;
+}
+
+.tastingText {
+  margin: 0;
+  font-family: var(--serif, Georgia, serif);
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.38;
+  color: #e9ead8;
+}
+
+.metaTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.metaTable th,
+.metaTable td {
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(143, 163, 130, 0.22);
+  text-align: left;
+  vertical-align: top;
+}
+
+.metaTable th {
+  width: 34%;
+  color: #8fa382;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+}
+
+.metaTable td {
+  color: #e9ead8;
+  word-break: break-word;
+}
+
+.slugValue {
+  opacity: 0.8;
+}
+
+/* Mobile stacked layout */
+@media (max-width: 680px) {
+  .backdrop {
+    padding: 12px;
+  }
+
+  .dialog {
+    grid-template-columns: 1fr;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+
+  .leftStage {
+    padding: 24px 16px 12px;
+    border-right: none;
+    border-bottom: 1px solid rgba(143, 163, 130, 0.22);
+  }
+
+  .bottleImg {
+    max-width: 180px;
+  }
+
+  .rightPane {
+    padding: 20px 18px 22px;
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .tastingText {
+    font-size: 17px;
+  }
+}

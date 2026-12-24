@@ -7,6 +7,7 @@ import type {
 } from '../../core/types';
 import { fetchLiquors } from '../api/client';
 import { getLiquorCategorySvg } from '../../assets/liquor-categories';
+import { LiquorDetailModal } from './LiquorDetailModal';
 import styles from './MrpCatalog.module.css';
 
 export interface MrpCatalogProps {
@@ -44,16 +45,18 @@ export const MrpCatalog: React.FC<MrpCatalogProps> = ({
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
+  const [selectedLiquor, setSelectedLiquor] = useState<LiquorItem | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
 
-  // Debounce search input so typing feels instant without spamming /api/liquors
+  // Debounce search input (280ms) so typing feels instant without spamming /api/liquors
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedQuery(searchInput.trim());
-    }, 220);
+    }, 280);
     return () => clearTimeout(timer);
   }, [searchInput]);
+
+  const isDebouncing = searchInput.trim() !== debouncedQuery;
 
   // Fetch initial page whenever filters or sort change
   useEffect(() => {
@@ -270,8 +273,8 @@ export const MrpCatalog: React.FC<MrpCatalogProps> = ({
       {/* Results count & reset */}
       <div className={styles.summaryBar} data-testid="mrp-summary">
         <span className={styles.summaryText}>
-          {isLoading
-            ? 'Loading catalog…'
+          {isLoading || isDebouncing
+            ? 'Searching catalog…'
             : `Showing ${items.length.toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')} pours`}
         </span>
         {hasActiveFilters && (
@@ -333,7 +336,6 @@ export const MrpCatalog: React.FC<MrpCatalogProps> = ({
       {!isLoading && items.length > 0 && (
         <div className={styles.list} data-testid="mrp-list">
           {items.map((item) => {
-            const isExpanded = expandedSlug === item.slug;
             const svgUrl = getLiquorCategorySvg(
               item.category_slug,
               item.name,
@@ -343,14 +345,14 @@ export const MrpCatalog: React.FC<MrpCatalogProps> = ({
             return (
               <article
                 key={item.slug}
-                className={`${styles.card} ${isExpanded ? styles.cardExpanded : ''}`}
+                className={styles.card}
                 data-testid="mrp-card"
               >
                 <button
                   type="button"
                   className={styles.cardButton}
-                  onClick={() => setExpandedSlug(isExpanded ? null : item.slug)}
-                  aria-expanded={item.tasting_notes ? isExpanded : undefined}
+                  onClick={() => setSelectedLiquor(item)}
+                  aria-label={`View overview for ${item.brand_name} ${item.name}`}
                 >
                   <div className={styles.bottleStage}>
                     <img
@@ -376,13 +378,6 @@ export const MrpCatalog: React.FC<MrpCatalogProps> = ({
                     </div>
                   </div>
                 </button>
-
-                {isExpanded && item.tasting_notes && (
-                  <div className={styles.tastingNotes}>
-                    <span className={styles.notesLabel}>Tasting notes</span>
-                    <p className={styles.notesText}>{item.tasting_notes}</p>
-                  </div>
-                )}
               </article>
             );
           })}
@@ -405,6 +400,12 @@ export const MrpCatalog: React.FC<MrpCatalogProps> = ({
           </button>
         </div>
       )}
+
+      {/* Editorial bottle overview modal */}
+      <LiquorDetailModal
+        item={selectedLiquor}
+        onClose={() => setSelectedLiquor(null)}
+      />
     </div>
   );
 };
