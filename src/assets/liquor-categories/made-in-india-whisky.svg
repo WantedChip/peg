@@ -1,0 +1,130 @@
+<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MUMBAI Indian Whisky">
+  <defs>
+    <clipPath id="peg_made_in_india_whisky_clip"><path d="M84 30 H116 V64 C116 73 142 79 142 98 V229 C142 237 136 242 127 242 H73 C64 242 58 237 58 229 V98 C58 79 84 73 84 64 Z"/></clipPath>
+    <clipPath id="peg_made_in_india_whisky_fill"><path d="M-40 103 q10 -2.6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V270 H-40 Z"/></clipPath>
+    <radialGradient id="peg_made_in_india_whisky_a1"><stop offset="0" stop-color="#D99136" stop-opacity="0.55"/><stop offset="1" stop-color="#D99136" stop-opacity="0"/></radialGradient>
+    <radialGradient id="peg_made_in_india_whisky_a2"><stop offset="0" stop-color="#FF5FBF" stop-opacity="0.42"/><stop offset="1" stop-color="#FF5FBF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="peg_made_in_india_whisky_liq" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E5A64E"/><stop offset="0.45" stop-color="#BA7224"/><stop offset="1" stop-color="#6B380D"/>
+    </linearGradient>
+    <radialGradient id="peg_made_in_india_whisky_core" cx="0.42" cy="0.62" r="0.6">
+      <stop offset="0" stop-color="#FFF3C4" stop-opacity="0.5"/><stop offset="0.6" stop-color="#E5A64E" stop-opacity="0.08"/><stop offset="1" stop-color="#000" stop-opacity="0.4"/>
+    </radialGradient>
+    <linearGradient id="peg_made_in_india_whisky_cyl">
+      <stop offset="0.2" stop-color="#000" stop-opacity="0.5"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.45" stop-color="#fff" stop-opacity="0"/><stop offset="0.66" stop-color="#000" stop-opacity="0.08"/><stop offset="0.8" stop-color="#000" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="peg_made_in_india_whisky_alu">
+      <stop offset="0.2" stop-color="#000" stop-opacity="0.72"/><stop offset="0.32" stop-color="#fff" stop-opacity="0.7"/><stop offset="0.42" stop-color="#fff" stop-opacity="0"/><stop offset="0.64" stop-color="#000" stop-opacity="0.3"/><stop offset="0.72" stop-color="#fff" stop-opacity="0.4"/><stop offset="0.82" stop-color="#000" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="peg_made_in_india_whisky_sweep"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="peg_made_in_india_whisky_holo" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0" stop-color="#FF8AD8"/><stop offset="0.35" stop-color="#FFE98A"/><stop offset="0.65" stop-color="#7CFFD4"/><stop offset="1" stop-color="#9D8CFF"/>
+    </linearGradient>
+    <linearGradient id="peg_made_in_india_whisky_wrap">
+      <stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="0.16" stop-color="#000" stop-opacity="0"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.46" stop-color="#fff" stop-opacity="0"/><stop offset="0.8" stop-color="#000" stop-opacity="0.08"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/>
+    </linearGradient>
+    <!-- Softbox vertical glass reflection -->
+    <linearGradient id="peg_made_in_india_whisky_softbox" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32" />
+      <stop offset="60%" stop-color="#E9EAD8" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02" />
+    </linearGradient>
+    <!-- Thick refractive glass base -->
+    <linearGradient id="peg_made_in_india_whisky_glassBase" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8FA382" stop-opacity="0.4" />
+      <stop offset="35%" stop-color="#E9EAD8" stop-opacity="0.22" />
+      <stop offset="70%" stop-color="#0D1109" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#8FA382" stop-opacity="0.35" />
+    </linearGradient>
+    <!-- Curved cream paper label shading -->
+    <linearGradient id="peg_made_in_india_whisky_paper" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E1E2CE" />
+      <stop offset="22%" stop-color="#F2F3E4" />
+      <stop offset="72%" stop-color="#E9EAD8" />
+      <stop offset="100%" stop-color="#C8CAB4" />
+    </linearGradient>
+    <!-- Cap / Wood / Foil / Brushed Metal finishes -->
+    <linearGradient id="peg_made_in_india_whisky_cap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3A4732" />
+      <stop offset="30%" stop-color="#4A3624" />
+      <stop offset="85%" stop-color="#0C1009" />
+      <stop offset="100%" stop-color="#2E3828" />
+    </linearGradient>
+    <linearGradient id="peg_made_in_india_whisky_wood" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#70543A" />
+      <stop offset="28%" stop-color="#4A3624" />
+      <stop offset="82%" stop-color="#21170E" />
+      <stop offset="100%" stop-color="#4A3624" />
+    </linearGradient>
+    <linearGradient id="peg_made_in_india_whisky_foil" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E2F2A2" />
+      <stop offset="32%" stop-color="#C9F24B" />
+      <stop offset="78%" stop-color="#2B1F14" />
+      <stop offset="100%" stop-color="#C9F24B" />
+    </linearGradient>
+    <linearGradient id="peg_made_in_india_whisky_metal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C9D4C0" />
+      <stop offset="28%" stop-color="#8FA382" />
+      <stop offset="72%" stop-color="#495741" />
+      <stop offset="100%" stop-color="#A8B89E" />
+    </linearGradient>
+  </defs>
+   <ellipse cx="80" cy="110" rx="80" ry="105" fill="url(#peg_made_in_india_whisky_a1)"/>
+  <ellipse style="animation-delay:-3s" cx="125" cy="165" rx="72" ry="92" fill="url(#peg_made_in_india_whisky_a2)"/>
+  <ellipse cx="100" cy="245" rx="82" ry="13" fill="url(#peg_made_in_india_whisky_a1)"/>
+  <path d="M84 30 H116 V64 C116 73 142 79 142 98 V229 C142 237 136 242 127 242 H73 C64 242 58 237 58 229 V98 C58 79 84 73 84 64 Z" transform="translate(0 486) scale(1 -1)" fill="url(#peg_made_in_india_whisky_liq)" opacity="0.22"/>
+  <ellipse cx="100" cy="243" rx="48" ry="4.5" fill="#000" opacity="0.65"/>
+   <g>
+    <path d="M84 30 H116 V64 C116 73 142 79 142 98 V229 C142 237 136 242 127 242 H73 C64 242 58 237 58 229 V98 C58 79 84 73 84 64 Z" fill="#DDF6FF" fill-opacity="0.09"/>
+    <g clip-path="url(#peg_made_in_india_whisky_clip)">
+      <g clip-path="url(#peg_made_in_india_whisky_fill)">
+     <path d="M62 106 C62 96 74 91 84 88 H116 C126 91 138 96 138 106 V222 C138 227 133 230 126 230 H74 C67 230 62 227 62 222 Z" fill="url(#peg_made_in_india_whisky_liq)"/>
+     <path d="M62 106 C62 96 74 91 84 88 H116 C126 91 138 96 138 106 V222 C138 227 133 230 126 230 H74 C67 230 62 227 62 222 Z" fill="url(#peg_made_in_india_whisky_core)"/>
+   </g>
+   <path d="M-40 103 q10 -2.6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#FFF6D8" stroke-opacity="0.85" stroke-width="1.3"/>
+   
+   <path d="M84 30 H116 V64 C116 73 142 79 142 98 V229 C142 237 136 242 127 242 H73 C64 242 58 237 58 229 V98 C58 79 84 73 84 64 Z" fill="#BFEFFF" fill-opacity="0.06"/>
+   
+    <path d="M62 228 H138 V233 C138 237 133 239 126 239 H74 C67 239 62 237 62 233 Z" fill="url(#peg_made_in_india_whisky_glassBase)" opacity="0.85"/>
+    <line x1="68" y1="232" x2="132" y2="232" stroke="#D99136" stroke-opacity="0.45" stroke-width="1.5" stroke-linecap="round"/>
+  
+      <path d="M84 30 H116 V64 C116 73 142 79 142 98 V229 C142 237 136 242 127 242 H73 C64 242 58 237 58 229 V98 C58 79 84 73 84 64 Z" fill="none" stroke="#000" stroke-width="16" stroke-opacity="0.14"/><path d="M84 30 H116 V64 C116 73 142 79 142 98 V229 C142 237 136 242 127 242 H73 C64 242 58 237 58 229 V98 C58 79 84 73 84 64 Z" fill="none" stroke="#000" stroke-width="8" stroke-opacity="0.22"/><path d="M84 30 H116 V64 C116 73 142 79 142 98 V229 C142 237 136 242 127 242 H73 C64 242 58 237 58 229 V98 C58 79 84 73 84 64 Z" fill="none" stroke="#E9FBFF" stroke-width="3.5" stroke-opacity="0.4"/>
+      <rect x="44" y="12" width="112" height="236" fill="url(#peg_made_in_india_whisky_cyl)"/>
+      <path d="M65 100 C65 88 80 82 88 73 V48 H94 V74 C86 83 73 89 73 102 V222 H65 Z" fill="url(#peg_made_in_india_whisky_softbox)"/>
+      
+    </g>
+    <path d="M84 30 H116 V64 C116 73 142 79 142 98 V229 C142 237 136 242 127 242 H73 C64 242 58 237 58 229 V98 C58 79 84 73 84 64 Z" fill="none" stroke="#fff" stroke-width="0.8" stroke-opacity="0.45"/>
+    <path d="M62 226 V99 C62 84 82 77 88 68 V42" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+    <path d="M138 225 V99 C138 84 118 77 112 68" fill="none" stroke="#FF5FBF" stroke-width="5" stroke-linecap="round" opacity="0.22"/>
+    <path d="M138 225 V99 C138 84 118 77 112 68" fill="none" stroke="#FF5FBF" stroke-width="1.4" stroke-linecap="round" opacity="0.95"/>
+    <rect x="84" y="56" width="32" height="4" rx="1.5" fill="#E9EAD8" fill-opacity="0.16" stroke="#070A05" stroke-width="0.8"/>
+    
+    <rect x="79" y="20" width="42" height="14" rx="3.5" fill="url(#peg_made_in_india_whisky_wood)" stroke="#070A05" stroke-width="1.6"/>
+    <line x1="81" y1="24" x2="119" y2="24" stroke="#E9EAD8" stroke-opacity="0.22" stroke-width="1"/>
+    <rect x="84" y="34" width="32" height="10" fill="#231D15" stroke="#070A05" stroke-width="1.2"/>
+    <rect x="84" y="42" width="32" height="3.5" fill="#C9F24B" opacity="0.9"/>
+  
+    
+<g class="bottle-label">
+  <!-- Soft cast shadow onto glass -->
+  <rect x="61.5" y="120.5" width="80" height="86" rx="2.5" fill="#040603" opacity="0.48"/>
+  <!-- Cream paper stock with subtle cylindrical curvature shading -->
+  <rect x="60" y="118" width="80" height="86" rx="2.5" fill="url(#peg_made_in_india_whisky_paper)" stroke="#0D1109" stroke-width="1.4"/>
+  
+  <rect x="66" y="123" width="68" height="2.4" rx="1" fill="#FF6B47"/>
+  <polygon points="100,187.5 102.5,190 100,192.5 97.5,190" fill="#FF6B47"/>
+  <line x1="67" y1="190" x2="95" y2="190" stroke="#0D1109" stroke-opacity="0.22" stroke-width="0.8"/>
+  <line x1="105" y1="190" x2="133" y2="190" stroke="#0D1109" stroke-opacity="0.22" stroke-width="0.8"/>
+
+  <text x="100" y="137.5" text-anchor="middle" fill="#43503B" font-family="'JetBrains Mono', monospace" font-size="6.2" font-weight="800" letter-spacing="0.9">MUMBAI</text>
+  <text text-anchor="middle" fill="#0D1109" font-family="'Anton', Impact, sans-serif" font-size="13.4" letter-spacing="0.25"><tspan x="100" y="159.3">INDIAN</tspan><tspan x="100" y="173.6">WHISKY</tspan></text>
+  <text x="67.0" y="198.8" text-anchor="start" fill="#0D1109" opacity="0.52" font-family="'JetBrains Mono', monospace" font-size="5.2" font-weight="700" letter-spacing="0.6">NO.59</text>
+  <text x="133.0" y="198.8" text-anchor="end" fill="#0D1109" opacity="0.78" font-family="'JetBrains Mono', monospace" font-size="6.0" font-weight="800" letter-spacing="0.6">750ML</text>
+</g>
+             <rect x="60" y="118" width="80" height="86" rx="2.5" fill="url(#peg_made_in_india_whisky_wrap)"/>
+    <rect x="60" y="201.5" width="80" height="3.5" fill="url(#peg_made_in_india_whisky_holo)"/>
+    
+    
+  </g>
+  <path opacity="0.65" d="M48 52Q48 58 54 58Q48 58 48 64Q48 58 42 58Q48 58 48 52Z" fill="#fff"/><path opacity="0.65" d="M158 94Q158 98 162 98Q158 98 158 102Q158 98 154 98Q158 98 158 94Z" fill="#fff"/><path opacity="0.65" d="M150 31Q150 34 153 34Q150 34 150 37Q150 34 147 34Q150 34 150 31Z" fill="#fff"/>
+</svg>

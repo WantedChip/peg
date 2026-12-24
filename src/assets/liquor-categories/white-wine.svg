@@ -1,0 +1,153 @@
+<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CHILL White Wine">
+  <defs>
+    <clipPath id="peg_white_wine_clip"><path d="M89 20 H111 V66 C111 82 134 94 134 118 V231 C134 238 128 242 121 242 H79 C72 242 66 238 66 231 V118 C66 94 89 82 89 66 Z"/></clipPath>
+    <clipPath id="peg_white_wine_fill"><path d="M-40 80 q10 -2.6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V270 H-40 Z"/></clipPath>
+    <radialGradient id="peg_white_wine_a1"><stop offset="0" stop-color="#DFD898" stop-opacity="0.55"/><stop offset="1" stop-color="#DFD898" stop-opacity="0"/></radialGradient>
+    <radialGradient id="peg_white_wine_a2"><stop offset="0" stop-color="#B57CFF" stop-opacity="0.42"/><stop offset="1" stop-color="#B57CFF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="peg_white_wine_liq" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EBE5AE"/><stop offset="0.45" stop-color="#CCC378"/><stop offset="1" stop-color="#7F783D"/>
+    </linearGradient>
+    <radialGradient id="peg_white_wine_core" cx="0.42" cy="0.62" r="0.6">
+      <stop offset="0" stop-color="#FFF3C4" stop-opacity="0.5"/><stop offset="0.6" stop-color="#EBE5AE" stop-opacity="0.08"/><stop offset="1" stop-color="#000" stop-opacity="0.4"/>
+    </radialGradient>
+    <linearGradient id="peg_white_wine_cyl">
+      <stop offset="0.2" stop-color="#000" stop-opacity="0.5"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.45" stop-color="#fff" stop-opacity="0"/><stop offset="0.66" stop-color="#000" stop-opacity="0.08"/><stop offset="0.8" stop-color="#000" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="peg_white_wine_alu">
+      <stop offset="0.2" stop-color="#000" stop-opacity="0.72"/><stop offset="0.32" stop-color="#fff" stop-opacity="0.7"/><stop offset="0.42" stop-color="#fff" stop-opacity="0"/><stop offset="0.64" stop-color="#000" stop-opacity="0.3"/><stop offset="0.72" stop-color="#fff" stop-opacity="0.4"/><stop offset="0.82" stop-color="#000" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="peg_white_wine_sweep"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="peg_white_wine_holo" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0" stop-color="#FF8AD8"/><stop offset="0.35" stop-color="#FFE98A"/><stop offset="0.65" stop-color="#7CFFD4"/><stop offset="1" stop-color="#9D8CFF"/>
+    </linearGradient>
+    <linearGradient id="peg_white_wine_wrap">
+      <stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="0.16" stop-color="#000" stop-opacity="0"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.46" stop-color="#fff" stop-opacity="0"/><stop offset="0.8" stop-color="#000" stop-opacity="0.08"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/>
+    </linearGradient>
+    <!-- Softbox vertical glass reflection -->
+    <linearGradient id="peg_white_wine_softbox" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32" />
+      <stop offset="60%" stop-color="#E9EAD8" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02" />
+    </linearGradient>
+    <!-- Thick refractive glass base -->
+    <linearGradient id="peg_white_wine_glassBase" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8FA382" stop-opacity="0.4" />
+      <stop offset="35%" stop-color="#E9EAD8" stop-opacity="0.22" />
+      <stop offset="70%" stop-color="#0D1109" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#8FA382" stop-opacity="0.35" />
+    </linearGradient>
+    <!-- Curved cream paper label shading -->
+    <linearGradient id="peg_white_wine_paper" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E1E2CE" />
+      <stop offset="22%" stop-color="#F2F3E4" />
+      <stop offset="72%" stop-color="#E9EAD8" />
+      <stop offset="100%" stop-color="#C8CAB4" />
+    </linearGradient>
+    <!-- Cap / Wood / Foil / Brushed Metal finishes -->
+    <linearGradient id="peg_white_wine_cap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3A4732" />
+      <stop offset="30%" stop-color="#232B1E" />
+      <stop offset="85%" stop-color="#0C1009" />
+      <stop offset="100%" stop-color="#2E3828" />
+    </linearGradient>
+    <linearGradient id="peg_white_wine_wood" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#70543A" />
+      <stop offset="28%" stop-color="#232B1E" />
+      <stop offset="82%" stop-color="#21170E" />
+      <stop offset="100%" stop-color="#4A3624" />
+    </linearGradient>
+    <linearGradient id="peg_white_wine_foil" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E2F2A2" />
+      <stop offset="32%" stop-color="#C9F24B" />
+      <stop offset="78%" stop-color="#6D8526" />
+      <stop offset="100%" stop-color="#C9F24B" />
+    </linearGradient>
+    <linearGradient id="peg_white_wine_metal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C9D4C0" />
+      <stop offset="28%" stop-color="#8FA382" />
+      <stop offset="72%" stop-color="#495741" />
+      <stop offset="100%" stop-color="#A8B89E" />
+    </linearGradient>
+  </defs>
+   <ellipse cx="80" cy="110" rx="80" ry="105" fill="url(#peg_white_wine_a1)"/>
+  <ellipse style="animation-delay:-3s" cx="125" cy="165" rx="72" ry="92" fill="url(#peg_white_wine_a2)"/>
+  <ellipse cx="100" cy="245" rx="76" ry="13" fill="url(#peg_white_wine_a1)"/>
+  <path d="M89 20 H111 V66 C111 82 134 94 134 118 V231 C134 238 128 242 121 242 H79 C72 242 66 238 66 231 V118 C66 94 89 82 89 66 Z" transform="translate(0 486) scale(1 -1)" fill="url(#peg_white_wine_liq)" opacity="0.22"/>
+  <ellipse cx="100" cy="243" rx="42" ry="4.5" fill="#000" opacity="0.65"/>
+   <g>
+    <path d="M89 20 H111 V66 C111 82 134 94 134 118 V231 C134 238 128 242 121 242 H79 C72 242 66 238 66 231 V118 C66 94 89 82 89 66 Z" fill="#DDF6FF" fill-opacity="0.09"/>
+    <g clip-path="url(#peg_white_wine_clip)">
+      <g clip-path="url(#peg_white_wine_fill)">
+     <path d="M69 116 C69 98 86 90 91 80 H109 C114 90 131 98 131 116 V231 C131 236 127 239 121 239 H79 C73 239 69 236 69 231 Z" fill="url(#peg_white_wine_liq)"/>
+     <path d="M69 116 C69 98 86 90 91 80 H109 C114 90 131 98 131 116 V231 C131 236 127 239 121 239 H79 C73 239 69 236 69 231 Z" fill="url(#peg_white_wine_core)"/>
+   </g>
+   <path d="M-40 80 q10 -2.6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#FFF6D8" stroke-opacity="0.85" stroke-width="1.3"/>
+   
+   <path d="M89 20 H111 V66 C111 82 134 94 134 118 V231 C134 238 128 242 121 242 H79 C72 242 66 238 66 231 V118 C66 94 89 82 89 66 Z" fill="#14300F" fill-opacity="0.16"/>
+   <path d="M77 241 C84 227 116 227 123 241 Z" fill="#070A05" opacity="0.52"/><path d="M81 239 C88 230 112 230 119 239" fill="none" stroke="#DFD898" stroke-opacity="0.32" stroke-width="1.3"/>
+      <path d="M89 20 H111 V66 C111 82 134 94 134 118 V231 C134 238 128 242 121 242 H79 C72 242 66 238 66 231 V118 C66 94 89 82 89 66 Z" fill="none" stroke="#000" stroke-width="16" stroke-opacity="0.14"/><path d="M89 20 H111 V66 C111 82 134 94 134 118 V231 C134 238 128 242 121 242 H79 C72 242 66 238 66 231 V118 C66 94 89 82 89 66 Z" fill="none" stroke="#000" stroke-width="8" stroke-opacity="0.22"/><path d="M89 20 H111 V66 C111 82 134 94 134 118 V231 C134 238 128 242 121 242 H79 C72 242 66 238 66 231 V118 C66 94 89 82 89 66 Z" fill="none" stroke="#E9FBFF" stroke-width="3.5" stroke-opacity="0.4"/>
+      <rect x="44" y="12" width="112" height="236" fill="url(#peg_white_wine_cyl)"/>
+      <path d="M73 118 C73 102 86 92 92 78 V58 H97 V79 C91 93 80 103 80 119 V228 H73 Z" fill="url(#peg_white_wine_softbox)"/>
+      
+    </g>
+    <path d="M89 20 H111 V66 C111 82 134 94 134 118 V231 C134 238 128 242 121 242 H79 C72 242 66 238 66 231 V118 C66 94 89 82 89 66 Z" fill="none" stroke="#fff" stroke-width="0.8" stroke-opacity="0.45"/>
+    <path d="M70 229 V118 C70 98 87 88 91 71 V28" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+    <path d="M130 227 V119 C130 101 115 90 109 74" fill="none" stroke="#B57CFF" stroke-width="5" stroke-linecap="round" opacity="0.22"/>
+    <path d="M130 227 V119 C130 101 115 90 109 74" fill="none" stroke="#B57CFF" stroke-width="1.4" stroke-linecap="round" opacity="0.95"/>
+    <ellipse cx="100" cy="70" rx="11.5" ry="2.2" fill="none" stroke="#C9F24B" stroke-opacity="0.5" stroke-width="1.2"/>
+    
+    <rect x="86.5" y="18" width="27" height="38" rx="2.5" fill="url(#peg_white_wine_cap)" stroke="#070A05" stroke-width="1.5"/>
+    <rect x="86.5" y="50" width="27" height="5" fill="#C9F24B" stroke="#070A05" stroke-width="0.8"/>
+    <line x1="87.5" y1="24" x2="112.5" y2="24" stroke="#E9EAD8" stroke-opacity="0.35" stroke-width="1"/>
+    <rect x="93" y="21" width="3" height="27" fill="#FFFFFF" opacity="0.14"/>
+  
+    
+<g class="bottle-label">
+  <!-- Soft cast shadow onto glass -->
+  <rect x="65.5" y="126.5" width="72" height="86" rx="2.5" fill="#040603" opacity="0.48"/>
+  <!-- Cream paper stock with subtle cylindrical curvature shading -->
+  <rect x="64" y="124" width="72" height="86" rx="2.5" fill="url(#peg_white_wine_paper)" stroke="#0D1109" stroke-width="1.4"/>
+  
+  <rect x="67.5" y="127.5" width="65" height="79" rx="1.5" fill="none" stroke="#0D1109" stroke-opacity="0.22" stroke-width="0.75"/>
+  <line x1="71" y1="133" x2="129" y2="133" stroke="#8FA382" stroke-width="1"/>
+  <line x1="71" y1="196" x2="129" y2="196" stroke="#8FA382" stroke-width="0.9"/>
+  <circle cx="71" cy="130.5" r="1" fill="#0D1109" opacity="0.4"/>
+  <circle cx="129" cy="130.5" r="1" fill="#0D1109" opacity="0.4"/>
+
+  <text x="100" y="143.5" text-anchor="middle" fill="#43503B" font-family="'JetBrains Mono', monospace" font-size="6.2" font-weight="800" letter-spacing="0.9">CHILL</text>
+  <text text-anchor="middle" fill="#0D1109" font-family="'Anton', Impact, sans-serif" font-size="13.4" letter-spacing="0.25"><tspan x="100" y="165.3">WHITE</tspan><tspan x="100" y="179.6">WINE</tspan></text>
+  <text x="71.0" y="204.8" text-anchor="start" fill="#0D1109" opacity="0.52" font-family="'JetBrains Mono', monospace" font-size="5.2" font-weight="700" letter-spacing="0.6">NO.89</text>
+  <text x="129.0" y="204.8" text-anchor="end" fill="#0D1109" opacity="0.78" font-family="'JetBrains Mono', monospace" font-size="6.0" font-weight="800" letter-spacing="0.6">750ML</text>
+</g>
+             <rect x="64" y="124" width="72" height="86" rx="2.5" fill="url(#peg_white_wine_wrap)"/>
+    <rect x="64" y="207.5" width="72" height="3.5" fill="url(#peg_white_wine_holo)"/>
+    
+  <g opacity="0.72">
+    <circle cx="74.0" cy="108.0" r="1.8" fill="#E9EAD8" fill-opacity="0.22" stroke="#E9EAD8" stroke-opacity="0.55" stroke-width="0.6"/>
+    <circle cx="73.5" cy="107.5" r="0.6" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+
+  <g opacity="0.72">
+    <circle cx="125.0" cy="112.0" r="1.5" fill="#E9EAD8" fill-opacity="0.22" stroke="#E9EAD8" stroke-opacity="0.55" stroke-width="0.6"/>
+    <circle cx="124.5" cy="111.5" r="0.5" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+
+  <g opacity="0.72">
+    <circle cx="69.0" cy="221.0" r="2" fill="#E9EAD8" fill-opacity="0.22" stroke="#E9EAD8" stroke-opacity="0.55" stroke-width="0.6"/>
+    <circle cx="68.4" cy="220.4" r="0.7" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+
+  <g opacity="0.72">
+    <circle cx="128.0" cy="219.0" r="1.4" fill="#E9EAD8" fill-opacity="0.22" stroke="#E9EAD8" stroke-opacity="0.55" stroke-width="0.6"/>
+    <circle cx="127.6" cy="218.6" r="0.5" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+
+  <g opacity="0.72">
+    <circle cx="84.2" cy="224.0" r="1.5" fill="#E9EAD8" fill-opacity="0.22" stroke="#E9EAD8" stroke-opacity="0.55" stroke-width="0.6"/>
+    <circle cx="83.7" cy="223.6" r="0.5" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+
+    <ellipse style="animation-delay:-3s" cx="73" cy="116" rx="1.5" ry="2.4" fill="#fff" fill-opacity="0.75"/>
+  </g>
+  <path opacity="0.65" d="M51 52Q51 58 57 58Q51 58 51 64Q51 58 45 58Q51 58 51 52Z" fill="#fff"/><path opacity="0.65" d="M158 100Q158 104 162 104Q158 104 158 108Q158 104 154 104Q158 104 158 100Z" fill="#fff"/><path opacity="0.65" d="M150 31Q150 34 153 34Q150 34 150 37Q150 34 147 34Q150 34 150 31Z" fill="#fff"/>
+</svg>

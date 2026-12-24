@@ -1,0 +1,123 @@
+<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SPICED Dark Rum">
+  <defs>
+    <clipPath id="peg_rum_clip"><path d="M86 26 H114 V60 C114 77 140 86 140 112 V230 C140 237 134 242 126 242 H74 C66 242 60 237 60 230 V112 C60 86 86 77 86 60 Z"/></clipPath>
+    <clipPath id="peg_rum_fill"><path d="M-40 96 q10 -2.6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V270 H-40 Z"/></clipPath>
+    <radialGradient id="peg_rum_a1"><stop offset="0" stop-color="#B86429" stop-opacity="0.55"/><stop offset="1" stop-color="#B86429" stop-opacity="0"/></radialGradient>
+    <radialGradient id="peg_rum_a2"><stop offset="0" stop-color="#C9F24B" stop-opacity="0.42"/><stop offset="1" stop-color="#C9F24B" stop-opacity="0"/></radialGradient>
+    <linearGradient id="peg_rum_liq" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C97B3A"/><stop offset="0.45" stop-color="#8F461B"/><stop offset="1" stop-color="#471E0A"/>
+    </linearGradient>
+    <radialGradient id="peg_rum_core" cx="0.42" cy="0.62" r="0.6">
+      <stop offset="0" stop-color="#FFF3C4" stop-opacity="0.5"/><stop offset="0.6" stop-color="#C97B3A" stop-opacity="0.08"/><stop offset="1" stop-color="#000" stop-opacity="0.4"/>
+    </radialGradient>
+    <linearGradient id="peg_rum_cyl">
+      <stop offset="0.2" stop-color="#000" stop-opacity="0.5"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.45" stop-color="#fff" stop-opacity="0"/><stop offset="0.66" stop-color="#000" stop-opacity="0.08"/><stop offset="0.8" stop-color="#000" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="peg_rum_alu">
+      <stop offset="0.2" stop-color="#000" stop-opacity="0.72"/><stop offset="0.32" stop-color="#fff" stop-opacity="0.7"/><stop offset="0.42" stop-color="#fff" stop-opacity="0"/><stop offset="0.64" stop-color="#000" stop-opacity="0.3"/><stop offset="0.72" stop-color="#fff" stop-opacity="0.4"/><stop offset="0.82" stop-color="#000" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="peg_rum_sweep"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="peg_rum_holo" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0" stop-color="#FF8AD8"/><stop offset="0.35" stop-color="#FFE98A"/><stop offset="0.65" stop-color="#7CFFD4"/><stop offset="1" stop-color="#9D8CFF"/>
+    </linearGradient>
+    <linearGradient id="peg_rum_wrap">
+      <stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="0.16" stop-color="#000" stop-opacity="0"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.46" stop-color="#fff" stop-opacity="0"/><stop offset="0.8" stop-color="#000" stop-opacity="0.08"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/>
+    </linearGradient>
+    <!-- Softbox vertical glass reflection -->
+    <linearGradient id="peg_rum_softbox" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32" />
+      <stop offset="60%" stop-color="#E9EAD8" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02" />
+    </linearGradient>
+    <!-- Thick refractive glass base -->
+    <linearGradient id="peg_rum_glassBase" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8FA382" stop-opacity="0.4" />
+      <stop offset="35%" stop-color="#E9EAD8" stop-opacity="0.22" />
+      <stop offset="70%" stop-color="#0D1109" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#8FA382" stop-opacity="0.35" />
+    </linearGradient>
+    <!-- Curved cream paper label shading -->
+    <linearGradient id="peg_rum_paper" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E1E2CE" />
+      <stop offset="22%" stop-color="#F2F3E4" />
+      <stop offset="72%" stop-color="#E9EAD8" />
+      <stop offset="100%" stop-color="#C8CAB4" />
+    </linearGradient>
+    <!-- Cap / Wood / Foil / Brushed Metal finishes -->
+    <linearGradient id="peg_rum_cap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3A4732" />
+      <stop offset="30%" stop-color="#3B2B1E" />
+      <stop offset="85%" stop-color="#0C1009" />
+      <stop offset="100%" stop-color="#2E3828" />
+    </linearGradient>
+    <linearGradient id="peg_rum_wood" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#70543A" />
+      <stop offset="28%" stop-color="#3B2B1E" />
+      <stop offset="82%" stop-color="#21170E" />
+      <stop offset="100%" stop-color="#4A3624" />
+    </linearGradient>
+    <linearGradient id="peg_rum_foil" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E2F2A2" />
+      <stop offset="32%" stop-color="#8FA382" />
+      <stop offset="78%" stop-color="#241911" />
+      <stop offset="100%" stop-color="#C9F24B" />
+    </linearGradient>
+    <linearGradient id="peg_rum_metal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C9D4C0" />
+      <stop offset="28%" stop-color="#8FA382" />
+      <stop offset="72%" stop-color="#495741" />
+      <stop offset="100%" stop-color="#A8B89E" />
+    </linearGradient>
+  </defs>
+   <ellipse cx="80" cy="110" rx="80" ry="105" fill="url(#peg_rum_a1)"/>
+  <ellipse style="animation-delay:-3s" cx="125" cy="165" rx="72" ry="92" fill="url(#peg_rum_a2)"/>
+  <ellipse cx="100" cy="245" rx="80" ry="13" fill="url(#peg_rum_a1)"/>
+  <path d="M86 26 H114 V60 C114 77 140 86 140 112 V230 C140 237 134 242 126 242 H74 C66 242 60 237 60 230 V112 C60 86 86 77 86 60 Z" transform="translate(0 486) scale(1 -1)" fill="url(#peg_rum_liq)" opacity="0.22"/>
+  <ellipse cx="100" cy="243" rx="46" ry="4.5" fill="#000" opacity="0.65"/>
+   <g>
+    <path d="M86 26 H114 V60 C114 77 140 86 140 112 V230 C140 237 134 242 126 242 H74 C66 242 60 237 60 230 V112 C60 86 86 77 86 60 Z" fill="#DDF6FF" fill-opacity="0.09"/>
+    <g clip-path="url(#peg_rum_clip)">
+      <g clip-path="url(#peg_rum_fill)">
+     <path d="M64 114 C64 96 82 87 90 82 H110 C118 87 136 96 136 114 V225 C136 230 131 233 125 233 H75 C69 233 64 230 64 225 Z" fill="url(#peg_rum_liq)"/>
+     <path d="M64 114 C64 96 82 87 90 82 H110 C118 87 136 96 136 114 V225 C136 230 131 233 125 233 H75 C69 233 64 230 64 225 Z" fill="url(#peg_rum_core)"/>
+   </g>
+   <path d="M-40 96 q10 -2.6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#FFF6D8" stroke-opacity="0.85" stroke-width="1.3"/>
+   
+   <path d="M86 26 H114 V60 C114 77 140 86 140 112 V230 C140 237 134 242 126 242 H74 C66 242 60 237 60 230 V112 C60 86 86 77 86 60 Z" fill="#BFEFFF" fill-opacity="0.06"/>
+   <rect x="65" y="231" width="70" height="7" rx="3" fill="url(#peg_rum_glassBase)" opacity="0.78"/>
+      <path d="M86 26 H114 V60 C114 77 140 86 140 112 V230 C140 237 134 242 126 242 H74 C66 242 60 237 60 230 V112 C60 86 86 77 86 60 Z" fill="none" stroke="#000" stroke-width="16" stroke-opacity="0.14"/><path d="M86 26 H114 V60 C114 77 140 86 140 112 V230 C140 237 134 242 126 242 H74 C66 242 60 237 60 230 V112 C60 86 86 77 86 60 Z" fill="none" stroke="#000" stroke-width="8" stroke-opacity="0.22"/><path d="M86 26 H114 V60 C114 77 140 86 140 112 V230 C140 237 134 242 126 242 H74 C66 242 60 237 60 230 V112 C60 86 86 77 86 60 Z" fill="none" stroke="#E9FBFF" stroke-width="3.5" stroke-opacity="0.4"/>
+      <rect x="44" y="12" width="112" height="236" fill="url(#peg_rum_cyl)"/>
+      <path d="M67 114 C67 95 83 86 90 66 V42 H95 V67 C88 87 74 96 74 115 V225 H67 Z" fill="url(#peg_rum_softbox)"/>
+      
+    </g>
+    <path d="M86 26 H114 V60 C114 77 140 86 140 112 V230 C140 237 134 242 126 242 H74 C66 242 60 237 60 230 V112 C60 86 86 77 86 60 Z" fill="none" stroke="#fff" stroke-width="0.8" stroke-opacity="0.45"/>
+    <path d="M64 227 V114 C64 93 84 82 90 64 V38" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+    <path d="M136 226 V114 C136 93 116 82 110 64" fill="none" stroke="#C9F24B" stroke-width="5" stroke-linecap="round" opacity="0.22"/>
+    <path d="M136 226 V114 C136 93 116 82 110 64" fill="none" stroke="#C9F24B" stroke-width="1.4" stroke-linecap="round" opacity="0.95"/>
+    
+    
+    <rect x="81" y="20" width="38" height="15" rx="3.5" fill="url(#peg_rum_wood)" stroke="#070A05" stroke-width="1.6"/>
+    <rect x="85" y="38" width="30" height="6" rx="2" fill="#8FA382" stroke="#070A05" stroke-width="0.9"/>
+  
+    
+<g class="bottle-label">
+  <!-- Soft cast shadow onto glass -->
+  <rect x="63.5" y="124.5" width="76" height="84" rx="2.5" fill="#040603" opacity="0.48"/>
+  <!-- Cream paper stock with subtle cylindrical curvature shading -->
+  <rect x="62" y="122" width="76" height="84" rx="2.5" fill="url(#peg_rum_paper)" stroke="#0D1109" stroke-width="1.4"/>
+  
+  <path d="M67 131 V127 H71 M129 127 H133 V131 M67 197 V201 H71 M129 201 H133 V197" fill="none" stroke="#0D1109" stroke-opacity="0.42" stroke-width="1"/>
+  <line x1="74" y1="192" x2="126" y2="192" stroke="#8FA382" stroke-width="1" stroke-dasharray="2 2"/>
+
+  <text x="100" y="141.5" text-anchor="middle" fill="#43503B" font-family="'JetBrains Mono', monospace" font-size="6.2" font-weight="800" letter-spacing="0.9">SPICED</text>
+  <text text-anchor="middle" fill="#0D1109" font-family="'Anton', Impact, sans-serif" font-size="13.4" letter-spacing="0.25"><tspan x="100" y="169.0">DARK RUM</tspan></text>
+  <text x="69.0" y="200.8" text-anchor="start" fill="#0D1109" opacity="0.52" font-family="'JetBrains Mono', monospace" font-size="5.2" font-weight="700" letter-spacing="0.6">NO.69</text>
+  <text x="131.0" y="200.8" text-anchor="end" fill="#0D1109" opacity="0.78" font-family="'JetBrains Mono', monospace" font-size="6.0" font-weight="800" letter-spacing="0.6">750ML</text>
+</g>
+             <rect x="62" y="122" width="76" height="84" rx="2.5" fill="url(#peg_rum_wrap)"/>
+    <rect x="62" y="203.5" width="76" height="3.5" fill="url(#peg_rum_holo)"/>
+    
+    
+  </g>
+  <path opacity="0.65" d="M47 52Q47 58 53 58Q47 58 47 64Q47 58 41 58Q47 58 47 52Z" fill="#fff"/><path opacity="0.65" d="M158 95Q158 99 162 99Q158 99 158 103Q158 99 154 99Q158 99 158 95Z" fill="#fff"/><path opacity="0.65" d="M150 31Q150 34 153 34Q150 34 150 37Q150 34 147 34Q150 34 150 31Z" fill="#fff"/>
+</svg>

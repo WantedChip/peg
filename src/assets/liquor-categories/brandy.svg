@@ -1,0 +1,126 @@
+<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="COGNAC Brandy">
+  <defs>
+    <clipPath id="peg_brandy_clip"><path d="M87 26 H113 V64 C113 83 146 106 144 152 C143 194 132 230 126 242 H74 C68 230 57 194 56 152 C54 106 87 83 87 64 Z"/></clipPath>
+    <clipPath id="peg_brandy_fill"><path d="M-40 104 q10 -2.6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V270 H-40 Z"/></clipPath>
+    <radialGradient id="peg_brandy_a1"><stop offset="0" stop-color="#C4682D" stop-opacity="0.55"/><stop offset="1" stop-color="#C4682D" stop-opacity="0"/></radialGradient>
+    <radialGradient id="peg_brandy_a2"><stop offset="0" stop-color="#3DE8FF" stop-opacity="0.42"/><stop offset="1" stop-color="#3DE8FF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="peg_brandy_liq" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D47B3B"/><stop offset="0.45" stop-color="#9E481B"/><stop offset="1" stop-color="#4F1F09"/>
+    </linearGradient>
+    <radialGradient id="peg_brandy_core" cx="0.42" cy="0.62" r="0.6">
+      <stop offset="0" stop-color="#FFF3C4" stop-opacity="0.5"/><stop offset="0.6" stop-color="#D47B3B" stop-opacity="0.08"/><stop offset="1" stop-color="#000" stop-opacity="0.4"/>
+    </radialGradient>
+    <linearGradient id="peg_brandy_cyl">
+      <stop offset="0.2" stop-color="#000" stop-opacity="0.5"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.45" stop-color="#fff" stop-opacity="0"/><stop offset="0.66" stop-color="#000" stop-opacity="0.08"/><stop offset="0.8" stop-color="#000" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="peg_brandy_alu">
+      <stop offset="0.2" stop-color="#000" stop-opacity="0.72"/><stop offset="0.32" stop-color="#fff" stop-opacity="0.7"/><stop offset="0.42" stop-color="#fff" stop-opacity="0"/><stop offset="0.64" stop-color="#000" stop-opacity="0.3"/><stop offset="0.72" stop-color="#fff" stop-opacity="0.4"/><stop offset="0.82" stop-color="#000" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="peg_brandy_sweep"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="peg_brandy_holo" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0" stop-color="#FF8AD8"/><stop offset="0.35" stop-color="#FFE98A"/><stop offset="0.65" stop-color="#7CFFD4"/><stop offset="1" stop-color="#9D8CFF"/>
+    </linearGradient>
+    <linearGradient id="peg_brandy_wrap">
+      <stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="0.16" stop-color="#000" stop-opacity="0"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.46" stop-color="#fff" stop-opacity="0"/><stop offset="0.8" stop-color="#000" stop-opacity="0.08"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/>
+    </linearGradient>
+    <!-- Softbox vertical glass reflection -->
+    <linearGradient id="peg_brandy_softbox" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32" />
+      <stop offset="60%" stop-color="#E9EAD8" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02" />
+    </linearGradient>
+    <!-- Thick refractive glass base -->
+    <linearGradient id="peg_brandy_glassBase" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8FA382" stop-opacity="0.4" />
+      <stop offset="35%" stop-color="#E9EAD8" stop-opacity="0.22" />
+      <stop offset="70%" stop-color="#0D1109" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#8FA382" stop-opacity="0.35" />
+    </linearGradient>
+    <!-- Curved cream paper label shading -->
+    <linearGradient id="peg_brandy_paper" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E1E2CE" />
+      <stop offset="22%" stop-color="#F2F3E4" />
+      <stop offset="72%" stop-color="#E9EAD8" />
+      <stop offset="100%" stop-color="#C8CAB4" />
+    </linearGradient>
+    <!-- Cap / Wood / Foil / Brushed Metal finishes -->
+    <linearGradient id="peg_brandy_cap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3A4732" />
+      <stop offset="30%" stop-color="#3B281B" />
+      <stop offset="85%" stop-color="#0C1009" />
+      <stop offset="100%" stop-color="#2E3828" />
+    </linearGradient>
+    <linearGradient id="peg_brandy_wood" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#70543A" />
+      <stop offset="28%" stop-color="#3B281B" />
+      <stop offset="82%" stop-color="#21170E" />
+      <stop offset="100%" stop-color="#4A3624" />
+    </linearGradient>
+    <linearGradient id="peg_brandy_foil" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E2F2A2" />
+      <stop offset="32%" stop-color="#C9F24B" />
+      <stop offset="78%" stop-color="#7C8A4B" />
+      <stop offset="100%" stop-color="#C9F24B" />
+    </linearGradient>
+    <linearGradient id="peg_brandy_metal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C9D4C0" />
+      <stop offset="28%" stop-color="#8FA382" />
+      <stop offset="72%" stop-color="#495741" />
+      <stop offset="100%" stop-color="#A8B89E" />
+    </linearGradient>
+  </defs>
+   <ellipse cx="80" cy="110" rx="80" ry="105" fill="url(#peg_brandy_a1)"/>
+  <ellipse style="animation-delay:-3s" cx="125" cy="165" rx="72" ry="92" fill="url(#peg_brandy_a2)"/>
+  <ellipse cx="100" cy="245" rx="76" ry="13" fill="url(#peg_brandy_a1)"/>
+  <path d="M87 26 H113 V64 C113 83 146 106 144 152 C143 194 132 230 126 242 H74 C68 230 57 194 56 152 C54 106 87 83 87 64 Z" transform="translate(0 486) scale(1 -1)" fill="url(#peg_brandy_liq)" opacity="0.22"/>
+  <ellipse cx="100" cy="243" rx="42" ry="4.5" fill="#000" opacity="0.65"/>
+   <g>
+    <path d="M87 26 H113 V64 C113 83 146 106 144 152 C143 194 132 230 126 242 H74 C68 230 57 194 56 152 C54 106 87 83 87 64 Z" fill="#DDF6FF" fill-opacity="0.09"/>
+    <g clip-path="url(#peg_brandy_clip)">
+      <g clip-path="url(#peg_brandy_fill)">
+     <path d="M61 146 C61 114 84 95 90 86 H110 C116 95 139 114 139 146 C138 188 128 222 123 234 H77 C72 222 62 188 61 146 Z" fill="url(#peg_brandy_liq)"/>
+     <path d="M61 146 C61 114 84 95 90 86 H110 C116 95 139 114 139 146 C138 188 128 222 123 234 H77 C72 222 62 188 61 146 Z" fill="url(#peg_brandy_core)"/>
+   </g>
+   <path d="M-40 104 q10 -2.6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#FFF6D8" stroke-opacity="0.85" stroke-width="1.3"/>
+   
+   <path d="M87 26 H113 V64 C113 83 146 106 144 152 C143 194 132 230 126 242 H74 C68 230 57 194 56 152 C54 106 87 83 87 64 Z" fill="#BFEFFF" fill-opacity="0.06"/>
+   <path d="M77 234 H123 L125 240 H75 Z" fill="url(#peg_brandy_glassBase)" opacity="0.82"/>
+      <path d="M87 26 H113 V64 C113 83 146 106 144 152 C143 194 132 230 126 242 H74 C68 230 57 194 56 152 C54 106 87 83 87 64 Z" fill="none" stroke="#000" stroke-width="16" stroke-opacity="0.14"/><path d="M87 26 H113 V64 C113 83 146 106 144 152 C143 194 132 230 126 242 H74 C68 230 57 194 56 152 C54 106 87 83 87 64 Z" fill="none" stroke="#000" stroke-width="8" stroke-opacity="0.22"/><path d="M87 26 H113 V64 C113 83 146 106 144 152 C143 194 132 230 126 242 H74 C68 230 57 194 56 152 C54 106 87 83 87 64 Z" fill="none" stroke="#E9FBFF" stroke-width="3.5" stroke-opacity="0.4"/>
+      <rect x="44" y="12" width="112" height="236" fill="url(#peg_brandy_cyl)"/>
+      <path d="M66 196 C62 164 62 126 90 84 H96 C70 126 70 164 73 196 Z" fill="url(#peg_brandy_softbox)"/>
+      
+    </g>
+    <path d="M87 26 H113 V64 C113 83 146 106 144 152 C143 194 132 230 126 242 H74 C68 230 57 194 56 152 C54 106 87 83 87 64 Z" fill="none" stroke="#fff" stroke-width="0.8" stroke-opacity="0.45"/>
+    <path d="M67 214 C61 178 59 124 88 82" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+    <path d="M133 214 C139 178 141 124 112 82" fill="none" stroke="#3DE8FF" stroke-width="5" stroke-linecap="round" opacity="0.22"/>
+    <path d="M133 214 C139 178 141 124 112 82" fill="none" stroke="#3DE8FF" stroke-width="1.4" stroke-linecap="round" opacity="0.95"/>
+    
+    
+    <rect x="82" y="18" width="36" height="14" rx="4" fill="url(#peg_brandy_wood)" stroke="#070A05" stroke-width="1.6"/>
+    <rect x="86" y="39" width="28" height="5" fill="#C9F24B"/>
+    <circle cx="100" cy="70" r="6" fill="#0D1109" stroke="#C9F24B" stroke-width="1.2"/>
+    <circle cx="100" cy="70" r="2.2" fill="#C9F24B"/>
+  
+    
+<g class="bottle-label">
+  <!-- Soft cast shadow onto glass -->
+  <rect x="61.5" y="128.5" width="80" height="80" rx="2.5" fill="#040603" opacity="0.48"/>
+  <!-- Cream paper stock with subtle cylindrical curvature shading -->
+  <rect x="60" y="126" width="80" height="80" rx="2.5" fill="url(#peg_brandy_paper)" stroke="#0D1109" stroke-width="1.4"/>
+  
+  <rect x="60.8" y="126.8" width="78.4" height="6" rx="1.5" fill="#C9F24B"/>
+  <line x1="60.8" y1="133" x2="139.2" y2="133" stroke="#0D1109" stroke-width="0.9"/>
+  <line x1="66" y1="192" x2="134" y2="192" stroke="#0D1109" stroke-opacity="0.2" stroke-width="0.8"/>
+
+  <text x="100" y="145.5" text-anchor="middle" fill="#43503B" font-family="'JetBrains Mono', monospace" font-size="6.2" font-weight="800" letter-spacing="0.9">COGNAC</text>
+  <text text-anchor="middle" fill="#0D1109" font-family="'Anton', Impact, sans-serif" font-size="13.4" letter-spacing="0.25"><tspan x="100" y="170.8">BRANDY</tspan></text>
+  <text x="67.0" y="200.8" text-anchor="start" fill="#0D1109" opacity="0.52" font-family="'JetBrains Mono', monospace" font-size="5.2" font-weight="700" letter-spacing="0.6">NO.64</text>
+  <text x="133.0" y="200.8" text-anchor="end" fill="#0D1109" opacity="0.78" font-family="'JetBrains Mono', monospace" font-size="6.0" font-weight="800" letter-spacing="0.6">750ML</text>
+</g>
+             <rect x="60" y="126" width="80" height="80" rx="2.5" fill="url(#peg_brandy_wrap)"/>
+    <rect x="60" y="203.5" width="80" height="3.5" fill="url(#peg_brandy_holo)"/>
+    
+    
+  </g>
+  <path opacity="0.65" d="M51 52Q51 58 57 58Q51 58 51 64Q51 58 45 58Q51 58 51 52Z" fill="#fff"/><path opacity="0.65" d="M158 97Q158 101 162 101Q158 101 158 105Q158 101 154 101Q158 101 158 97Z" fill="#fff"/><path opacity="0.65" d="M150 31Q150 34 153 34Q150 34 150 37Q150 34 147 34Q150 34 150 31Z" fill="#fff"/>
+</svg>

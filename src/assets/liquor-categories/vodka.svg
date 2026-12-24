@@ -1,0 +1,154 @@
+<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PURE Vodka">
+  <defs>
+    <clipPath id="peg_vodka_clip"><path d="M88 18 H112 V70 C112 81 132 88 132 104 V231 C132 238 127 242 119 242 H81 C73 242 68 238 68 231 V104 C68 88 88 81 88 70 Z"/></clipPath>
+    <clipPath id="peg_vodka_fill"><path d="M-40 83 q10 -2.6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V270 H-40 Z"/></clipPath>
+    <radialGradient id="peg_vodka_a1"><stop offset="0" stop-color="#C9D9CE" stop-opacity="0.55"/><stop offset="1" stop-color="#C9D9CE" stop-opacity="0"/></radialGradient>
+    <radialGradient id="peg_vodka_a2"><stop offset="0" stop-color="#FF5FBF" stop-opacity="0.42"/><stop offset="1" stop-color="#FF5FBF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="peg_vodka_liq" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EEF4EC"/><stop offset="0.45" stop-color="#CEDAD0"/><stop offset="1" stop-color="#829487"/>
+    </linearGradient>
+    <radialGradient id="peg_vodka_core" cx="0.42" cy="0.62" r="0.6">
+      <stop offset="0" stop-color="#FFF3C4" stop-opacity="0.5"/><stop offset="0.6" stop-color="#EEF4EC" stop-opacity="0.08"/><stop offset="1" stop-color="#000" stop-opacity="0.4"/>
+    </radialGradient>
+    <linearGradient id="peg_vodka_cyl">
+      <stop offset="0.2" stop-color="#000" stop-opacity="0.5"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.45" stop-color="#fff" stop-opacity="0"/><stop offset="0.66" stop-color="#000" stop-opacity="0.08"/><stop offset="0.8" stop-color="#000" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="peg_vodka_alu">
+      <stop offset="0.2" stop-color="#000" stop-opacity="0.72"/><stop offset="0.32" stop-color="#fff" stop-opacity="0.7"/><stop offset="0.42" stop-color="#fff" stop-opacity="0"/><stop offset="0.64" stop-color="#000" stop-opacity="0.3"/><stop offset="0.72" stop-color="#fff" stop-opacity="0.4"/><stop offset="0.82" stop-color="#000" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="peg_vodka_sweep"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="peg_vodka_holo" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0" stop-color="#FF8AD8"/><stop offset="0.35" stop-color="#FFE98A"/><stop offset="0.65" stop-color="#7CFFD4"/><stop offset="1" stop-color="#9D8CFF"/>
+    </linearGradient>
+    <linearGradient id="peg_vodka_wrap">
+      <stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="0.16" stop-color="#000" stop-opacity="0"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.46" stop-color="#fff" stop-opacity="0"/><stop offset="0.8" stop-color="#000" stop-opacity="0.08"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/>
+    </linearGradient>
+    <!-- Softbox vertical glass reflection -->
+    <linearGradient id="peg_vodka_softbox" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32" />
+      <stop offset="60%" stop-color="#E9EAD8" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02" />
+    </linearGradient>
+    <!-- Thick refractive glass base -->
+    <linearGradient id="peg_vodka_glassBase" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8FA382" stop-opacity="0.4" />
+      <stop offset="35%" stop-color="#E9EAD8" stop-opacity="0.22" />
+      <stop offset="70%" stop-color="#0D1109" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#8FA382" stop-opacity="0.35" />
+    </linearGradient>
+    <!-- Curved cream paper label shading -->
+    <linearGradient id="peg_vodka_paper" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E1E2CE" />
+      <stop offset="22%" stop-color="#F2F3E4" />
+      <stop offset="72%" stop-color="#E9EAD8" />
+      <stop offset="100%" stop-color="#C8CAB4" />
+    </linearGradient>
+    <!-- Cap / Wood / Foil / Brushed Metal finishes -->
+    <linearGradient id="peg_vodka_cap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3A4732" />
+      <stop offset="30%" stop-color="#253021" />
+      <stop offset="85%" stop-color="#0C1009" />
+      <stop offset="100%" stop-color="#2E3828" />
+    </linearGradient>
+    <linearGradient id="peg_vodka_wood" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#70543A" />
+      <stop offset="28%" stop-color="#253021" />
+      <stop offset="82%" stop-color="#21170E" />
+      <stop offset="100%" stop-color="#4A3624" />
+    </linearGradient>
+    <linearGradient id="peg_vodka_foil" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E2F2A2" />
+      <stop offset="32%" stop-color="#8FA382" />
+      <stop offset="78%" stop-color="#161D13" />
+      <stop offset="100%" stop-color="#C9F24B" />
+    </linearGradient>
+    <linearGradient id="peg_vodka_metal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C9D4C0" />
+      <stop offset="28%" stop-color="#8FA382" />
+      <stop offset="72%" stop-color="#495741" />
+      <stop offset="100%" stop-color="#A8B89E" />
+    </linearGradient>
+  </defs>
+   <ellipse cx="80" cy="110" rx="80" ry="105" fill="url(#peg_vodka_a1)"/>
+  <ellipse style="animation-delay:-3s" cx="125" cy="165" rx="72" ry="92" fill="url(#peg_vodka_a2)"/>
+  <ellipse cx="100" cy="245" rx="74" ry="13" fill="url(#peg_vodka_a1)"/>
+  <path d="M88 18 H112 V70 C112 81 132 88 132 104 V231 C132 238 127 242 119 242 H81 C73 242 68 238 68 231 V104 C68 88 88 81 88 70 Z" transform="translate(0 486) scale(1 -1)" fill="url(#peg_vodka_liq)" opacity="0.22"/>
+  <ellipse cx="100" cy="243" rx="40" ry="4.5" fill="#000" opacity="0.65"/>
+   <g>
+    <path d="M88 18 H112 V70 C112 81 132 88 132 104 V231 C132 238 127 242 119 242 H81 C73 242 68 238 68 231 V104 C68 88 88 81 88 70 Z" fill="#DDF6FF" fill-opacity="0.09"/>
+    <g clip-path="url(#peg_vodka_clip)">
+      <g clip-path="url(#peg_vodka_fill)">
+     <path d="M72 103 C72 93 84 87 90 82 H110 C116 87 128 93 128 103 V224 C128 229 124 232 118 232 H82 C76 232 72 229 72 224 Z" fill="url(#peg_vodka_liq)"/>
+     <path d="M72 103 C72 93 84 87 90 82 H110 C116 87 128 93 128 103 V224 C128 229 124 232 118 232 H82 C76 232 72 229 72 224 Z" fill="url(#peg_vodka_core)"/>
+   </g>
+   <path d="M-40 83 q10 -2.6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#FFF6D8" stroke-opacity="0.85" stroke-width="1.3"/>
+   
+   <path d="M88 18 H112 V70 C112 81 132 88 132 104 V231 C132 238 127 242 119 242 H81 C73 242 68 238 68 231 V104 C68 88 88 81 88 70 Z" fill="#BFEFFF" fill-opacity="0.06"/>
+   
+    <rect x="72" y="230" width="56" height="8" rx="3" fill="url(#peg_vodka_glassBase)" opacity="0.8"/>
+    <line x1="78" y1="233" x2="122" y2="233" stroke="#E9EAD8" stroke-opacity="0.45" stroke-width="1.3" stroke-linecap="round"/>
+  
+      <path d="M88 18 H112 V70 C112 81 132 88 132 104 V231 C132 238 127 242 119 242 H81 C73 242 68 238 68 231 V104 C68 88 88 81 88 70 Z" fill="none" stroke="#000" stroke-width="16" stroke-opacity="0.14"/><path d="M88 18 H112 V70 C112 81 132 88 132 104 V231 C132 238 127 242 119 242 H81 C73 242 68 238 68 231 V104 C68 88 88 81 88 70 Z" fill="none" stroke="#000" stroke-width="8" stroke-opacity="0.22"/><path d="M88 18 H112 V70 C112 81 132 88 132 104 V231 C132 238 127 242 119 242 H81 C73 242 68 238 68 231 V104 C68 88 88 81 88 70 Z" fill="none" stroke="#E9FBFF" stroke-width="3.5" stroke-opacity="0.4"/>
+      <rect x="44" y="12" width="112" height="236" fill="url(#peg_vodka_cyl)"/>
+      <path d="M74 105 C74 94 85 87 92 75 V36 H97 V76 C90 88 81 95 81 106 V226 H74 Z" fill="url(#peg_vodka_softbox)"/>
+      
+    </g>
+    <path d="M88 18 H112 V70 C112 81 132 88 132 104 V231 C132 238 127 242 119 242 H81 C73 242 68 238 68 231 V104 C68 88 88 81 88 70 Z" fill="none" stroke="#fff" stroke-width="0.8" stroke-opacity="0.45"/>
+    <path d="M72 229 V105 C72 92 86 84 91 73 V30" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+    <path d="M128 228 V105 C128 92 114 84 109 73" fill="none" stroke="#FF5FBF" stroke-width="5" stroke-linecap="round" opacity="0.22"/>
+    <path d="M128 228 V105 C128 92 114 84 109 73" fill="none" stroke="#FF5FBF" stroke-width="1.4" stroke-linecap="round" opacity="0.95"/>
+    
+    
+    <rect x="86" y="15" width="28" height="24" rx="2.5" fill="url(#peg_vodka_cap)" stroke="#070A05" stroke-width="1.5"/>
+    <rect x="86" y="33" width="28" height="3.5" fill="#8FA382"/>
+    <rect x="92" y="17" width="3.5" height="15" fill="#FFFFFF" opacity="0.18"/>
+  
+    
+<g class="bottle-label">
+  <!-- Soft cast shadow onto glass -->
+  <rect x="67.5" y="117.5" width="68" height="92" rx="2.5" fill="#040603" opacity="0.48"/>
+  <!-- Cream paper stock with subtle cylindrical curvature shading -->
+  <rect x="66" y="115" width="68" height="92" rx="2.5" fill="url(#peg_vodka_paper)" stroke="#0D1109" stroke-width="1.4"/>
+  
+  <rect x="72" y="120" width="56" height="2.4" rx="1" fill="#FF6B47"/>
+  <polygon points="100,190.5 102.5,193 100,195.5 97.5,193" fill="#FF6B47"/>
+  <line x1="73" y1="193" x2="95" y2="193" stroke="#0D1109" stroke-opacity="0.22" stroke-width="0.8"/>
+  <line x1="105" y1="193" x2="127" y2="193" stroke="#0D1109" stroke-opacity="0.22" stroke-width="0.8"/>
+
+  <text x="100" y="134.5" text-anchor="middle" fill="#43503B" font-family="'JetBrains Mono', monospace" font-size="6.2" font-weight="800" letter-spacing="0.9">PURE</text>
+  <text text-anchor="middle" fill="#0D1109" font-family="'Anton', Impact, sans-serif" font-size="11.4" letter-spacing="0.25"><tspan x="100" y="166.5">VODKA</tspan></text>
+  <text x="73.0" y="201.8" text-anchor="start" fill="#0D1109" opacity="0.52" font-family="'JetBrains Mono', monospace" font-size="5.2" font-weight="700" letter-spacing="0.6">NO.34</text>
+  <text x="127.0" y="201.8" text-anchor="end" fill="#0D1109" opacity="0.78" font-family="'JetBrains Mono', monospace" font-size="6.0" font-weight="800" letter-spacing="0.6">750ML</text>
+</g>
+             <rect x="66" y="115" width="68" height="92" rx="2.5" fill="url(#peg_vodka_wrap)"/>
+    <rect x="66" y="204.5" width="68" height="3.5" fill="url(#peg_vodka_holo)"/>
+    
+  <g opacity="0.72">
+    <circle cx="76.0" cy="99.0" r="1.8" fill="#E9EAD8" fill-opacity="0.22" stroke="#E9EAD8" stroke-opacity="0.55" stroke-width="0.6"/>
+    <circle cx="75.5" cy="98.5" r="0.6" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+
+  <g opacity="0.72">
+    <circle cx="123.0" cy="103.0" r="1.5" fill="#E9EAD8" fill-opacity="0.22" stroke="#E9EAD8" stroke-opacity="0.55" stroke-width="0.6"/>
+    <circle cx="122.5" cy="102.5" r="0.5" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+
+  <g opacity="0.72">
+    <circle cx="71.0" cy="218.0" r="2" fill="#E9EAD8" fill-opacity="0.22" stroke="#E9EAD8" stroke-opacity="0.55" stroke-width="0.6"/>
+    <circle cx="70.4" cy="217.4" r="0.7" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+
+  <g opacity="0.72">
+    <circle cx="126.0" cy="216.0" r="1.4" fill="#E9EAD8" fill-opacity="0.22" stroke="#E9EAD8" stroke-opacity="0.55" stroke-width="0.6"/>
+    <circle cx="125.6" cy="215.6" r="0.5" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+
+  <g opacity="0.72">
+    <circle cx="101.4" cy="95.0" r="1.3" fill="#E9EAD8" fill-opacity="0.22" stroke="#E9EAD8" stroke-opacity="0.55" stroke-width="0.6"/>
+    <circle cx="101.0" cy="94.6" r="0.5" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+
+    <ellipse style="animation-delay:-2s" cx="75" cy="107" rx="1.5" ry="2.4" fill="#fff" fill-opacity="0.75"/>
+  </g>
+  <path opacity="0.65" d="M51 52Q51 58 57 58Q51 58 51 64Q51 58 45 58Q51 58 51 52Z" fill="#fff"/><path opacity="0.65" d="M158 94Q158 98 162 98Q158 98 158 102Q158 98 154 98Q158 98 158 94Z" fill="#fff"/><path opacity="0.65" d="M150 31Q150 34 153 34Q150 34 150 37Q150 34 147 34Q150 34 150 31Z" fill="#fff"/>
+</svg>

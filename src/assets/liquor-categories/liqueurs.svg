@@ -1,0 +1,124 @@
+<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ELIXIR Liqueur">
+  <defs>
+    <clipPath id="peg_liqueurs_clip"><path d="M88 22 H112 V68 C112 80 136 88 138 114 C139 136 128 152 130 176 C132 200 140 218 136 234 C134 240 128 242 122 242 H78 C72 242 66 240 64 234 C60 218 68 200 70 176 C72 152 61 136 62 114 C64 88 88 80 88 68 Z"/></clipPath>
+    <clipPath id="peg_liqueurs_fill"><path d="M-40 84 q10 -2.6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V270 H-40 Z"/></clipPath>
+    <radialGradient id="peg_liqueurs_a1"><stop offset="0" stop-color="#8FB36B" stop-opacity="0.55"/><stop offset="1" stop-color="#8FB36B" stop-opacity="0"/></radialGradient>
+    <radialGradient id="peg_liqueurs_a2"><stop offset="0" stop-color="#3DE8FF" stop-opacity="0.42"/><stop offset="1" stop-color="#3DE8FF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="peg_liqueurs_liq" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A4C482"/><stop offset="0.45" stop-color="#6A8A4E"/><stop offset="1" stop-color="#354A24"/>
+    </linearGradient>
+    <radialGradient id="peg_liqueurs_core" cx="0.42" cy="0.62" r="0.6">
+      <stop offset="0" stop-color="#FFF3C4" stop-opacity="0.5"/><stop offset="0.6" stop-color="#A4C482" stop-opacity="0.08"/><stop offset="1" stop-color="#000" stop-opacity="0.4"/>
+    </radialGradient>
+    <linearGradient id="peg_liqueurs_cyl">
+      <stop offset="0.2" stop-color="#000" stop-opacity="0.5"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.45" stop-color="#fff" stop-opacity="0"/><stop offset="0.66" stop-color="#000" stop-opacity="0.08"/><stop offset="0.8" stop-color="#000" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="peg_liqueurs_alu">
+      <stop offset="0.2" stop-color="#000" stop-opacity="0.72"/><stop offset="0.32" stop-color="#fff" stop-opacity="0.7"/><stop offset="0.42" stop-color="#fff" stop-opacity="0"/><stop offset="0.64" stop-color="#000" stop-opacity="0.3"/><stop offset="0.72" stop-color="#fff" stop-opacity="0.4"/><stop offset="0.82" stop-color="#000" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="peg_liqueurs_sweep"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="peg_liqueurs_holo" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0" stop-color="#FF8AD8"/><stop offset="0.35" stop-color="#FFE98A"/><stop offset="0.65" stop-color="#7CFFD4"/><stop offset="1" stop-color="#9D8CFF"/>
+    </linearGradient>
+    <linearGradient id="peg_liqueurs_wrap">
+      <stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="0.16" stop-color="#000" stop-opacity="0"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.46" stop-color="#fff" stop-opacity="0"/><stop offset="0.8" stop-color="#000" stop-opacity="0.08"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/>
+    </linearGradient>
+    <!-- Softbox vertical glass reflection -->
+    <linearGradient id="peg_liqueurs_softbox" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32" />
+      <stop offset="60%" stop-color="#E9EAD8" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02" />
+    </linearGradient>
+    <!-- Thick refractive glass base -->
+    <linearGradient id="peg_liqueurs_glassBase" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8FA382" stop-opacity="0.4" />
+      <stop offset="35%" stop-color="#E9EAD8" stop-opacity="0.22" />
+      <stop offset="70%" stop-color="#0D1109" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#8FA382" stop-opacity="0.35" />
+    </linearGradient>
+    <!-- Curved cream paper label shading -->
+    <linearGradient id="peg_liqueurs_paper" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E1E2CE" />
+      <stop offset="22%" stop-color="#F2F3E4" />
+      <stop offset="72%" stop-color="#E9EAD8" />
+      <stop offset="100%" stop-color="#C8CAB4" />
+    </linearGradient>
+    <!-- Cap / Wood / Foil / Brushed Metal finishes -->
+    <linearGradient id="peg_liqueurs_cap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3A4732" />
+      <stop offset="30%" stop-color="#252E1E" />
+      <stop offset="85%" stop-color="#0C1009" />
+      <stop offset="100%" stop-color="#2E3828" />
+    </linearGradient>
+    <linearGradient id="peg_liqueurs_wood" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#70543A" />
+      <stop offset="28%" stop-color="#252E1E" />
+      <stop offset="82%" stop-color="#21170E" />
+      <stop offset="100%" stop-color="#4A3624" />
+    </linearGradient>
+    <linearGradient id="peg_liqueurs_foil" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E2F2A2" />
+      <stop offset="32%" stop-color="#C9F24B" />
+      <stop offset="78%" stop-color="#151B11" />
+      <stop offset="100%" stop-color="#C9F24B" />
+    </linearGradient>
+    <linearGradient id="peg_liqueurs_metal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C9D4C0" />
+      <stop offset="28%" stop-color="#8FA382" />
+      <stop offset="72%" stop-color="#495741" />
+      <stop offset="100%" stop-color="#A8B89E" />
+    </linearGradient>
+  </defs>
+   <ellipse cx="80" cy="110" rx="80" ry="105" fill="url(#peg_liqueurs_a1)"/>
+  <ellipse style="animation-delay:-3s" cx="125" cy="165" rx="72" ry="92" fill="url(#peg_liqueurs_a2)"/>
+  <ellipse cx="100" cy="245" rx="76" ry="13" fill="url(#peg_liqueurs_a1)"/>
+  <path d="M88 22 H112 V68 C112 80 136 88 138 114 C139 136 128 152 130 176 C132 200 140 218 136 234 C134 240 128 242 122 242 H78 C72 242 66 240 64 234 C60 218 68 200 70 176 C72 152 61 136 62 114 C64 88 88 80 88 68 Z" transform="translate(0 486) scale(1 -1)" fill="url(#peg_liqueurs_liq)" opacity="0.22"/>
+  <ellipse cx="100" cy="243" rx="42" ry="4.5" fill="#000" opacity="0.65"/>
+   <g>
+    <path d="M88 22 H112 V68 C112 80 136 88 138 114 C139 136 128 152 130 176 C132 200 140 218 136 234 C134 240 128 242 122 242 H78 C72 242 66 240 64 234 C60 218 68 200 70 176 C72 152 61 136 62 114 C64 88 88 80 88 68 Z" fill="#DDF6FF" fill-opacity="0.09"/>
+    <g clip-path="url(#peg_liqueurs_clip)">
+      <g clip-path="url(#peg_liqueurs_fill)">
+     <path d="M66 118 C66 96 86 88 91 79 H109 C114 88 134 96 134 118 C135 138 124 152 126 176 C128 198 135 216 131 232 C130 236 125 238 120 238 H80 C75 238 70 236 69 232 C65 216 72 198 74 176 C76 152 65 138 66 118 Z" fill="url(#peg_liqueurs_liq)"/>
+     <path d="M66 118 C66 96 86 88 91 79 H109 C114 88 134 96 134 118 C135 138 124 152 126 176 C128 198 135 216 131 232 C130 236 125 238 120 238 H80 C75 238 70 236 69 232 C65 216 72 198 74 176 C76 152 65 138 66 118 Z" fill="url(#peg_liqueurs_core)"/>
+   </g>
+   <path d="M-40 84 q10 -2.6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#FFF6D8" stroke-opacity="0.85" stroke-width="1.3"/>
+   
+   <path d="M88 22 H112 V68 C112 80 136 88 138 114 C139 136 128 152 130 176 C132 200 140 218 136 234 C134 240 128 242 122 242 H78 C72 242 66 240 64 234 C60 218 68 200 70 176 C72 152 61 136 62 114 C64 88 88 80 88 68 Z" fill="#BFEFFF" fill-opacity="0.06"/>
+   <line x1="78" y1="236" x2="122" y2="236" stroke="#8FB36B" stroke-opacity="0.4" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M88 22 H112 V68 C112 80 136 88 138 114 C139 136 128 152 130 176 C132 200 140 218 136 234 C134 240 128 242 122 242 H78 C72 242 66 240 64 234 C60 218 68 200 70 176 C72 152 61 136 62 114 C64 88 88 80 88 68 Z" fill="none" stroke="#000" stroke-width="16" stroke-opacity="0.14"/><path d="M88 22 H112 V68 C112 80 136 88 138 114 C139 136 128 152 130 176 C132 200 140 218 136 234 C134 240 128 242 122 242 H78 C72 242 66 240 64 234 C60 218 68 200 70 176 C72 152 61 136 62 114 C64 88 88 80 88 68 Z" fill="none" stroke="#000" stroke-width="8" stroke-opacity="0.22"/><path d="M88 22 H112 V68 C112 80 136 88 138 114 C139 136 128 152 130 176 C132 200 140 218 136 234 C134 240 128 242 122 242 H78 C72 242 66 240 64 234 C60 218 68 200 70 176 C72 152 61 136 62 114 C64 88 88 80 88 68 Z" fill="none" stroke="#E9FBFF" stroke-width="3.5" stroke-opacity="0.4"/>
+      <rect x="44" y="12" width="112" height="236" fill="url(#peg_liqueurs_cyl)"/>
+      <path d="M72 224 C70 205 76 189 77 172 C78 150 69 136 70 114 C72 96 86 88 92 76 H96 C90 89 77 97 76 115 C75 136 83 150 82 172 C81 189 76 205 78 224 Z" fill="url(#peg_liqueurs_softbox)"/>
+      
+    </g>
+    <path d="M88 22 H112 V68 C112 80 136 88 138 114 C139 136 128 152 130 176 C132 200 140 218 136 234 C134 240 128 242 122 242 H78 C72 242 66 240 64 234 C60 218 68 200 70 176 C72 152 61 136 62 114 C64 88 88 80 88 68 Z" fill="none" stroke="#fff" stroke-width="0.8" stroke-opacity="0.45"/>
+    <path d="M69 228 C67 206 73 190 74 172 C75 150 66 136 67 114 C69 94 86 86 91 72" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+    <path d="M131 228 C133 206 127 190 126 172 C125 150 134 136 133 114" fill="none" stroke="#3DE8FF" stroke-width="5" stroke-linecap="round" opacity="0.22"/>
+    <path d="M131 228 C133 206 127 190 126 172 C125 150 134 136 133 114" fill="none" stroke="#3DE8FF" stroke-width="1.4" stroke-linecap="round" opacity="0.95"/>
+    
+    
+    <rect x="85" y="16" width="30" height="16" rx="4.5" fill="url(#peg_liqueurs_cap)" stroke="#070A05" stroke-width="1.5"/>
+    <rect x="88" y="34" width="24" height="5.5" fill="#C9F24B" stroke="#070A05" stroke-width="0.9"/>
+  
+    
+<g class="bottle-label">
+  <!-- Soft cast shadow onto glass -->
+  <rect x="65.5" y="122.5" width="72" height="86" rx="2.5" fill="#040603" opacity="0.48"/>
+  <!-- Cream paper stock with subtle cylindrical curvature shading -->
+  <rect x="64" y="120" width="72" height="86" rx="2.5" fill="url(#peg_liqueurs_paper)" stroke="#0D1109" stroke-width="1.4"/>
+  
+  <rect x="64.8" y="120.8" width="70.4" height="6" rx="1.5" fill="#C9F24B"/>
+  <line x1="64.8" y1="127" x2="135.2" y2="127" stroke="#0D1109" stroke-width="0.9"/>
+  <line x1="70" y1="192" x2="130" y2="192" stroke="#0D1109" stroke-opacity="0.2" stroke-width="0.8"/>
+
+  <text x="100" y="139.5" text-anchor="middle" fill="#43503B" font-family="'JetBrains Mono', monospace" font-size="6.2" font-weight="800" letter-spacing="0.9">ELIXIR</text>
+  <text text-anchor="middle" fill="#0D1109" font-family="'Anton', Impact, sans-serif" font-size="13.4" letter-spacing="0.25"><tspan x="100" y="168.2">LIQUEUR</tspan></text>
+  <text x="71.0" y="200.8" text-anchor="start" fill="#0D1109" opacity="0.52" font-family="'JetBrains Mono', monospace" font-size="5.2" font-weight="700" letter-spacing="0.6">NO.78</text>
+  <text x="129.0" y="200.8" text-anchor="end" fill="#0D1109" opacity="0.78" font-family="'JetBrains Mono', monospace" font-size="6.0" font-weight="800" letter-spacing="0.6">700ML</text>
+</g>
+             <rect x="64" y="120" width="72" height="86" rx="2.5" fill="url(#peg_liqueurs_wrap)"/>
+    <rect x="64" y="203.5" width="72" height="3.5" fill="url(#peg_liqueurs_holo)"/>
+    
+    
+  </g>
+  <path opacity="0.65" d="M48 52Q48 58 54 58Q48 58 48 64Q48 58 42 58Q48 58 48 52Z" fill="#fff"/><path opacity="0.65" d="M158 97Q158 101 162 101Q158 101 158 105Q158 101 154 101Q158 101 158 97Z" fill="#fff"/><path opacity="0.65" d="M150 31Q150 34 153 34Q150 34 150 37Q150 34 147 34Q150 34 150 31Z" fill="#fff"/>
+</svg>
