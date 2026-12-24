@@ -271,6 +271,31 @@
   background-color: var(--app-border, rgba(251, 250, 244, 0.12));
 }
 
+.controlButtonLocating {
+  color: var(--acid, #d7ff58);
+  animation: locatePulse 1s ease-in-out infinite;
+}
+
+@keyframes locatePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.userLocationDot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #38bdf8;
+  border: 2.5px solid #fbfaf4;
+  box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.28), 0 2px 6px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
 /* Venue pin hover tooltip card */
 .venueTooltip {
   position: absolute;

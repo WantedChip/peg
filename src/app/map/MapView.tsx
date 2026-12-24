@@ -8,6 +8,7 @@ import React, {
 } from 'react';
 import {
   Map,
+  Marker,
   setWorkerUrl,
   type LngLatBoundsLike,
   type PaddingOptions,
@@ -155,7 +156,9 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
   ) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<Map | null>(null);
+    const userLocationMarkerRef = useRef<Marker | null>(null);
     const [mapInstance, setMapInstance] = useState<Map | null>(null);
+    const [isLocating, setIsLocating] = useState<boolean>(false);
     const cleanupLayersRef = useRef<(() => void) | null>(null);
     const searchedAreaLayersRef = useRef<SearchedAreaLayersController | null>(null);
     const venuePinsLayersRef = useRef<VenuePinsLayersController | null>(null);
@@ -530,6 +533,10 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       return () => {
         isMapLoadedRef.current = false;
         isStyleReadyRef.current = false;
+        if (userLocationMarkerRef.current) {
+          userLocationMarkerRef.current.remove();
+          userLocationMarkerRef.current = null;
+        }
         if (hopLayersRef.current) {
           hopLayersRef.current.cleanup();
           hopLayersRef.current = null;
@@ -865,6 +872,79 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
       }
     }, [center, zoom]);
 
+    const handleLocateMe = useCallback(() => {
+      if (typeof navigator === 'undefined' || !navigator.geolocation) {
+        showToast('Location services are not available in this browser.');
+        return;
+      }
+
+      setIsLocating(true);
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setIsLocating(false);
+          const map = mapRef.current;
+          if (!map) return;
+
+          const { latitude, longitude } = position.coords;
+          const withinIndia =
+            longitude >= 68.0 && longitude <= 97.5 && latitude >= 6.5 && latitude <= 37.5;
+
+          if (!withinIndia) {
+            showToast('Your location is outside the India map bounds.');
+            return;
+          }
+
+          hideToast();
+
+          try {
+            if (!userLocationMarkerRef.current) {
+              const el = document.createElement('div');
+              el.className = styles.userLocationDot;
+              el.setAttribute('aria-label', 'Your current location');
+              el.setAttribute('data-testid', 'user-location-marker');
+              userLocationMarkerRef.current = new Marker({ element: el, anchor: 'center' })
+                .setLngLat([longitude, latitude])
+                .addTo(map);
+            } else {
+              userLocationMarkerRef.current.setLngLat([longitude, latitude]);
+            }
+          } catch {
+            // Ignore in mock environments
+          }
+
+          try {
+            const currentZoom =
+              typeof map.getZoom === 'function' ? map.getZoom() : DEFAULT_ZOOM;
+            // Do NOT set explicit3DCameraRef or override pitch so the existing
+            // auto 2D-to-3D zoom effect runs naturally as the camera zooms in.
+            map.flyTo?.({
+              center: [longitude, latitude],
+              zoom: Math.max(currentZoom, 15.5),
+              padding: cameraPaddingRef.current,
+              duration: 900,
+            });
+          } catch {
+            // Ignore in mock environments
+          }
+        },
+        (error) => {
+          setIsLocating(false);
+          if (error.code === error.PERMISSION_DENIED) {
+            showToast('Location permission denied. Allow access to center on you.');
+          } else if (error.code === error.TIMEOUT) {
+            showToast('Could not get your location in time. Please try again.');
+          } else {
+            showToast('Unable to determine your current location.');
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 30000,
+        }
+      );
+    }, [hideToast, showToast]);
+
     const handleToggle3D = useCallback(() => {
       const map = mapRef.current;
       let currentPitch = is3DPitched ? 50 : 0;
@@ -1084,11 +1164,12 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           </button>
           <button
             type="button"
-            className={styles.controlButton}
-            onClick={handleResetView}
-            aria-label="Reset Mumbai view"
-            title="Reset Mumbai view"
-            data-testid="map-reset-view"
+            className={`${styles.controlButton} ${isLocating ? styles.controlButtonLocating : ''}`.trim()}
+            onClick={handleLocateMe}
+            aria-label="Center on my current location"
+            title="My location"
+            disabled={isLocating}
+            data-testid="map-locate-me"
           >
             <svg
               viewBox="0 0 24 24"
@@ -1107,6 +1188,29 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
               <line x1="12" y1="19" x2="12" y2="22" />
               <line x1="2" y1="12" x2="5" y2="12" />
               <line x1="19" y1="12" x2="22" y2="12" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className={styles.controlButton}
+            onClick={handleResetView}
+            aria-label="Reset Mumbai view"
+            title="Reset Mumbai view"
+            data-testid="map-reset-view"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              width="16"
+              height="16"
+              aria-hidden="true"
+            >
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <polyline points="3 3 3 8 8 8" />
             </svg>
           </button>
         </div>
