@@ -19,6 +19,7 @@ import {
   safeParseDryDaysResponse,
   safeParseCorrectionResponse,
   safeParseRouteResponse,
+  safeParseLiquorsResponse,
 } from '../../core/schemas';
 import type {
   MetaResponse,
@@ -30,6 +31,8 @@ import type {
   RouteLeg,
   RouteProfile,
   RouteResponse,
+  LiquorSortOption,
+  LiquorsResponse,
 } from '../../core/types';
 import { haversineDistanceKm } from '../../core/filter';
 import { CIRCUITY_FACTOR, SPEED_KMH } from '../../core/hop';
@@ -508,6 +511,72 @@ export async function fetchHopRoute(
     if (fallbackOnNetworkError) {
       return getFallbackHopRoute(valid, profile);
     }
+    if (err instanceof ApiError) {
+      throw err;
+    }
+    throw new ApiError(err instanceof Error ? err.message : String(err), 0, 'Network Error');
+  }
+}
+
+export interface FetchLiquorsParams {
+  q?: string;
+  category?: string;
+  brand?: string;
+  sort?: LiquorSortOption;
+  offset?: number;
+  limit?: number;
+  includeFacets?: boolean;
+}
+
+/**
+ * Fetches Mumbai state MRP liquors from GET /api/liquors
+ */
+export async function fetchLiquors(
+  params: FetchLiquorsParams = {},
+  options?: FetchOptions
+): Promise<LiquorsResponse> {
+  const { signal, dataVersion, baseUrl = '' } = options ?? {};
+  const qs = new URLSearchParams();
+  if (params.q && params.q.trim()) qs.set('q', params.q.trim());
+  if (params.category) qs.set('category', params.category);
+  if (params.brand) qs.set('brand', params.brand);
+  if (params.sort) qs.set('sort', params.sort);
+  if (params.offset !== undefined) qs.set('offset', String(params.offset));
+  if (params.limit !== undefined) qs.set('limit', String(params.limit));
+  if (params.includeFacets === false) qs.set('includeFacets', '0');
+  if (dataVersion !== undefined) qs.set('v', String(dataVersion));
+
+  const query = qs.toString();
+  const url = `${baseUrl}/api/liquors${query ? `?${query}` : ''}`;
+
+  try {
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal,
+    });
+
+    if (!response.ok) {
+      throw new ApiError(
+        `Failed to load liquor MRP catalog (HTTP ${response.status})`,
+        response.status,
+        response.statusText
+      );
+    }
+
+    const json: unknown = await response.json();
+    const parsed = safeParseLiquorsResponse(json);
+    if (!parsed.success) {
+      throw new ApiError(
+        'Invalid liquors response schema',
+        response.status,
+        response.statusText,
+        parsed.error
+      );
+    }
+
+    return parsed.data;
+  } catch (err) {
     if (err instanceof ApiError) {
       throw err;
     }

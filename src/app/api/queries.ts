@@ -30,8 +30,10 @@ import {
   fetchZoneDetail,
   fetchDryDays,
   fetchHopRoute,
+  fetchLiquors,
   submitCorrection,
   type FetchOptions,
+  type FetchLiquorsParams,
   type RouteStopCoord,
 } from './client';
 import type {
@@ -45,6 +47,7 @@ import type {
   CorrectionResponse,
   RouteProfile,
   RouteResponse,
+  LiquorsResponse,
   Venue,
   PriceBand,
   VenueHoursBlock,
@@ -75,6 +78,18 @@ export const queryKeys = {
     version !== undefined ? (['dry-days', version] as const) : (['dry-days'] as const),
   hopRoute: (coordsKey: string, profile: RouteProfile) =>
     ['hop-route', profile, coordsKey] as const,
+  liquors: (params: FetchLiquorsParams, version?: number) =>
+    [
+      'liquors',
+      version ?? 'latest',
+      params.q ?? '',
+      params.category ?? '',
+      params.brand ?? '',
+      params.sort ?? 'name-asc',
+      params.offset ?? 0,
+      params.limit ?? 60,
+      params.includeFacets === false ? '0' : '1',
+    ] as const,
 };
 
 export interface QueryHookOptions<TData, TError = Error>
@@ -229,6 +244,32 @@ export interface SubmitCorrectionOptions
 }
 
 /**
+ * Hook to retrieve Mumbai state MRP liquor catalog from GET /api/liquors
+ */
+export function useLiquors(
+  params: FetchLiquorsParams = {},
+  options?: QueryHookOptions<LiquorsResponse>
+): UseQueryResult<LiquorsResponse, Error> {
+  const { dataVersion, client, fetchOptions, ...queryOptions } = options ?? {};
+
+  return useQuery(
+    {
+      queryKey: queryKeys.liquors(params, dataVersion),
+      queryFn: ({ signal }) =>
+        fetchLiquors(params, {
+          signal,
+          dataVersion,
+          ...fetchOptions,
+        }),
+      staleTime: ZONE_STALE_TIME,
+      gcTime: DEFAULT_GC_TIME,
+      ...queryOptions,
+    },
+    client ?? defaultQueryClient
+  );
+}
+
+/**
  * Mutation hook to submit a Turnstile-protected community correction
  */
 export function useSubmitCorrection(
@@ -363,6 +404,7 @@ export default {
   useZoneDetail,
   useDryDays,
   useHopRoute,
+  useLiquors,
   useSubmitCorrection,
   mergeIndexAndZoneVenues,
   queryKeys,

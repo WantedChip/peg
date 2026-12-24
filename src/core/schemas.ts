@@ -737,3 +737,49 @@ export function parseRouteResponse(data: unknown): RouteResponse {
 export function safeParseRouteResponse(data: unknown) {
   return routeResponseSchema.safeParse(data);
 }
+
+// ---------------------------------------------------------------------------
+// 9. Mumbai Liquor MRP Catalog Contracts
+// ---------------------------------------------------------------------------
+
+export const liquorItemSchema = z.object({
+  slug: z.string().min(1),
+  name: z.string().min(1),
+  brand_name: z.string().min(1),
+  brand_slug: z.string().min(1),
+  category_name: z.string().min(1),
+  category_slug: z.string().min(1),
+  type_label: z.string().nullable(),
+  price_inr: inrPriceSchema,
+  volume_ml: z.number().int().positive(),
+  tasting_notes: z.string().nullable(),
+  base_product_slug: z.string().min(1),
+});
+
+export const liquorCategorySummarySchema = z.object({
+  slug: z.string().min(1),
+  name: z.string().min(1),
+  count: z.number().int().nonnegative(),
+  min_price_inr: inrPriceSchema,
+  max_price_inr: inrPriceSchema,
+});
+
+export const liquorBrandSummarySchema = z.object({
+  slug: z.string().min(1),
+  name: z.string().min(1),
+  count: z.number().int().nonnegative(),
+});
+
+export const liquorsResponseSchema = z.object({
+  dataVersion: z.number().int().min(1),
+  total: z.number().int().nonnegative(),
+  offset: z.number().int().nonnegative(),
+  limit: z.number().int().positive(),
+  items: z.array(liquorItemSchema),
+  categories: z.array(liquorCategorySummarySchema),
+  brands: z.array(liquorBrandSummarySchema),
+});
+
+export function safeParseLiquorsResponse(data: unknown) {
+  return liquorsResponseSchema.safeParse(data);
+}

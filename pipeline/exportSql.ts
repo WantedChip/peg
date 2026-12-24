@@ -56,6 +56,7 @@ export const TABLES_IN_EXPORT_ORDER = [
   'menu_items',
   'happy_hours',
   'dry_days',
+  'liquors',
   'meta',
   'corrections',
 ] as const;
@@ -492,14 +493,23 @@ export function validateExportSql(
   try {
     const testDb: DatabaseSyncType = options.db ?? new DatabaseSync(':memory:');
 
-    // Load schema if path provided or default
-    const schemaFile =
-      options.schemaPath ??
-      path.resolve(process.cwd(), 'database/migrations/0001_init.sql');
-
-    if (fs.existsSync(schemaFile)) {
-      const schemaSql = fs.readFileSync(schemaFile, 'utf8');
-      testDb.exec(schemaSql);
+    // Load schema if path provided or all migrations sorted alphabetically
+    if (options.schemaPath) {
+      if (fs.existsSync(options.schemaPath)) {
+        const schemaSql = fs.readFileSync(options.schemaPath, 'utf8');
+        testDb.exec(schemaSql);
+      }
+    } else {
+      const migrationsDir = path.resolve(process.cwd(), 'database/migrations');
+      if (fs.existsSync(migrationsDir)) {
+        const sqlFiles = fs
+          .readdirSync(migrationsDir)
+          .filter((f) => f.endsWith('.sql'))
+          .sort();
+        for (const f of sqlFiles) {
+          testDb.exec(fs.readFileSync(path.join(migrationsDir, f), 'utf8'));
+        }
+      }
     }
 
     testDb.exec('PRAGMA foreign_keys = ON;');

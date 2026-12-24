@@ -333,3 +333,47 @@ export interface RouteResponse {
   legs: RouteLeg[];
   fallback: boolean;
 }
+
+// ---------------------------------------------------------------------------
+// 9. Mumbai Liquor MRP Catalog Contract
+// ---------------------------------------------------------------------------
+
+export type LiquorSortOption = 'name-asc' | 'price-asc' | 'price-desc' | 'brand-asc';
+
+export interface LiquorItem {
+  slug: string;
+  name: string;
+  brand_name: string;
+  brand_slug: string;
+  category_name: string;
+  category_slug: string;
+  type_label: string | null;
+  price_inr: number;
+  volume_ml: number;
+  tasting_notes: string | null;
+  base_product_slug: string;
+}
+
+export interface LiquorCategorySummary {
+  slug: string;
+  name: string;
+  count: number;
+  min_price_inr: number;
+  max_price_inr: number;
+}
+
+export interface LiquorBrandSummary {
+  slug: string;
+  name: string;
+  count: number;
+}
+
+export interface LiquorsResponse {
+  dataVersion: number;
+  total: number;
+  offset: number;
+  limit: number;
+  items: LiquorItem[];
+  categories: LiquorCategorySummary[];
+  brands: LiquorBrandSummary[];
+}

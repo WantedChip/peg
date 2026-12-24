@@ -346,12 +346,13 @@ describe('pipeline/exportSql.ts (Sub-phase v1.0.1)', () => {
       expect(fileContent).not.toMatch(/^\s*BEGIN/im);
       expect(fileContent).not.toMatch(/^\s*COMMIT/im);
 
-      // Verify table counts
+      // Verify table counts (651 discovered venues, 2,506 processed liquors, zero mock venues)
       expect(result.stats.tableCounts.zones).toBe(16);
-      expect(result.stats.tableCounts.venues).toBe(45);
-      expect(result.stats.tableCounts.menu_items).toBe(144);
-      expect(result.stats.tableCounts.venue_hours).toBe(315);
-      expect(result.stats.tableCounts.happy_hours).toBe(33);
+      expect(result.stats.tableCounts.venues).toBe(651);
+      expect(result.stats.tableCounts.liquors).toBe(2506);
+      expect(result.stats.tableCounts.menu_items).toBe(0);
+      expect(result.stats.tableCounts.venue_hours).toBe(569);
+      expect(result.stats.tableCounts.happy_hours).toBe(0);
 
       // Verify validation components
       expect(result.validation.statementSizeValid).toBe(true);
