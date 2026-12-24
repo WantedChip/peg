@@ -3,6 +3,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { AppShell } from './AppShell';
 import { useAppStore } from '../state/store';
+import { MOCK_VENUES } from '../../../fixtures';
 
 describe('AppShell responsive coordinator specifications & rendering', () => {
   it('mounts cleanly and renders both mobile and desktop structure in DOM', () => {
@@ -31,12 +32,14 @@ describe('AppShell responsive coordinator specifications & rendering', () => {
     expect(html).toContain('data-testid="desktop-nav-tab-budget"');
     expect(html).toContain('data-testid="desktop-nav-tab-hop"');
     expect(html).toContain('data-testid="desktop-nav-tab-split"');
+    expect(html).toContain('data-testid="desktop-nav-tab-mrp"');
 
     // Mobile tabs
     expect(html).toContain('data-testid="nav-tab-explore"');
     expect(html).toContain('data-testid="nav-tab-budget"');
     expect(html).toContain('data-testid="nav-tab-hop"');
     expect(html).toContain('data-testid="nav-tab-split"');
+    expect(html).toContain('data-testid="nav-tab-mrp"');
   });
 
   it('renders default tab view content based on activeTab', () => {
@@ -71,6 +74,13 @@ describe('AppShell responsive coordinator specifications & rendering', () => {
     expect(htmlSplit).toContain('The Bill.');
     expect(htmlSplit).toContain('04 · LARGEST REMAINDER · ZERO LOSS');
     expect(htmlSplit).toContain('data-testid="bill-splitter"');
+
+    // 5. MRP
+    const htmlMrp = renderToStaticMarkup(<AppShell activeTab="mrp" />);
+    expect(htmlMrp).toContain('data-testid="tab-content-mrp"');
+    expect(htmlMrp).toContain('data-testid="mrp-catalog"');
+    expect(htmlMrp).toContain('LIQUOR');
+    expect(htmlMrp).toContain('Price Index.');
   });
 
   it('renders custom children within both side panel and bottom sheet', () => {
@@ -108,7 +118,9 @@ describe('AppShell responsive coordinator specifications & rendering', () => {
 
   it('displays dry day warning banner on active dry day in explore view', () => {
     const republicDay = new Date('2026-01-26T06:30:00.000Z');
-    const html = renderToStaticMarkup(<AppShell referenceDate={republicDay} />);
+    const html = renderToStaticMarkup(
+      <AppShell referenceDate={republicDay} venues={MOCK_VENUES} />
+    );
 
     expect(html).toContain('data-testid="dry-day-banner"');
     expect(html).toContain('data-banner-type="active"');

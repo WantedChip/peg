@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type NavTab = 'explore' | 'budget' | 'hop' | 'split';
+export type NavTab = 'explore' | 'budget' | 'hop' | 'split' | 'mrp';
 
 export interface NavTabItem {
   id: NavTab;
@@ -121,6 +121,34 @@ export const NAV_TABS: NavTabItem[] = [
         React.createElement('path', { d: 'M21 16v5h-5' }),
         React.createElement('path', { d: 'M15 15l6 6' }),
         React.createElement('path', { d: 'M4 4l5 5' })
+      )
+    ),
+  },
+  {
+    id: 'mrp',
+    label: 'MRP',
+    description: 'Browse Mumbai state MRP liquor prices by brand and category',
+    icon: (active) => (
+      React.createElement(
+        'svg',
+        {
+          width: '22',
+          height: '22',
+          viewBox: '0 0 24 24',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: active ? 2.2 : 1.8,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+          'aria-hidden': 'true',
+        },
+        React.createElement('path', {
+          d: 'M10 2h4v4l3 4v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10l3-4V2z',
+          fill: active ? 'currentColor' : 'none',
+          fillOpacity: active ? 0.2 : 0,
+        }),
+        React.createElement('line', { x1: '7', y1: '14', x2: '17', y2: '14' }),
+        React.createElement('line', { x1: '7', y1: '18', x2: '17', y2: '18' })
       )
     ),
   },

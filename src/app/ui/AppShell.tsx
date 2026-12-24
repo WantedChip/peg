@@ -20,12 +20,12 @@ import { VenueList } from './VenueList';
 import { BudgetPlanner } from './BudgetPlanner';
 import { HopPlanner } from './HopPlanner';
 import { BillSplitter } from './BillSplitter';
+import { MrpCatalog } from './MrpCatalog';
 import { DryDayBanner } from './DryDayBanner';
 import { ThemeToggle } from './ThemeToggle';
 import { ErrorBoundary } from './ErrorBoundary';
 import { AgeGateModal } from './AgeGateModal';
 import { CheckIcon, CloseIcon } from './icons';
-import { MOCK_VENUES } from '../../../fixtures';
 import styles from './AppShell.module.css';
 
 export interface AppShellProps {
@@ -73,7 +73,7 @@ const DefaultTabContent: React.FC<{
   selectedVenueId,
   dryDays,
   referenceDate,
-  venues = MOCK_VENUES,
+  venues = [],
   filteredVenues,
 }) => {
   switch (tab) {
@@ -155,6 +155,21 @@ const DefaultTabContent: React.FC<{
           />
         </div>
       );
+    case 'mrp':
+      return (
+        <div className={styles.tabContent} data-testid="tab-content-mrp">
+          <div className={styles.tabHeader}>
+            <span className={styles.tabEyebrow}>05 · MUMBAI STATE MRP · 2,506 POURS</span>
+            <h3 className={styles.tabTitle}>
+              LIQUOR <em className={styles.tabTitleAccent}>Price Index.</em>
+            </h3>
+            <p className={styles.tabDescription}>
+              Official Maharashtra retail MRP across 822 brands and 18 categories in Mumbai.
+            </p>
+          </div>
+          <MrpCatalog />
+        </div>
+      );
   }
 };
 
@@ -215,22 +230,21 @@ export const AppShell: React.FC<AppShellProps> = ({
   const effectiveSelectedVenueId =
     selectedVenueId !== undefined ? selectedVenueId : storeSelectedVenueId;
 
-  const venueIndexQuery = useVenueIndex({ enabled: venuesProp === undefined });
+  const venueIndexQuery = useVenueIndex({
+    enabled: venuesProp === undefined,
+    fetchOptions: { fallbackOnNetworkError: false },
+  });
   const dryDaysQuery = useDryDays({ enabled: dryDaysProp === undefined });
   const indexVenues = venueIndexQuery.data?.venues;
 
   const selectedVenueZoneId = React.useMemo(() => {
     if (!effectiveSelectedVenueId) return null;
-    const fromIndex = indexVenues?.find((v) => v.id === effectiveSelectedVenueId)?.z;
-    if (fromIndex) return fromIndex;
-    return MOCK_VENUES.find((v) => v.id === effectiveSelectedVenueId)?.zone_id ?? null;
+    return indexVenues?.find((v) => v.id === effectiveSelectedVenueId)?.z ?? null;
   }, [effectiveSelectedVenueId, indexVenues]);
 
   const hasLoadedMenus = React.useMemo(() => {
     if (!indexVenues || indexVenues.length === 0) return true;
-    return indexVenues.some((iv) =>
-      MOCK_VENUES.some((mv) => mv.id === iv.id && mv.menu.length > 0)
-    );
+    return false;
   }, [indexVenues]);
 
   const firstLiveZoneId = React.useMemo(() => {
@@ -247,6 +261,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const zoneDetailQuery = useZoneDetail(targetZoneId, {
     enabled: venuesProp === undefined && Boolean(targetZoneId),
     dataVersion: venueIndexQuery.data?.dataVersion,
+    fetchOptions: { fallbackOnNetworkError: false },
   });
 
   const venues = React.useMemo(() => {
@@ -254,7 +269,7 @@ export const AppShell: React.FC<AppShellProps> = ({
     return mergeIndexAndZoneVenues(
       indexVenues,
       zoneDetailQuery.data?.venues,
-      MOCK_VENUES
+      []
     );
   }, [venuesProp, indexVenues, zoneDetailQuery.data]);
 

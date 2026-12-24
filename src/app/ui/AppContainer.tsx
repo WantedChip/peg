@@ -54,6 +54,8 @@ const RouterBridgeInner: React.FC<RouterBridgeProps> = ({ showMap, children }) =
       setActiveTab('hop');
     } else if (pathname === '/app/split') {
       setActiveTab('split');
+    } else if (pathname === '/app/mrp') {
+      setActiveTab('mrp');
     } else if (pathname === '/app/explore' || pathname === '/app' || pathname === '/app/') {
       setActiveTab('explore');
     }
