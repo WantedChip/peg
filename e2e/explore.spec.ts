@@ -28,6 +28,7 @@ test.describe('Explore Flow E2E Suite', () => {
     await expect(cardsList).toBeVisible();
 
     const venueCards = page.locator('[data-testid^="venue-card-"]:visible');
+    await expect(venueCards.first()).toBeVisible();
     const cardCount = await venueCards.count();
     expect(cardCount).toBeGreaterThan(0);
   });
@@ -70,23 +71,25 @@ test.describe('Explore Flow E2E Suite', () => {
     await expect(searchInput).toBeVisible();
 
     const initialCards = page.locator('[data-testid^="venue-card-"]:visible');
+    await expect(initialCards.nth(1)).toBeVisible();
     const initialCount = await initialCards.count();
     expect(initialCount).toBeGreaterThan(1);
 
     // Search for a specific term like "Taproom"
     await searchInput.fill('Taproom');
-    await page.waitForTimeout(300); // Debounce / state sync
 
     const filteredCards = page.locator('[data-testid^="venue-card-"]:visible');
+    await expect(filteredCards.first()).toBeVisible();
+    await expect
+      .poll(async () => filteredCards.count())
+      .toBeLessThan(initialCount);
     const filteredCount = await filteredCards.count();
     expect(filteredCount).toBeGreaterThan(0);
-    expect(filteredCount).toBeLessThanOrEqual(initialCount);
+    expect(filteredCount).toBeLessThan(initialCount);
 
     // Clear search and confirm restore
     await searchInput.fill('');
-    await page.waitForTimeout(300);
-    const restoredCount = await page.locator('[data-testid^="venue-card-"]:visible').count();
-    expect(restoredCount).toBe(initialCount);
+    await expect(page.locator('[data-testid^="venue-card-"]:visible')).toHaveCount(initialCount);
   });
 
   test('applies category filter chips (Happy Hour, Brewery, All)', async ({ page }) => {
