@@ -154,10 +154,15 @@ export default defineConfig({
   ],
   base: '/',
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          maplibre: ['maplibre-gl'],
+        codeSplitting: {
+          groups: [
+            {
+              name: 'maplibre',
+              test: /[\\/]node_modules[\\/]maplibre-gl[\\/]/,
+            },
+          ],
         },
       },
     },
