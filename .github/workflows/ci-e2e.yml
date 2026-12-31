@@ -35,11 +35,33 @@ jobs:
       - name: Install Playwright Chromium & system dependencies
         run: npx playwright install --with-deps chromium
 
+      - name: Apply local D1 migration and seed test fixtures
+        run: npm run db:seed:local
+
       - name: Build production app for preview server
         run: npm run build
 
-      - name: Run Playwright E2E suite
-        run: npx playwright test
+      - name: Start local Worker API and run Playwright E2E suite
+        run: |
+          npx wrangler dev --local --ip 127.0.0.1 --port 8787 > /tmp/wrangler.log 2>&1 &
+          WORKER_PID=$!
+          trap 'kill $WORKER_PID 2>/dev/null || true' EXIT
+
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8787/api/health > /dev/null; then
+              echo "Worker API ready on http://127.0.0.1:8787"
+              break
+            fi
+            sleep 1
+          done
+
+          if ! curl -sf http://127.0.0.1:8787/api/health > /dev/null; then
+            echo "Worker API failed to start:"
+            cat /tmp/wrangler.log
+            exit 1
+          fi
+
+          npx playwright test
 
       - name: Upload Playwright report & failure artifacts
         if: always()
